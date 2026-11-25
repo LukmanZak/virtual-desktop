@@ -26,7 +26,7 @@ Centang (`- [x]`) bila **video episode sudah dirender**. Tahap terakhir ditulis 
 
 **Level 1: Fondasi Kerja** (0/8)
 - [ ] L1-1 Data rapi: produksi, render pertama tanpa musik (episode `DataRapi`, [l1-1-data-rapi.md](l1-1-data-rapi.md))
-- [ ] L1-2 Validasi data dan dropdown
+- [ ] L1-2 Validasi data dan dropdown: produksi, render pertama tanpa musik (episode `Validasi`, [l1-2-validasi-data.md](l1-2-validasi-data.md))
 - [ ] L1-3 XLOOKUP
 - [ ] L1-4 Pivot table
 - [ ] L1-5 QUERY

@@ -20,6 +20,7 @@ Episode yang ada (tiap episode terdaftar otomatis dalam dua format, id `<Slug>-1
 | `Demo` | Google Sheets dan Excel berdampingan (uji multi-jendela dan skin Excel) | ±16 dtk |
 | `Dashboard` | Dashboard pastel untuk tim konten di Google Sheets (kartu KPI, 2 grafik, top 5, dropdown), **dengan suara Achird**; portrait adalah format utamanya | ±82 dtk |
 | `Senin` | Dashboard terkirim otomatis tiap Senin: Apps Script (ambil angka + grafik, laporan PDF dari template Docs, `MailApp`, pemicu mingguan), Gmail, panel Triggers, dialog izin; suara Achird, portrait | ±77 dtk |
+| `Validasi` | L1-2 "Cegah salah ketik sebelum terjadi": dropdown cabang berwarna, aturan angka + tolak isian, checkbox; SUMIFS yang sama 97 → 260 → 300; suara Achird, portrait saja | ±101 dtk |
 | `Otomatis` | **Video YouTube landscape (16:9 saja)**: dashboard dibangun dari nol di Sheets (data, dropdown, SUMIFS, kartu, grafik, top 5) → template Docs → Apps Script → izin → email terkirim → jadwal Senin; hook visual, suara Achird ekspresif | ±9,5 mnt |
 
 Perintah lain:
@@ -116,6 +117,8 @@ Target Sheets tambahan: `sheets:panel`, `sheets:panelhead` (bagian atas panel), 
 Sinkron visual ke kata yang diucapkan: di `src/episodes/otomatis/script.ts`, `T(adegan, kata, ke-n)` mengembalikan perkiraan detik kata itu diucapkan (dari `wordTimes`, ±0,5 dtk) dan melempar galat bila kata tidak ada, jadi naskah visual tidak diam-diam salah bila narasi berubah. `PAD` memberi detik tambahan setelah suara untuk visual yang lebih panjang dari narasi. Bab YouTube: `npx tsx scripts/chapters-otomatis.ts` menulis `out/otomatis-chapters.txt`.
 
 Render panjang: `node scripts/render.mjs <Slug> 16x9 --chunks 8` merender video per potongan frame (dilewati bila sudah ada, jadi bisa dilanjutkan), audio sekali penuh, lalu menggabungkan; `scripts/duration.ts` membaca jumlah frame tanpa membundel.
+
+**Validasi data (episode Validasi):** `sheet.validate {range, kind: 'list'|'number'|'checkbox', options?, colors?, min?}` memasang aturan pada rentang. `list` = chip dropdown berwarna per pilihan; `number` = batas bawah `min`; `checkbox` = sel TRUE/FALSE tampil sebagai kotak centang. Isian yang melanggar aturan mendapat segitiga merah di pojok (muncul bergiliran per baris). `sheet.set {..., flash: true}` memberi kilatan hijau pada sel yang dibetulkan. Di baris isi tabel, warna `sheet.format` kini menang atas pita tabel (kepala tabel tetap bergaya tabel); `bg: ''` menghapus warna (kembali ke pita).
 
 **Overlay:** `s.step(...)` menampilkan judul langkah sebagai teks polos di atas bayangan lembut (tanpa nomor/lencana). `s.cap(teks, d, {style:'card', tint})` kartu judul pastel; `{style:'hero', tone:'light'}` judul penuh layar terang.
 

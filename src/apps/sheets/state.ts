@@ -18,7 +18,36 @@ export interface TabState {
   pulses: Record<string, number>;
   /** frame saat sel rumus terakhir diisi (untuk animasi spill) */
   commitAt: Record<string, number>;
+  /** aturan validasi data (sheet.validate), urutan pemasangan */
+  rules: ValidationRule[];
+  /** sel yang baru berubah nilainya: ref -> frame (untuk kilatan) */
+  changedAt: Record<string, number>;
 }
+
+/** Aturan validasi data: dropdown (chip berwarna), angka minimal, atau checkbox. */
+export interface ValidationRule {
+  range: string;
+  kind: 'list' | 'number' | 'checkbox';
+  options?: string[];
+  /** warna chip per pilihan (list) */
+  colors?: Record<string, string>;
+  /** batas bawah (number) */
+  min?: number;
+  /** frame pemasangan (animasi chip/segitiga muncul bergiliran per baris) */
+  t: number;
+}
+
+/** Apakah nilai sel melanggar aturan (nilai mentah sel; kosong selalu sah). */
+export const invalidFor = (rule: ValidationRule, raw: string | undefined): boolean => {
+  if (raw === undefined || raw === '') return false;
+  if (rule.kind === 'list') return !(rule.options ?? []).includes(raw);
+  if (rule.kind === 'number') {
+    const t = raw.trim();
+    if (!/^-?\d+(?:[.,]\d+)?$/.test(t)) return true;
+    return parseFloat(t.replace(',', '.')) < (rule.min ?? -Infinity);
+  }
+  return !/^(TRUE|FALSE)$/i.test(raw.trim());
+};
 
 export interface SheetState {
   /** tab aktif */
@@ -68,6 +97,8 @@ const newTab = (cfg: SheetCfg, name?: string): TabState => {
     declutter: null,
     pulses: {},
     commitAt: {},
+    rules: [],
+    changedAt: {},
   };
 };
 
@@ -108,8 +139,16 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
       case 'sheet.select':
         ts.sel = {a: e.a, b: e.b ?? e.a};
         break;
-      case 'sheet.set':
-        (e.tab && tabs[e.tab] ? tabs[e.tab] : ts).cells[e.ref] = e.text;
+      case 'sheet.set': {
+        const tt = e.tab && tabs[e.tab] ? tabs[e.tab] : ts;
+        tt.cells[e.ref] = e.text;
+        if (e.flash) tt.changedAt[e.ref] = e.t;
+        break;
+      }
+      case 'sheet.validate':
+        // pasang aturan validasi data pada rentang (menggantikan aturan lama dengan rentang sama)
+        ts.rules = ts.rules.filter((r) => r.range !== e.range);
+        ts.rules.push({range: e.range, kind: e.kind, options: e.options, colors: e.colors, min: e.min, t: e.t});
         break;
       case 'sheet.pulse':
         ts.pulses[e.id] = e.t;
@@ -191,6 +230,7 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
         const options = tc?.dropdowns?.[e.ref] ?? e.options ?? [];
         if (f >= e.t + e.d) {
           ts.cells[e.ref] = e.to;
+          ts.changedAt[e.ref] = e.t + e.d;
           st.flashAt = Math.max(st.flashAt, e.t + e.d);
         } else {
           st.dropdown = {ref: e.ref, options, hover: f >= e.t + (e.hoverAt ?? Math.round(e.d * 0.5)) ? e.to : null, p: prog(f, e.t, 6)};

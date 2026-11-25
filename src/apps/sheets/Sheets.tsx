@@ -23,10 +23,21 @@ import {
   tabNames,
   tabCfg,
   tabRect,
+  type CellStyle,
   type SheetCfg,
 } from './layout';
 import {ColumnChart, Clutter, INK, LineChart, Scorecard} from './Objects';
-import {declutterProgress, objProgress, sheetState, styleFor, type SheetState} from './state';
+import {declutterProgress, invalidFor, objProgress, sheetState, styleFor, type SheetState, type ValidationRule} from './state';
+
+/** Aturan validasi terakhir yang mencakup sel (c, r). */
+const ruleFor = (rules: ValidationRule[], c: number, r: number): ValidationRule | undefined => {
+  let out: ValidationRule | undefined;
+  for (const x of rules) {
+    const rg = parseRange(x.range);
+    if (rg && c >= rg.c0 && c <= rg.c1 && r >= rg.r0 && r <= rg.r1) out = x;
+  }
+  return out;
+};
 
 const THEME = {
   google: {accent: '#1a73e8', selFill: 'rgba(26,115,232,0.13)', hdrBg: '#f8f9fa', hdrSel: '#d3e3fd', hdrTxt: '#5f6368', hdrSelTxt: '#0b57d0', grid: '#e2e3e3', font: F.roboto, txt: '#202124'},
@@ -207,21 +218,50 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
     const v = calc.value(ref);
     let sty = styleFor(st, ref);
     if (tbl && p.c >= tbl.c0 && p.c <= tbl.c1 && p.r >= tbl.r0 && p.r <= tbl.r1) {
-      const base = p.r === tbl.r0 ? {bg: TABLE_HEAD, bold: true} : (p.r - tbl.r0) % 2 === 0 ? {bg: TABLE_BAND} : {};
-      sty = {...sty, ...base};
+      const base: CellStyle = p.r === tbl.r0 ? {bg: TABLE_HEAD, bold: true} : (p.r - tbl.r0) % 2 === 0 ? {bg: TABLE_BAND} : {};
+      // kepala tabel selalu bergaya tabel; di baris isi, warna dari sheet.format menang atas pita tabel
+      // (bg '' = hapus warna, kembali ke pita)
+      sty = p.r === tbl.r0 ? {...sty, ...base} : {...base, ...sty, bg: sty.bg || base.bg};
     }
     const txt = typeof v === 'number' && sty.fmt ? formatNumber(v, sty.fmt, opts) : display(v, opts);
     const isNum = typeof v === 'number';
     const align = sty.align ?? (isNum ? 'right' : typeof v === 'boolean' ? 'center' : 'left');
     const anchor = spillAnchor.get(ref);
     const born = anchor && ts.commitAt[anchor] !== undefined ? prog(f, ts.commitAt[anchor] + (spillRows.get(ref) ?? 0) * 5, 10) : 1;
-    const chipCol = sty.chip;
+    // validasi data: aturan terakhir yang mencakup sel ini; muncul bergiliran per baris dari atas rentang
+    const rule = ruleFor(ts.rules, p.c, p.r);
+    const raw = st.cells[ref];
+    const ruleP = rule ? prog(f, rule.t + Math.max(0, p.r - parseRange(rule.range)!.r0) * 0.9, 8) : 0;
+    const bad = !!rule && invalidFor(rule, raw);
+    const listChip = rule?.kind === 'list' && !bad ? rule.colors?.[raw] ?? '#e8eaed' : undefined;
+    const chipCol = sty.chip ?? (listChip && ruleP > 0 ? listChip : undefined);
+    const flashP = ts.changedAt[ref] !== undefined && f >= ts.changedAt[ref] ? 1 - prog(f, ts.changedAt[ref], 22) : 0;
+    if (rule?.kind === 'checkbox' && !bad && ruleP > 0) {
+      const r = cellRectL(tc, ref);
+      const on = v === true;
+      const s = 0.6 + 0.4 * backOut(clamp(ruleP));
+      cellNodes.push(
+        <div key={ref} style={{...abs(r.x, r.y, r.w, r.h), background: sty.bg ?? 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+          <div style={{width: 16, height: 16, borderRadius: 3, boxSizing: 'border-box', border: on ? 'none' : '2px solid #5f6368', background: on ? T.accent : '#fff', color: '#fff', fontSize: 13, fontWeight: 900, lineHeight: '16px', textAlign: 'center', opacity: ruleP, transform: `scale(${s})`}}>
+            {on ? '✓' : ''}
+          </div>
+        </div>,
+      );
+      continue;
+    }
+    if (bad && ruleP > 0) {
+      const r = cellRectL(tc, ref);
+      bgNodes.push(<div key={`inv-${ref}`} style={{...abs(r.x + r.w - 10, r.y, 9, 9), borderTop: '9px solid #d93025', borderLeft: '9px solid transparent', boxSizing: 'border-box', opacity: ruleP, zIndex: 3}} />);
+    }
+    const flashImg = flashP > 0 ? `linear-gradient(rgba(120,215,170,${(0.6 * flashP).toFixed(3)}), rgba(120,215,170,${(0.6 * flashP).toFixed(3)}))` : undefined;
+    const chipP = listChip ? clamp(ruleP) : 1;
     cellNodes.push(
       <div
         key={ref}
         style={{
           ...abs(colX(tc, p.c), lay.bodyY + p.r * lay.rowH, colW(tc, p.c), lay.rowH),
-          background: chipCol ? 'transparent' : sty.bg ?? 'transparent',
+          backgroundColor: chipCol ? 'transparent' : sty.bg ?? 'transparent',
+          backgroundImage: flashImg,
           color: sty.color ?? T.txt,
           fontWeight: sty.bold ? 700 : 400,
           fontStyle: sty.italic ? 'italic' : 'normal',
@@ -238,10 +278,13 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
         }}
       >
         {chipCol ? (
-          <div style={{...abs(2, 2, colW(tc, p.c) - 4, lay.rowH - 4), background: chipCol, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 10px', fontFamily: F.ui, fontSize: 13, fontWeight: 650, color: INK}}>
-            <span>{txt}</span>
-            <span style={{fontSize: 10, opacity: 0.7}}>▾</span>
-          </div>
+          <>
+            {chipP < 1 && <span style={{opacity: 1 - chipP}}>{txt}</span>}
+            <div style={{...abs(2, 2, colW(tc, p.c) - 4, lay.rowH - 4), background: chipCol, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 10px', fontFamily: F.ui, fontSize: 13, fontWeight: 650, color: INK, opacity: chipP, transform: chipP < 1 ? `scale(${0.85 + 0.15 * chipP})` : undefined}}>
+              <span>{txt}</span>
+              <span style={{fontSize: 10, opacity: 0.7}}>▾</span>
+            </div>
+          </>
         ) : (
           txt
         )}

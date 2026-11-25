@@ -1,0 +1,28 @@
+{
+  "voice": "Achird",
+  "tempo": 1,
+  "temperature": 1.0,
+  "style": "casual, warm and playful young Indonesian creator chatting with a friend about a spreadsheet tip; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja), smiling voice, lively pitch, natural medium pace, short dramatic pauses before reveals",
+  "scenes": [
+    {"key": "hook", "delivery": "Calm and confident on the first two sentences, then a held beat on '...' and a sharp, punchy 'bohong!'.",
+     "narration": "Rumus ini ngga salah. Datanya juga lengkap. Tapi angkanya... bohong!"},
+    {"key": "tanya", "delivery": "Curious storytelling; puzzled and amused on the last question 'Dua ratus cup ilang ke mana?'.",
+     "narration": "Bos nanya, minggu ini Jakarta jual berapa latte? Rumus bilang sembilan puluh tujuh. Padahal kasirnya yakin, tiga ratusan. Dua ratus cup ilang ke mana?"},
+    {"key": "cabang", "delivery": "Listing the variations with a little amusement. Spell 'jkt' as the letters je-ka-te and 'DKI' as de-ka-i. Hold back a laugh on 'Buat rumus? Itu empat cabang beda.'",
+     "narration": "Coba lihat kolom cabang. Ada Jakarta, jkt, DKI Jakarta, sampe Jakarta pakai spasi di belakang. Buat kita sama aja. Buat rumus? Itu empat cabang beda."},
+    {"key": "dropdown", "delivery": "Relaxed and practical, like showing a friend an easy fix; light and satisfied on 'tinggal benerin'.",
+     "narration": "Jadi jangan kasih kesempatan ngetik. Kasih dropdown aja. Isian lama yang salah langsung ketandai, tinggal benerin."},
+    {"key": "rehook", "delivery": "Slower and suspicious, like a detective noticing something off; lower voice on the last sentence.",
+     "narration": "Udah beres semua... kok masih kurang empat puluh? Berarti ada satu lagi yang ngumpet."},
+    {"key": "teks", "delivery": "Pleased discovery on 'Nah, ketemu.', then matter-of-fact with a little emphasis on 'rumus nyuekin teks'.",
+     "narration": "Nah, ketemu. Ada yang nulis empat puluh cup. Kelihatannya angka, padahal teks. Dan rumus nyuekin teks."},
+    {"key": "aturan", "delivery": "Clear and confident explaining the rule; playful and firm on 'Langsung ditolak.'",
+     "narration": "Jadi kolom jumlah dikasih aturan: harus angka, ngga boleh minus. Terus pilih tolak isian. Ada yang ngetik cup lagi? Langsung ditolak."},
+    {"key": "checkbox", "delivery": "Light and quick. Say 'y' as the single letter 'ye', and 'YA' louder with stress.",
+     "narration": "Kolom promo juga sama, ada iya, y, YA. Ganti checkbox aja, tinggal centang."},
+    {"key": "jawaban", "delivery": "Excited and relieved on 'tiga ratus!', then calm and wise on the lesson; a small beat before 'Caranya?'.",
+     "narration": "Sekarang lihat rumusnya. Ngga diubah sama sekali, tapi angkanya jadi tiga ratus! Jadi, rumus yang bener butuh isian yang seragam. Caranya? Jangan biarin orang ngetik bebas."},
+    {"key": "cta", "delivery": "Upbeat and inviting, quick and friendly.",
+     "narration": "Next, nama sama harga produk keisi sendiri, cukup dari kodenya. Follow, biar ngga ketinggalan!"}
+  ]
+}

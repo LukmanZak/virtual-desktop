@@ -1,0 +1,18 @@
+{
+  "voice": "Achird",
+  "tempo": 1,
+  "style": "calm, warm and confident Indonesian explainer, like a friendly creator teaching a quick spreadsheet tip; natural medium pace, clear articulation, short natural pauses between sentences, a little lift on the questions",
+  "scenes": [
+    {"key": "hook", "narration": "Senin pagi, dashboard sudah ada di inbox timmu. Dan tidak ada yang mengirimnya."},
+    {"key": "tunda", "narration": "Bukan sulap. Ini cuma Apps Script, dan caranya empat langkah saja."},
+    {"key": "l1", "narration": "Satu: ambil angkanya dari dashboard. Jangkauan, interaksi, tingkat interaksi, plus grafik tren."},
+    {"key": "l2", "narration": "Dua: susun laporan PDF dari template Docs. Angka, grafik, dan lima postingan teratas masuk otomatis."},
+    {"key": "l3", "narration": "Tiga: kirim lewat satu fungsi, kirim dashboard. Ringkasan dan grafik ada di badan email, laporan PDF di lampiran. Coba kirim ke dirimu sendiri dulu."},
+    {"key": "rehook", "narration": "Tapi ini masih harus ditekan manual."},
+    {"key": "l4", "narration": "Empat: pasang jadwal. Tiap Senin, sekitar jam delapan pagi. Cukup sekali, sesudahnya jalan sendiri."},
+    {"key": "izin", "narration": "Satu hal yang sering terlewat: jalankan fungsinya sekali secara manual untuk memberi izin. Jadwal tidak bisa meminta izin sendiri."},
+    {"key": "catatan", "narration": "Satu catatan: penerima boleh beberapa, pisahkan dengan koma. Tapi akun Gmail biasa dibatasi seratus penerima per hari."},
+    {"key": "jawaban", "narration": "Dashboard terbaik bukan yang paling sering dibuka. Tapi yang sampai ke orang yang butuh."},
+    {"key": "cta", "narration": "Follow untuk tips Sheets dan Apps Script berikutnya."}
+  ]
+}

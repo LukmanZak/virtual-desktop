@@ -1,0 +1,9 @@
+node_modules/
+out/
+.env
+.env.*
+*.m4a
+public/audio/music*
+
+# suara narasi hasil TTS (besar, dibuat ulang dengan `node scripts/tts.mjs <episode>`); vo.json di src/episodes ikut Git
+public/audio/*/vo/

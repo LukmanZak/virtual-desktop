@@ -1,0 +1,20 @@
+RAPOR HASIL BELAJAR
+SMP Nusantara Mandiri · Tahun Ajaran 2025/2026
+
+Nama      : {{Nama}}
+NIS       : {{NIS}}
+Kelas     : 8A
+Semester  : 1 (Ganjil)
+
+Mata Pelajaran            Nilai
+Matematika                {{MTK}}
+Ilmu Pengetahuan Alam     {{IPA}}
+Bahasa Indonesia          {{BIND}}
+Bahasa Inggris            {{BING}}
+Ilmu Pengetahuan Sosial   {{IPS}}
+
+Rata-rata                 {{Rata-rata}}
+Peringkat di kelas        {{Peringkat}}
+Predikat                  {{Predikat}}
+
+Catatan wali kelas: Pertahankan prestasi dan terus semangat belajar.

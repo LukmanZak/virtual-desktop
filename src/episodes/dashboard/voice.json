@@ -1,0 +1,17 @@
+{
+  "voice": "Achird",
+  "tempo": 1,
+  "style": "calm, warm and confident Indonesian explainer, like a friendly creator teaching a quick spreadsheet tip; natural medium pace, clear articulation, short natural pauses between sentences, a little lift on the questions",
+  "scenes": [
+    {"key": "hook", "narration": "Timmu posting setiap hari. Tapi ada yang tahu, konten mana yang benar-benar jalan?"},
+    {"key": "tunda", "narration": "Jawabannya cukup di satu halaman. Bukan sepuluh tab, bukan tiga puluh grafik. Satu halaman, lima langkah."},
+    {"key": "l1", "narration": "Satu: pisahkan data dari tampilan. Di tab Data, satu baris untuk satu postingan. Dashboard hanya membaca, dan tidak ada yang diketik di sana."},
+    {"key": "l2", "narration": "Dua: angka terpenting di atas, selalu dengan pembanding. Jangkauan, interaksi, dan tingkat interaksi, plus naik atau turun dari minggu lalu."},
+    {"key": "rehook", "narration": "Soal grafik, cukup dua."},
+    {"key": "l3", "narration": "Tiga: satu grafik garis untuk tren jangkauan, satu grafik batang untuk interaksi per format. Setiap grafik harus menjawab satu pertanyaan."},
+    {"key": "l4", "narration": "Empat: hemat warna. Satu warna utama, hijau dan merah hanya untuk naik dan turun. Lalu lima postingan teratas, supaya tim tahu mana yang diulang."},
+    {"key": "l5", "narration": "Lima: dropdown untuk pilih minggu dan format, garis kisi dihilangkan, data dijadikan tabel supaya data baru otomatis ikut."},
+    {"key": "jawaban", "narration": "Dashboard yang bagus bukan yang paling ramai. Tapi yang membuat rapat selesai dengan satu keputusan."},
+    {"key": "cta", "narration": "Mau dashboard ini terkirim otomatis tiap Senin? Follow, itu seri berikutnya."}
+  ]
+}

@@ -1,0 +1,256 @@
+import {inOut, prog, typedCount} from '../../core/ease';
+import type {Ev} from '../../core/types';
+import {parseRange, parseRef, refStr} from '../../engine/a1';
+import {shiftFormula} from '../../engine/fill';
+import {tabCfg, tabNames, type CellStyle, type SheetCfg, type SheetObj} from './layout';
+
+export interface TabState {
+  cells: Record<string, string>;
+  styles: {range: string; style: CellStyle}[];
+  sel: {a: string; b: string};
+  scroll: number;
+  gridlines: boolean;
+  table: null | {range: string; t: number};
+  /** kejadian tampil/sembunyi objek: id -> {on, t, d} */
+  objs: Record<string, {on: boolean; t: number; d: number}>;
+  declutter: null | {t: number; d: number};
+  /** denyut sorotan objek: id -> frame terakhir */
+  pulses: Record<string, number>;
+  /** frame saat sel rumus terakhir diisi (untuk animasi spill) */
+  commitAt: Record<string, number>;
+}
+
+export interface SheetState {
+  /** tab aktif */
+  tab: string;
+  tabs: Record<string, TabState>;
+  /** isi semua tab (untuk rumus lintas sheet) */
+  sheets: Record<string, Record<string, string>>;
+  /** tampilan tab aktif (pintasan ke tabs[tab]) */
+  ts: TabState;
+  cells: Record<string, string>;
+  styles: {range: string; style: CellStyle}[];
+  /** a = jangkar, b = ujung aktif */
+  sel: {a: string; b: string};
+  scroll: number;
+  editing: null | {ref: string; text: string; caret: boolean};
+  menu: null | {name: string; hover: string | null; sub: string | null; subHover: string | null};
+  customMenu: boolean;
+  dialog: null | {title: string; text: string; p: number};
+  /** true selama seret-isi berlangsung (menampilkan gagang & kotak putus-putus) */
+  filling: boolean;
+  /** popup dropdown sel yang sedang terbuka */
+  dropdown: null | {ref: string; options: string[]; hover: string | null; p: number};
+  /** frame ketika nilai dropdown terakhir berubah (untuk kilatan kartu) */
+  flashAt: number;
+  /** tab yang tampil di bilah tab (tab `late` baru muncul setelah sheet.addtab) dan frame kemunculannya */
+  visibleTabs: string[];
+  tabAddAt: Record<string, number>;
+  /** panel samping kanan (Chart editor, Data validation rules) */
+  panel: null | {title: string; tabs: string[]; active: number; rows: [string, string][]; p: number; rp: number; out: number};
+}
+
+const shiftRef = (ref: string, dRow: number, dCol = 0) => {
+  const p = parseRef(ref)!;
+  return refStr(p.c + dCol, p.r + dRow);
+};
+
+const newTab = (cfg: SheetCfg, name?: string): TabState => {
+  const tc = tabCfg(cfg, name);
+  return {
+    cells: {...tc.base},
+    styles: [...(tc.styles ?? [])],
+    sel: {a: 'A1', b: 'A1'},
+    scroll: 0,
+    gridlines: true,
+    table: null,
+    objs: {},
+    declutter: null,
+    pulses: {},
+    commitAt: {},
+  };
+};
+
+/** Menurunkan keadaan sheet dari kumpulan kejadian pada frame f (murni). */
+export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): SheetState => {
+  const names = tabNames(cfg);
+  const tabs: Record<string, TabState> = {};
+  for (const n of names) tabs[n] = newTab(cfg, n);
+  let tab = names[0];
+  const st: SheetState = {
+    tab,
+    tabs,
+    sheets: {},
+    ts: tabs[tab],
+    cells: tabs[tab].cells,
+    styles: tabs[tab].styles,
+    sel: tabs[tab].sel,
+    scroll: 0,
+    editing: null,
+    menu: null,
+    customMenu: false,
+    dialog: null,
+    filling: false,
+    dropdown: null,
+    flashAt: -999,
+    visibleTabs: names.filter((n) => !tabCfg(cfg, n).tab?.late),
+    tabAddAt: {},
+    panel: null,
+  };
+  const cur = () => tabs[tab];
+  for (const e of evs) {
+    if (e.app !== appId || e.t > f) continue;
+    const ts = cur();
+    switch (e.k) {
+      case 'sheet.tab':
+        if (tabs[e.name]) tab = e.name;
+        break;
+      case 'sheet.select':
+        ts.sel = {a: e.a, b: e.b ?? e.a};
+        break;
+      case 'sheet.set':
+        (e.tab && tabs[e.tab] ? tabs[e.tab] : ts).cells[e.ref] = e.text;
+        break;
+      case 'sheet.pulse':
+        ts.pulses[e.id] = e.t;
+        break;
+      case 'sheet.type': {
+        const end = e.t + e.d;
+        if (f >= end) {
+          ts.cells[e.ref] = e.text;
+          ts.commitAt[e.ref] = end;
+          const next = e.enter === false ? e.ref : shiftRef(e.ref, 1);
+          ts.sel = {a: next, b: next};
+          st.editing = null;
+        } else {
+          const n = typedCount(e.text.length, prog(f, e.t, e.d));
+          st.editing = {ref: e.ref, text: e.text.slice(0, n), caret: Math.floor(f / 15) % 2 === 0 || n < e.text.length};
+          ts.sel = {a: e.ref, b: e.ref};
+        }
+        break;
+      }
+      case 'sheet.fill': {
+        const from = parseRef(e.from)!;
+        const to = parseRef(e.to)!;
+        const end = e.t + e.d;
+        if (f >= end) {
+          for (let r = from.r + 1; r <= to.r; r++) ts.cells[refStr(from.c, r)] = shiftFormula(ts.cells[e.from] ?? '', r - from.r, 0);
+          ts.sel = {a: e.from, b: e.to};
+          st.filling = false;
+        } else {
+          const p = inOut(prog(f, e.t, e.d));
+          const r = Math.round(from.r + (to.r - from.r) * p);
+          ts.sel = {a: e.from, b: refStr(from.c, r)};
+          st.filling = true;
+        }
+        break;
+      }
+      case 'sheet.format':
+        ts.styles.push({range: e.range, style: e.style});
+        break;
+      case 'sheet.scroll': {
+        const from = e.from ?? ts.scroll;
+        ts.scroll = from + (e.top - from) * inOut(prog(f, e.t, e.d));
+        break;
+      }
+      case 'sheet.gridlines':
+        ts.gridlines = !!e.show;
+        break;
+      case 'sheet.table':
+        ts.table = {range: e.range, t: e.t};
+        break;
+      case 'sheet.obj':
+        ts.objs[e.id] = {on: !!e.show, t: e.t, d: e.d};
+        break;
+      case 'sheet.declutter':
+        ts.declutter = {t: e.t, d: e.d};
+        break;
+      case 'sheet.menu':
+        if (f < e.t + e.d) {
+          const hoverAt = e.hoverAt ?? Math.round(e.d * 0.35);
+          const subAt = e.subAt ?? hoverAt + 8;
+          const subHoverAt = e.subHoverAt ?? subAt + 8;
+          st.menu = {
+            name: e.name,
+            hover: e.item && f >= e.t + hoverAt ? e.item : null,
+            sub: e.sub && f >= e.t + subAt ? e.item : null,
+            subHover: e.sub && f >= e.t + subHoverAt ? e.sub : null,
+          };
+        }
+        break;
+      case 'sheet.dropdown': {
+        const tc = tabCfg(cfg, tab).tab;
+        const options = tc?.dropdowns?.[e.ref] ?? e.options ?? [];
+        if (f >= e.t + e.d) {
+          ts.cells[e.ref] = e.to;
+          st.flashAt = Math.max(st.flashAt, e.t + e.d);
+        } else {
+          st.dropdown = {ref: e.ref, options, hover: f >= e.t + (e.hoverAt ?? Math.round(e.d * 0.5)) ? e.to : null, p: prog(f, e.t, 6)};
+        }
+        break;
+      }
+      case 'sheet.addtab':
+        if (!st.visibleTabs.includes(e.name)) st.visibleTabs.push(e.name);
+        st.tabAddAt[e.name] = e.t;
+        break;
+      case 'sheet.paste': {
+        // tempel data per baris: baris atas dulu, seluruh blok terseleksi selama proses
+        const name = e.tab && tabs[e.tab] ? e.tab : tab;
+        const src = tabCfg(cfg, name).tab?.paste ?? {};
+        const refs = Object.keys(src).map((k) => ({k, p: parseRef(k)!}));
+        const rowsAll = [...new Set(refs.map((x) => x.p.r))].sort((a, b) => a - b);
+        const n = f >= e.t + e.d ? rowsAll.length : Math.ceil(inOut(prog(f, e.t, e.d)) * rowsAll.length);
+        const shown = new Set(rowsAll.slice(0, n));
+        for (const x of refs) if (shown.has(x.p.r)) tabs[name].cells[x.k] = src[x.k];
+        if (n > 0) {
+          const maxC = Math.max(...refs.map((x) => x.p.c));
+          tabs[name].sel = {a: refStr(0, rowsAll[0]), b: refStr(maxC, rowsAll[n - 1])};
+        }
+        break;
+      }
+      case 'sheet.panel':
+        if (f < e.t + e.d) {
+          const inP = prog(f, e.t, 10);
+          const outP = prog(f, e.t + e.d - 8, 8);
+          st.panel = {title: e.title, tabs: e.tabs ?? [], active: e.active ?? 0, rows: e.rows ?? [], p: inP * (1 - outP), rp: Math.max(0, f - e.t - 8), out: outP};
+        }
+        break;
+      case 'sheet.reload':
+        st.customMenu = true;
+        break;
+      case 'sheet.dialog':
+        if (f < e.t + e.d) st.dialog = {title: e.title, text: e.text, p: prog(f, e.t, 8)};
+        break;
+    }
+  }
+  st.tab = tab;
+  st.ts = tabs[tab];
+  st.cells = st.ts.cells;
+  st.styles = st.ts.styles;
+  st.sel = st.ts.sel;
+  st.scroll = st.ts.scroll;
+  for (const n of names) st.sheets[n] = tabs[n].cells;
+  return st;
+};
+
+/** Gaya efektif sebuah sel (gabungan semua aturan yang mencakupnya, yang terakhir menang). */
+export const styleFor = (st: {styles: {range: string; style: CellStyle}[]}, ref: string): CellStyle => {
+  const p = parseRef(ref);
+  if (!p) return {};
+  let out: CellStyle = {};
+  for (const s of st.styles) {
+    const rg = parseRange(s.range);
+    if (rg && p.c >= rg.c0 && p.c <= rg.c1 && p.r >= rg.r0 && p.r <= rg.r1) out = {...out, ...s.style};
+  }
+  return out;
+};
+
+/** Progres tampil (0..1) sebuah objek mengambang pada frame f. */
+export const objProgress = (ts: TabState, o: SheetObj, f: number): number => {
+  const rec = ts.objs[o.id];
+  if (!rec) return o.hidden ? 0 : 1;
+  const p = prog(f, rec.t, Math.max(1, rec.d));
+  return rec.on ? p : 1 - p;
+};
+
+export const declutterProgress = (ts: TabState, f: number): number => (ts.declutter ? prog(f, ts.declutter.t, Math.max(1, ts.declutter.d)) : 0);

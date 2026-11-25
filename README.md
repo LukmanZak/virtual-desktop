@@ -1,0 +1,151 @@
+# Virtual Desktop
+
+Desktop macOS tiruan yang dirender dengan kode (Remotion 4.0.543, React 18) untuk membuat konten tutorial: Google Sheets, Docs, Apps Script, Drive, dan Excel dalam satu layar. **Satu naskah episode otomatis menjadi dua video**: landscape 1920×1080 dan portrait 1080×1920 (di portrait kamera memperbesar ke bagian yang sedang dikerjakan, jadi layar penuh oleh aplikasinya).
+
+Ini bukan rekaman layar: semua jendela digambar ulang dengan kode, jadi tidak ada data pribadi di layar dan semuanya bisa diatur ulang.
+
+## Mulai cepat
+
+```powershell
+npm install
+npm run studio                      # pratinjau di Remotion Studio
+node scripts/render.mjs Rapor both  # render + masterisasi audio -> out/rapor-16x9.mp4, out/rapor-9x16.mp4
+```
+
+Episode yang ada (tiap episode terdaftar otomatis dalam dua format, id `<Slug>-16x9` dan `<Slug>-9x16`):
+
+| Slug | Isi | Durasi |
+|---|---|---|
+| `Rapor` | Cara membuat rapor otomatis: rumus di Sheets, template Docs, skrip Apps Script, PDF per siswa di Drive | ±87 dtk |
+| `Demo` | Google Sheets dan Excel berdampingan (uji multi-jendela dan skin Excel) | ±16 dtk |
+| `Dashboard` | Dashboard pastel untuk tim konten di Google Sheets (kartu KPI, 2 grafik, top 5, dropdown), **dengan suara Achird**; portrait adalah format utamanya | ±82 dtk |
+| `Senin` | Dashboard terkirim otomatis tiap Senin: Apps Script (ambil angka + grafik, laporan PDF dari template Docs, `MailApp`, pemicu mingguan), Gmail, panel Triggers, dialog izin; suara Achird, portrait | ±77 dtk |
+| `Otomatis` | **Video YouTube landscape (16:9 saja)**: dashboard dibangun dari nol di Sheets (data, dropdown, SUMIFS, kartu, grafik, top 5) → template Docs → Apps Script → izin → email terkirim → jadwal Senin; hook visual, suara Achird ekspresif | ±9,5 mnt |
+
+Perintah lain:
+
+```powershell
+npm test                                       # uji rumus, geometri/kamera, dan tiruan Code.gs
+npm run typecheck
+node scripts/stills.mjs Rapor-9x16 12,47.5 --scale 0.5   # gambar diam di detik tertentu -> out/stills/
+npm run export:rapor                           # tulis Code.gs, nilai.csv, template-rapor.txt ke src/episodes/rapor/apps-script/
+npm run sfx                                    # buat ulang efek suara
+npm run music                                  # potong musik dari lagu milik pemilik proyek (lihat ASSETS.md)
+```
+
+## Membuat episode baru
+
+Komponen desktop dan aplikasi tidak perlu diubah. Konten baru = folder baru:
+
+1. `src/episodes/<nama>/script.ts` berisi tiga hal:
+   - `apps`: aplikasi yang dipakai, mis. `{id: 'sheets', type: 'sheets', cfg: {...}}` (tipe: `sheets`, `excel`, `docs`, `script`, `drive`, `gmail`).
+   - `windows`: jendela di desktop 1920×1080 (`kind: 'chrome'` dengan `tabs`, atau `kind: 'native'` dengan `app`). Pertahankan bagian bawah jendela di atas y≈930 supaya tidak tertutup dock dan caption landscape.
+   - naskah dengan `Scene` (lihat di bawah), diakhiri `s.build({id, name, clock, apps, windows, music?})`.
+2. Daftarkan di `src/episodes/index.ts`: `{slug: 'NamaBaru', ep: namaBaru}`.
+3. Cek: `npm test` (target yang salah akan melempar error saat kompilasi) dan `node scripts/stills.mjs NamaBaru-9x16 ...`.
+
+`src/episodes/demo/script.ts` adalah contoh terkecil; `src/episodes/rapor/script.ts` adalah contoh lengkap.
+
+### Naskah (`Scene`, `src/core/builder.ts`)
+
+Waktu dalam **detik** dengan kursor waktu yang maju otomatis:
+
+| Panggilan | Fungsi |
+|---|---|
+| `s.wait(d)`, `s.at(t)`, `s.par(a, b)` | jeda, lompat waktu, cabang paralel |
+| `s.open('id')`, `s.close`, `s.focus`, `s.tab('chrome','appId')` | jendela dan tab Chrome |
+| `s.curSet(target)`, `s.cur(target, d)`, `s.click()`, `s.clickOn(target)` | kursor |
+| `s.cam(target, d, {targetP, zmaxL, zmaxP, fit, pad})` | kamera; `'wide'` = tampilan awal; `A+B` = gabungan dua target; `targetP` = target khusus portrait; `zmaxL/zmaxP` = batas zoom per format |
+| `s.step(n, total, 'judul')`, `s.cap('teks', d, {style:'hero', sub})`, `s.hud('⌘ S')` | chip langkah, caption, judul besar, pintasan |
+| `s.sfx('chime', vol)` | efek suara tambahan (klik, pop, whoosh, ding otomatis) |
+| `s.ev('sheet.type', {app, ref, text}, d)` dst. | kejadian khusus aplikasi |
+
+Target (`appId:ref`): `sheets:H2`, `sheets:H2:H11`, `sheets:handle:H2` (gagang isi-seret), `sheets:menu:Extensions`, `sheets:item:Extensions:Apps Script`, `sheets:dialog:ok`, `sheets:formulatext`, `docs:p:Nama`, `docs:page`, `script:lines:5:11`, `script:run`, `drive:list`, `drive:file:1`, `drive:page`, `chrome:tab:docs`, `window:chrome`, `dock:chrome`, `rect:x,y,w,h`. Tambahkan `@l`, `@r`, `@tl`, `@br` untuk titik jangkar kursor (bawaan: tengah).
+
+Kejadian aplikasi: `sheet.select|set|type|fill|format|menu|reload|dialog` (juga untuk Excel), `docs.mark`, `script.reveal|scroll|mark|fn|run|log|toast`, `drive.add|open|close`. Cara kerjanya ada di `src/apps/<app>/state.ts`.
+
+**Kemampuan Sheets tambahan (episode Dashboard):**
+
+| Kejadian | Fungsi |
+|---|---|
+| `sheet.tab {name}` | pindah tab sheet (cfg `sheets: [{name, base, cols, bg, objects, dropdowns, ...}]`); sel dan rumus lintas sheet (`Data!E:E`) bekerja |
+| `sheet.scroll {top}` | gulir area sel (px) |
+| `sheet.obj {id, show}` | tampilkan/sembunyikan objek mengambang: `scorecard`, `line`, `column` (membaca nilai dari sel; animasi muncul) |
+| `sheet.pulse {id}` | denyut sorotan objek |
+| `sheet.dropdown {ref, to}` | buka dropdown sel (validasi data), pilih nilai, semua rumus ikut berubah |
+| `sheet.menu {name, item, sub}` | menu dengan submenu (View → Show → Gridlines, Format → Convert to table) |
+| `sheet.gridlines {show}`, `sheet.table {range}` | matikan garis kisi per tab; tampilan tabel |
+| `sheet.declutter {}` | menghapus tumpukan grafik berantakan (`clutter`) dan tab ekstra |
+| `sheet.set {tab, ref, text}` | isi sel di tab tertentu (tanpa harus berpindah tab) |
+
+Mesin rumus (`src/engine/formula.ts`) kini juga: `SUMIFS/SUMIF/COUNTIFS/COUNTIF/AVERAGEIFS` (wildcard `*`, operator `">=3"`), `IFERROR`, `FILTER`, `SORT`, `SORTN` (hasil array **mengalir/spill** ke sel di bawah-kanan), rentang kolom penuh (`F:F`), nama sheet berkutip, dan `formatNumber` (`int`, `k1`, `pct1`, `delta0` ▲▼).
+
+**Target tambahan:** `sheets:obj:<id>`, `sheets:ddi:<ref>:<pilihan>`, `sheets:sub:<menu>:<item>:<anak>`, `sheets:tabbar`, `sheets:tab:<nama>`.
+
+**Pembuka kinetik dan subtitle:** `s.ev('kinbg', {}, d)` (latar krem + gumpalan pastel) dan `s.ev('kin', {lines: [...|{t, s}], hi: {kata: warna}, size, top}, d)` untuk tipografi kinetik (kata masuk bergantian, kata kunci diberi penanda). Subtitle: `src/core/subtitles.ts` membagi naskah suara menjadi baris ≤ 3-4 kata dan memperkirakan waktu tiap kata dari segmen ucapan nyata (`vo.json`), lalu naskah episode menaruh event `sub`; kata yang sedang diucapkan menyala kuning. Waktu kata **diperkirakan** karena Gemini TTS tidak memberi cap waktu kata.
+
+**Gmail, laporan Docs, Triggers (episode Senin):**
+
+| Kejadian | Fungsi |
+|---|---|
+| `gmail.arrive {time}` / `gmail.reset` | email baru masuk di atas kotak masuk (baris tinggi dengan chip lampiran PDF) / kotak masuk tanpa email baru |
+| `gmail.open` / `gmail.back` | buka email (judul + tiga baris angka + gambar grafik + kartu lampiran, persis HTML dari kode) / kembali ke daftar |
+| `gmail.pdf` / `gmail.pdfclose` | pratinjau lampiran PDF (halaman laporan) |
+| `docs.fill {keys}` `docs.append {what: 'chart'\|'table'}` `docs.scroll {to}` `docs.reset` | template Docs "Laporan Konten Mingguan" (cfg `{kind: 'laporan', data}`): `{{Placeholder}}` terisi bergiliran, grafik dan tabel ditambahkan, halaman digulir |
+| `script.view {view: 'editor'\|'triggers'}`, `script.trigger {fn, desc}` | halaman Triggers dan satu baris pemicu |
+| `script.auth {step: 'review'\|'allow'}` | dialog izin akses dua langkah |
+
+Target: `gmail:inbox`, `gmail:row:<i>`, `gmail:chip`, `gmail:mailhead|mailnums|mailimg|attach|mailbody|back|pdfpage|pdfbar`; `docs:p:<Minggu|Jangkauan|Interaksi|Tingkat>`, `docs:rows|chart|table|page` (untuk template laporan); `script:rail:triggers|editor`, `script:trigtable|trigrow|trigadd`, `script:authbox`, `script:auth` (tombol langkah aktif), `script:logl` (irisan kiri log). Sasaran daftar Gmail sengaja sempit (irisan kiri baris) supaya kamera portrait 607 px tidak melebar. Geometri laporan ada di `src/apps/docs/laporan.ts` (satu sumber untuk Docs, lampiran email, dan pratinjau PDF).
+
+**Video panjang / YouTube (episode Otomatis):**
+
+| Kejadian / opsi | Fungsi |
+|---|---|
+| `sheet.addtab {name}` | tab baru muncul di bilah tab (cfg tab `late: true` disembunyikan sampai kejadian ini) |
+| `sheet.paste {tab}` | data ditempel bertahap per baris dari cfg tab `paste: {sel: teks}`; blok terseleksi selama proses |
+| `sheet.panel {title, tabs?, active?, rows: [[label, nilai], ...]}` | panel samping kanan: **Chart editor** / **Data validation rules** (menu `Insert`, `Data` didefinisikan di cfg `menuItems`) |
+| `docs.reset {blank: true}` + `docs.type {what: title\|sub\|row0\|row1\|row2}` | template laporan diketik dari halaman kosong |
+| `notif {title, when, line1, line2, icon}` | bilah notifikasi macOS (kanan atas) |
+| `clock {text}` | jam menu bar berubah (lompatan waktu) |
+| `roadmap {items: [{label, icon, at, tint}], top}` | peta jalan: kartu pastel muncul bergantian (`at` = frame absolut; ikon: berkas di `public/logos`, `chart`, `clock`) |
+| `Episode.formats` / `s.build({formats: ['16x9']})` | hanya daftarkan format tertentu (episode landscape-only) |
+| `music: {..., loop: true}` | musik diulang sampai video selesai; buat berkas loop mulus dengan `node scripts/music-loop.mjs` |
+
+Target Sheets tambahan: `sheets:panel`, `sheets:panelhead` (bagian atas panel), `sheets:title`, `sheets:newtab`. Kotak ketik rumus panjang di tepi kanan melebar ke kiri.
+
+Sinkron visual ke kata yang diucapkan: di `src/episodes/otomatis/script.ts`, `T(adegan, kata, ke-n)` mengembalikan perkiraan detik kata itu diucapkan (dari `wordTimes`, ±0,5 dtk) dan melempar galat bila kata tidak ada, jadi naskah visual tidak diam-diam salah bila narasi berubah. `PAD` memberi detik tambahan setelah suara untuk visual yang lebih panjang dari narasi. Bab YouTube: `npx tsx scripts/chapters-otomatis.ts` menulis `out/otomatis-chapters.txt`.
+
+Render panjang: `node scripts/render.mjs <Slug> 16x9 --chunks 8` merender video per potongan frame (dilewati bila sudah ada, jadi bisa dilanjutkan), audio sekali penuh, lalu menggabungkan; `scripts/duration.ts` membaca jumlah frame tanpa membundel.
+
+**Overlay:** `s.step(...)` menampilkan judul langkah sebagai teks polos di atas bayangan lembut (tanpa nomor/lencana). `s.cap(teks, d, {style:'card', tint})` kartu judul pastel; `{style:'hero', tone:'light'}` judul penuh layar terang.
+
+## Suara narasi (Gemini Live)
+
+Episode dengan suara memakai `src/episodes/<nama>/voice.json` (`{voice, tempo, style, scenes:[{key, narration}]}`).
+
+```powershell
+node scripts/tts.mjs dashboard                    # buat suara per adegan -> public/audio/dashboard/vo/<key>.wav + src/episodes/dashboard/vo.json
+node scripts/tts.mjs dashboard --only hook --force
+node scripts/retime.mjs dashboard 1.08            # ubah tempo tanpa memanggil API (dari <key>.t1.wav)
+```
+
+Suara ekspresif: `voice.json` boleh memuat `medium` (jenis video), `temperature` (≥ 1,0 lebih bervariasi) dan `delivery` per adegan (catatan sutradara bahasa Inggris, mis. "excited and quick, a beat after 'Tada!'"). Catatan itu masuk ke pesan skrip sebagai `DIRECTOR'S NOTE`, **tidak dibaca keras**, dan transkrip tetap diperiksa. Tanda baca ikut mengatur intonasi (`!`, `?`, `...`, huruf KAPITAL = tekanan). `python scripts/voice-metrics.py <wav...>` mengukur rentang nada (F0, semiton), simpangan volume, dan jeda: **hanya perkiraan objektif, bukan pengganti telinga** (lihat Catatan jujur).
+
+`vo.json` menyimpan durasi tiap adegan dan segmen ucapan (awal tiap frasa dari hening nyata); naskah episode menjadwalkan adegan dari situ (`S[key]`), jadi mengganti suara otomatis menggeser adegan. Tiap hasil dicek (kecocokan transkrip ≥ 90%) dan maksimal 3 percobaan. Kunci API dibaca dari `.env.local` (tidak pernah dicetak). Musik diturunkan otomatis (`music.duck`) saat suara berbunyi.
+
+## Cara kerja
+
+- **Keadaan murni dari frame.** `src/core/compile.ts` mengompilasi episode menjadi jalur kamera, jalur kursor, daftar klik, dan cue suara; setiap aplikasi menurunkan tampilannya dari daftar kejadian pada frame itu (`state.ts`). Tidak ada `Date` atau `Math.random` di `src/`.
+- **Satu geometri untuk semuanya.** Tiap aplikasi punya penyelesai target (`resolve.ts`) yang dipakai kamera dan kursor, jadi kursor dan fokus kamera mendarat di sel/baris yang benar. `test/geometry.test.ts` memeriksa kamera menutup kanvas dan setiap klik berada di dalam pandangan.
+- **Kamera dunia 1920×1080.** Landscape zoom 1–2,2×; portrait zoom 1,78–3,2× (irisan 607×1080, tanpa pita kosong), fokus diletakkan di zona aman y 300–1400, chip langkah di atas, caption di y≈1496.
+- **Mesin rumus** (`src/engine/formula.ts`): SUM, AVERAGE, COUNT, MAX, MIN, ROUND, ABS, RANK, IF, IFS; fungsi lain menjadi `#NAME?`. Locale `id`: pemisah argumen `;` dan desimal koma.
+- **Audio:** SFX prosedural; ketikan memakai satu hamparan yang volumenya mengikuti jendela ketik; musik opsional. ffmpeg bawaan Remotion tidak punya `afade`, jadi fade dibuat lewat `volume`; `scripts/master.mjs` menormalkan ke −14 LUFS.
+
+## Catatan jujur
+
+- UI adalah tiruan kode: mirip, bukan identik, dan tidak dibandingkan berdampingan dengan aslinya. Skin Excel disederhanakan (pita berupa blok ikon).
+- `Code.gs` di episode Rapor sudah diuji **hanya dengan tiruan** `SpreadsheetApp/DriveApp/DocumentApp` (`test/rapor-mock.test.ts`), bukan di akun Google. Coba sekali dengan folder dan template Anda sendiri. Nama API ditulis dari pengetahuan, bukan dari eksekusi nyata.
+- Pemisah `;` bergantung locale Sheets Anda (Indonesia memakai `;`); ubah `locale` episode ke `'en'` dan rumus ke koma bila perlu.
+- **Episode Senin:** `Code.gs` (`src/episodes/senin/code.ts`) diuji **hanya dengan tiruan** `SpreadsheetApp/DriveApp/DocumentApp/MailApp/ScriptApp` (`test/senin-mock.test.ts`: satu email ke tiga penerima, gambar grafik tren di badan email, PDF terlampir berisi angka dan tabel lima teratas, pemicu Senin jam 8), **bukan di akun Google**. Yang belum terbukti di akun nyata: `EmbeddedChart.getAs('image/png')` pada grafik sheet, `getOptions().get('title')` untuk memilih grafik, dan apakah pemicu mingguan butuh `.everyWeeks(1)`. `naskah/uji-akun-google.gs` adalah skrip uji untuk dijalankan sekali. Tampilan Gmail, panel Triggers (urutan kolom dan teks "Time-driven - Week timer ...") dan dialog izin adalah tiruan perkiraan; isi email di video sengaja polos karena itulah HTML yang dihasilkan kodenya.
+- **Episode Otomatis:** memakai `Code.gs` yang sama dengan Senin (batas jujur di atas berlaku). Panel Chart editor, Data validation rules, tombol menu Insert/Data dan penempelan data adalah **gambar perkiraan**, bukan tangkapan layar Sheets asli. Ekspresi suara: tiga adegan uji menunjukkan rentang nada ±1,5–3 semiton lebih lebar daripada gaya lama, tetapi rata-rata seluruh 38 adegan hanya ±0,7 semiton lebih lebar (13,1 vs 12,4 st) dan variasi volume sama (±4,2 dB); ukuran ini kasar dan penilaian akhir ada di telinga manusia (adegan yang masih datar bisa diulang dengan `--only <adegan> --force`). Dua adegan dengan register nada menyimpang (±207 dan ±186 Hz, dibanding median ±149 Hz) sudah diulang.
+- Logo Google/Microsoft adalah merek dagang (lihat `ASSETS.md`).

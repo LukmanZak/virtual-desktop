@@ -10,7 +10,7 @@ export interface TabState {
   sel: {a: string; b: string};
   scroll: number;
   gridlines: boolean;
-  table: null | {range: string; t: number};
+  table: null | {range: string; t: number; /** nama tabel (label di atas kepala tabel; dipakai rumus Nama[Kolom]) */ name?: string; nameAt?: number};
   /** kejadian tampil/sembunyi objek: id -> {on, t, d} */
   objs: Record<string, {on: boolean; t: number; d: number}>;
   declutter: null | {t: number; d: number};
@@ -123,7 +123,8 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
           ts.sel = {a: next, b: next};
           st.editing = null;
         } else {
-          const n = typedCount(e.text.length, prog(f, e.t, e.d));
+          // typeD: lama mengetik (bawaan = seluruh durasi); sisa durasi = kursor teks berkedip sebelum Enter
+          const n = typedCount(e.text.length, prog(f, e.t, e.typeD ?? e.d));
           st.editing = {ref: e.ref, text: e.text.slice(0, n), caret: Math.floor(f / 15) % 2 === 0 || n < e.text.length};
           ts.sel = {a: e.ref, b: e.ref};
         }
@@ -157,7 +158,14 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
         ts.gridlines = !!e.show;
         break;
       case 'sheet.table':
-        ts.table = {range: e.range, t: e.t};
+        ts.table = {range: e.range, t: e.t, name: e.name ?? 'Table1', nameAt: e.t};
+        break;
+      case 'sheet.tablename':
+        // ganti nama tabel: teks diketik selama e.d frame
+        if (ts.table) {
+          const n = f >= e.t + e.d ? e.name.length : typedCount(e.name.length, prog(f, e.t, e.d));
+          ts.table = {...ts.table, name: e.name.slice(0, Math.max(1, n)), nameAt: e.t};
+        }
         break;
       case 'sheet.obj':
         ts.objs[e.id] = {on: !!e.show, t: e.t, d: e.d};

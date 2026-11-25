@@ -17,7 +17,30 @@ export interface Opts {
   decimalComma: boolean;
   /** nama sheet tempat rumus ini berada (untuk menyelesaikan referensi lintas sheet) */
   sheet?: string;
+  /** tabel bernama (Format → Convert to table): nama -> sheet dan rentang termasuk baris kepala. `Nama[Kolom]` = isi kolom itu tanpa kepala. */
+  tables?: Record<string, {sheet: string; range: string}>;
 }
+
+const TABLE_REF_RE = /([A-Za-z_][A-Za-z0-9_]*)\[([^\]]+)\]/g;
+
+/** Ganti rujukan tabel `Penjualan[Jumlah]` dengan rentang biasa `'Data'!D3:D29` (kolom dicari dari teks kepala tabel). */
+export const expandTableRefs = (raw: string, tables: Opts['tables'], sheets: Record<string, Cells>): string => {
+  if (!tables || !raw.includes('[')) return raw;
+  return raw.replace(TABLE_REF_RE, (m, name: string, col: string) => {
+    const tb = Object.entries(tables).find(([n]) => n.toLowerCase() === name.toLowerCase())?.[1];
+    if (!tb) return m;
+    const cells = Object.entries(sheets).find(([n]) => n.toLowerCase() === tb.sheet.toLowerCase())?.[1] ?? {};
+    const [a, b] = tb.range.split(':');
+    const pa = parseRef(a)!;
+    const pb = parseRef(b)!;
+    for (let c = pa.c; c <= pb.c; c++) {
+      if ((cells[refStr(c, pa.r)] ?? '').trim().toLowerCase() === col.trim().toLowerCase()) {
+        return `'${tb.sheet.replace(/'/g, "''")}'!${refStr(c, pa.r + 1)}:${refStr(c, pb.r)}`;
+      }
+    }
+    return '#REF!';
+  });
+};
 export type Cells = Record<string, string>;
 
 const E = (err: string): ErrV => ({err});
@@ -378,6 +401,11 @@ export class Calc {
   }
 
   private ast(raw: string): Node {
+    if (this.opts.tables && raw.includes('[')) {
+      const all: Record<string, Cells> = {};
+      for (const sh of this.sheets.values()) all[sh.name] = sh.cells;
+      return astOf(expandTableRefs(raw, this.opts.tables, all), this.opts);
+    }
     return astOf(raw, this.opts);
   }
 

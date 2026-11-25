@@ -154,7 +154,9 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
   const tc = tabCfg(cfg, st.tab);
   const tab = tc.tab;
   const ts = st.ts;
-  const calc = new Calc(st.cells, {...opts, sheet: st.tab}, st.sheets);
+  const tables: Record<string, {sheet: string; range: string}> = {};
+  for (const [n, t] of Object.entries(st.tabs)) if (t.table?.name) tables[t.table.name] = {sheet: n, range: t.table.range};
+  const calc = new Calc(st.cells, {...opts, sheet: st.tab, tables}, st.sheets);
 
   const selRg = parseRange(`${st.sel.a}:${st.sel.b}`)!;
   const activeRef = st.editing ? st.editing.ref : st.sel.b;
@@ -352,6 +354,17 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
           {tbl && (
             <div style={{...abs(cellRectL(tc, ts.table!.range).x - 1, cellRectL(tc, ts.table!.range).y - 1, cellRectL(tc, ts.table!.range).w + 2, cellRectL(tc, ts.table!.range).h + 2), border: '2px solid #b9aef2', borderRadius: 8, opacity: tblP, pointerEvents: 'none', boxSizing: 'border-box'}} />
           )}
+          {/* label nama tabel di atas kepala tabel */}
+          {tbl && ts.table?.name && (() => {
+            const r = cellRectL(tc, ts.table!.range);
+            const renamed = ts.table!.nameAt !== ts.table!.t ? 1 - prog(f, ts.table!.nameAt! + 20, 16) : 0;
+            return (
+              <div style={{...abs(r.x, r.y - 24, Math.max(96, ts.table!.name!.length * 9 + 34), 22), background: renamed > 0 ? '#ffe08a' : '#e4ddfb', borderRadius: '7px 7px 0 0', fontFamily: F.roboto, fontSize: 13, fontWeight: 500, color: INK, display: 'flex', alignItems: 'center', gap: 6, padding: '0 10px', boxSizing: 'border-box', opacity: tblP, zIndex: 5}}>
+                <span style={{fontSize: 11, opacity: 0.7}}>▦</span>
+                {ts.table!.name}
+              </div>
+            );
+          })()}
 
           {/* objek mengambang: kartu skor dan grafik */}
           {tab?.objects?.map((o) => {

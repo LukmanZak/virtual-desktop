@@ -3,6 +3,7 @@ import {staticFile} from 'remotion';
 import {F, useRt} from '../core/context';
 import {backOut, clamp, out, prog} from '../core/ease';
 import type {Ev} from '../core/types';
+import {Titles} from './TitleStyles';
 
 const fade = (e: Ev, f: number, i = 6, o = 8) => Math.min(prog(f, e.t, i), 1 - prog(f, e.t + e.d - o, o));
 const active = (evs: Ev[], k: string, f: number) => evs.filter((e) => e.k === k && f >= e.t && f < e.t + e.d);
@@ -288,6 +289,7 @@ export const Overlay = () => {
       {active(evs, 'kinbg', f).map((e, i) => <KineticBackdrop key={`kb${i}`} e={e} f={f} />)}
       {active(evs, 'roadmap', f).map((e, i) => <Roadmap key={`rm${i}`} e={e} f={f} />)}
       {active(evs, 'kin', f).map((e, i) => <KineticPhrase key={`kp${i}`} e={e} f={f} P={P} />)}
+      <Titles evs={evs} f={f} P={P} />
       {active(evs, 'sub', f).map((e, i) => <Subtitle key={`sb${i}`} e={e} f={f} P={P} />)}
 
       {huds.map((h, i) => {

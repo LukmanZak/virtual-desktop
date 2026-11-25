@@ -1,0 +1,26 @@
+{
+  "voice": "Achird",
+  "tempo": 1,
+  "temperature": 1.0,
+  "style": "casual, warm and playful young Indonesian creator chatting with a friend about a spreadsheet tip; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja), smiling voice, lively pitch, natural medium pace, short dramatic pauses before reveals",
+  "scenes": [
+    {"key": "hook", "delivery": "Calm and slightly teasing on the first sentence, then a clear lift and punch on 'justru itu masalahnya!'.",
+     "narration": "File ini kayanya rapi sekali. Tapi, justru itu masalahnya!"},
+    {"key": "tanya", "delivery": "Curious, like posing a riddle; a beat of silence before 'ngga bisa', then a lifted 'Kenapa?'.",
+     "narration": "Kalo nanya, berapa latte yang terjual di Bandung selama tiga bulan, di luar promo? Datanya ada di sini. Tapi coba suruh rumus yang jawab... ngga bisa. Kenapa?"},
+    {"key": "subtotal", "delivery": "Explaining casually, a small mock-surprised tone on 'dua kali lipat'.",
+     "narration": "Coba lihat baris total ini. Kelihatannya membantu, kan? Tapi begitu kolomnya dijumlah, totalnya ikut kehitung. Hasilnya jadi dua kali lipat."},
+    {"key": "blok", "delivery": "Relaxed and practical, like showing a friend an easy fix; light and confident on 'tumpuk aja ke bawah'.",
+     "narration": "Terus, bulannya dipisah jadi blok sendiri-sendiri. Enak dilihat, tapi rumus jadi bingung harus baca yang mana. Jadi kita tumpuk aja ke bawah, dan bulannya cukup jadi satu kolom."},
+    {"key": "rehook", "delivery": "Lower and conspiratorial, like revealing a secret, with a playful smile.",
+     "narration": "Nah, yang ini paling sering kejadian. Justru sama orang yang pengin filenya rapi."},
+    {"key": "warna", "delivery": "Friendly and matter-of-fact, a little emphasis on 'ngga bisa baca warna'.",
+     "narration": "Sel digabung, terus warna kuning buat nandain promo. Masalahnya, rumus ngga bisa baca warna. Jadi bikin aja kolom Promo, isinya ya atau tidak."},
+    {"key": "tabel", "delivery": "Light and quick, satisfied tone.",
+     "narration": "Biar makin enak, jadiin tabel, kasih nama Penjualan. Sekarang rumus bisa manggil datanya pakai nama itu."},
+    {"key": "jawaban", "delivery": "Relieved and pleased on 'langsung kejawab!', then calm and wise on the closing lesson.",
+     "narration": "Sekarang balik ke pertanyaan tadi. Satu rumus, langsung kejawab! Jadi, rapi di mata belum tentu rapi buat rumus. Pisahin data dari laporan."},
+    {"key": "cta", "delivery": "Upbeat and inviting, quick and friendly.",
+     "narration": "Next, gimana caranya biar ngga ada yang salah ketik lagi. Follow, biar ngga ketinggalan!"}
+  ]
+}

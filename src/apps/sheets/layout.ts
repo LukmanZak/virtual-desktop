@@ -15,6 +15,8 @@ export interface CellStyle {
   fmt?: NumFmt;
   /** tampilkan sel sebagai chip dropdown (validasi data) */
   chip?: string;
+  /** sel gabung: jumlah kolom yang digabung ke kanan (teks rata tengah di seluruh lebar gabungan) */
+  merge?: number;
 }
 
 /** Objek mengambang di atas sel (grafik, kartu skor). Koordinat px relatif ke sudut kiri-atas area sel. */
@@ -66,6 +68,8 @@ export interface SheetTab {
   extraTabs?: string[];
   /** sel yang ditempel bertahap per baris oleh kejadian sheet.paste (tidak ada di `base` sebelum ditempel) */
   paste?: Record<string, string>;
+  /** beberapa set tempel bernama (sheet.paste {set}) */
+  pastes?: Record<string, Record<string, string>>;
   /** tab baru tampil di bilah tab hanya setelah kejadian sheet.addtab */
   late?: boolean;
 }
@@ -242,6 +246,19 @@ export const PANEL_W = 340;
 export const panelRect = (cfg: SheetCfg, w: number, h: number): Rect => {
   const lay = layoutFor(cfg.skin);
   return {x: w - PANEL_W, y: lay.formulaY, w: PANEL_W, h: h - lay.formulaY - lay.tabsH};
+};
+
+/** Kalender kecil (sheet.datepick) di bawah sel: 7 kolom × 6 baris tanggal. */
+export const DP = {w: 266, head: 74, cell: 36, pad: 10};
+export const datePickRect = (cfg: SheetCfg, ref: string): Rect => {
+  const c = cellRectL(cfg, ref);
+  return {x: c.x, y: c.y + c.h + 4, w: DP.w, h: DP.head + 6 * DP.cell + DP.pad};
+};
+/** kotak tanggal `day` (1..) pada kalender yang hari pertamanya jatuh di kolom `first` (0 = Minggu) */
+export const datePickDayRect = (cfg: SheetCfg, ref: string, first: number, day: number): Rect => {
+  const p = datePickRect(cfg, ref);
+  const i = first + day - 1;
+  return {x: p.x + DP.pad + (i % 7) * DP.cell, y: p.y + DP.head + Math.floor(i / 7) * DP.cell, w: DP.cell, h: DP.cell};
 };
 
 export const DIALOG = {w: 420, h: 190};

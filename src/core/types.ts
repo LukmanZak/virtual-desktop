@@ -67,6 +67,8 @@ export interface Episode {
   voice?: {file: string; t: number; d: number}[];
   /** sembunyikan dock (mis. episode portrait-only agar jendela bisa memenuhi tinggi layar) */
   hideDock?: boolean;
+  /** tes tata letak (test/layout.test.ts): kursor, klik, dan data yang ditunjuk tidak boleh tertutup judul ttl atau subtitle */
+  layoutCheck?: boolean;
 }
 
 export interface CamState {

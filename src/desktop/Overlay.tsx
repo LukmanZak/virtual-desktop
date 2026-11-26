@@ -3,6 +3,9 @@ import {staticFile} from 'remotion';
 import {F, useRt} from '../core/context';
 import {backOut, clamp, out, prog} from '../core/ease';
 import type {Ev} from '../core/types';
+import {ChapterCard} from './Chapter';
+import {CodeCard, Illus, SessionBadge} from './Illus';
+import {Lotties} from './Lotties';
 import {Titles} from './TitleStyles';
 
 const fade = (e: Ev, f: number, i = 6, o = 8) => Math.min(prog(f, e.t, i), 1 - prog(f, e.t + e.d - o, o));
@@ -122,6 +125,28 @@ const RoadIcon = ({name}: {name: string}) => {
         <rect x="92" y="48" width="26" height="70" rx="7" fill="#8fd3b6" />
       </svg>
     );
+  if (name === 'table')
+    return (
+      <svg width="132" height="132" viewBox="0 0 132 132">
+        <rect x="14" y="20" width="104" height="92" rx="12" fill="#fff" stroke="#8b7de0" strokeWidth="8" />
+        <path d="M14 48 H118 M14 76 H118 M50 20 V112" stroke="#8b7de0" strokeWidth="7" />
+        <rect x="18" y="24" width="96" height="22" rx="6" fill="#d9d2fa" />
+      </svg>
+    );
+  if (name === 'shield')
+    return (
+      <svg width="132" height="132" viewBox="0 0 132 132">
+        <path d="M66 12 L112 30 V62 C112 92 92 110 66 120 C40 110 20 92 20 62 V30 Z" fill="#c8efdc" stroke="#3aa57a" strokeWidth="7" strokeLinejoin="round" />
+        <path d="M44 66 L60 82 L90 50" fill="none" stroke="#2f2a45" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  if (name === 'search')
+    return (
+      <svg width="132" height="132" viewBox="0 0 132 132">
+        <circle cx="56" cy="56" r="36" fill="#fff" stroke="#f29b7b" strokeWidth="9" />
+        <path d="M82 82 L114 114" stroke="#2f2a45" strokeWidth="12" strokeLinecap="round" />
+      </svg>
+    );
   if (name === 'clock')
     return (
       <svg width="132" height="132" viewBox="0 0 132 132">
@@ -136,7 +161,7 @@ const RoadIcon = ({name}: {name: string}) => {
 const Roadmap = ({e, f}: {e: Ev; f: number}) => {
   const items: {label: string; icon: string; at: number; tint: string}[] = e.items;
   const a = Math.min(prog(f, e.t, 8), 1 - prog(f, e.t + e.d - 10, 10));
-  const W = 270;
+  const W: number = e.cardW ?? 270;
   const G = 62;
   const x0 = (1920 - (items.length * W + (items.length - 1) * G)) / 2;
   const top = e.top ?? 330;
@@ -155,7 +180,7 @@ const Roadmap = ({e, f}: {e: Ev; f: number}) => {
             )}
             <div style={{position: 'absolute', left: x, top, width: W, height: 330, boxSizing: 'border-box', borderRadius: 44, background: it.tint, boxShadow: '0 22px 50px rgba(70,50,130,0.26)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 26, opacity: clamp(p * 3), transform: `translateY(${(1 - clamp(p, 0, 1.08)) * 70}px) scale(${0.8 + 0.2 * clamp(p, 0, 1.08)})`}}>
               <RoadIcon name={it.icon} />
-              <div style={{fontWeight: 800, fontSize: 46, letterSpacing: -1, color: '#2f2a45'}}>{it.label}</div>
+              <div style={{fontWeight: 800, fontSize: e.labelSize ?? 46, letterSpacing: -1, color: '#2f2a45', textAlign: 'center', lineHeight: 1.05}}>{it.label}</div>
             </div>
           </div>
         );
@@ -201,13 +226,16 @@ export const Overlay = () => {
   const huds = active(evs, 'hud', f);
   const hero = caps.filter((c) => c.style === 'hero');
   const cards = caps.filter((c) => c.style === 'card');
-  const normal = caps.filter((c) => c.style !== 'hero' && c.style !== 'card');
+  const codes = caps.filter((c) => c.style === 'code');
+  const normal = caps.filter((c) => c.style !== 'hero' && c.style !== 'card' && c.style !== 'code');
   const heroA = hero.length ? Math.max(...hero.map((c) => fade(c, f, 10, 12))) : 0;
   const heroLight = hero.some((c) => c.tone === 'light');
   const stepA = steps.length ? Math.max(...steps.map((s) => fade(s, f, 8, 10))) : 0;
 
   return (
     <>
+      {/* latar krem paling bawah: kartu teks, hero, peta jalan, dan judul kinetik tampil di atasnya */}
+      {active(evs, 'kinbg', f).map((e, i) => <KineticBackdrop key={`kb${i}`} e={e} f={f} />)}
       {/* bayangan lembut di bawah judul langkah */}
       {stepA > 0.001 && (
         <div
@@ -260,6 +288,8 @@ export const Overlay = () => {
         );
       })}
 
+      {codes.map((c, i) => <CodeCard key={`code${i}`} e={c} f={f} />)}
+
       {(() => {
         const cap = (c: Ev, i: number) => {
           const a = fade(c, f);
@@ -286,9 +316,12 @@ export const Overlay = () => {
         );
       })()}
 
-      {active(evs, 'kinbg', f).map((e, i) => <KineticBackdrop key={`kb${i}`} e={e} f={f} />)}
       {active(evs, 'roadmap', f).map((e, i) => <Roadmap key={`rm${i}`} e={e} f={f} />)}
       {active(evs, 'kin', f).map((e, i) => <KineticPhrase key={`kp${i}`} e={e} f={f} P={P} />)}
+      <Lotties />
+      {active(evs, 'illus', f).map((e, i) => <Illus key={`il${i}`} e={e} f={f} />)}
+      {active(evs, 'badge', f).map((e, i) => <SessionBadge key={`bd${i}`} e={e} f={f} />)}
+      {active(evs, 'chapter', f).map((e, i) => <ChapterCard key={`ch${i}`} e={e} f={f} />)}
       <Titles evs={evs} f={f} P={P} />
       {active(evs, 'sub', f).map((e, i) => <Subtitle key={`sb${i}`} e={e} f={f} P={P} />)}
 

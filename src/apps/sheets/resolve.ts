@@ -3,6 +3,7 @@ import {parseRange} from '../../engine/a1';
 import {
   cellPopupItemRect,
   cellRectL,
+  datePickDayRect,
   dialogOkRect,
   dialogRect,
   dropdownItemRect,
@@ -87,6 +88,17 @@ export const sheetsResolve = (ref: string, app: AppDef, ctx: ResolveCtx): Rect |
     case 'obj': {
       const o = tc.tab?.objects?.find((x) => x.id === a);
       return o ? up(objectRectL(tc, o), st.scroll) : null;
+    }
+    case 'dp': {
+      // dp:<ref>:<tanggal> = kotak tanggal di kalender kecil (hari pertama: kejadian sheet.datepick terakhir)
+      const ev = ctx.evs.filter((e) => e.k === 'sheet.datepick' && e.app === app.id && e.ref === a && e.t <= ctx.f + 30).pop();
+      return up(datePickDayRect(tc, a, ev?.first ?? 0, Number(b)), st.scroll);
+    }
+    case 'ddopt': {
+      // pilihan popup dropdown sel dengan daftar dari kejadian (bukan dari konfigurasi tab)
+      const ev = ctx.evs.filter((e) => e.k === 'sheet.dropdown' && e.app === app.id && e.ref === a && e.t <= ctx.f + 30).pop();
+      const options: string[] = tc.tab?.dropdowns?.[a] ?? ev?.options ?? [];
+      return options.includes(b) ? up(cellPopupItemRect(tc, a, options, b), st.scroll) : null;
     }
     case 'ddi': {
       const options = tc.tab?.dropdowns?.[a];

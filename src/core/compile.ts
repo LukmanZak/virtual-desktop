@@ -16,9 +16,10 @@ const union = (a: Rect, b: Rect): Rect => {
 };
 
 /** Menempatkan kamera agar rect masuk ke zona aman format (zoom dijepit ke [minZoom, maxZoom]). */
-export const frameRect = (rect: Rect, fmt: Fmt, o: {fit?: string; pad?: number; zmax?: number; zmin?: number; bounds?: Rect} = {}): CamState => {
+export const frameRect = (rect: Rect, fmt: Fmt, o: {fit?: string; pad?: number; zmax?: number; zmin?: number; bounds?: Rect; safe?: Rect} = {}): CamState => {
   const r = inflate(rect, o.pad ?? 24);
-  const safe = fmt.safe;
+  // `safe` = zona layar tempat sasaran dipusatkan (mis. area kosong di antara judul dan subtitle, lihat core/layout.ts)
+  const safe = o.safe ?? fmt.safe;
   const zc = Math.min(safe.w / r.w, safe.h / r.h);
   const zw = safe.w / r.w;
   const zh = safe.h / r.h;
@@ -133,7 +134,9 @@ export const compile = (ep: Episode, fid: FormatId): Runtime => {
         let r = resolve(targets[0], tf);
         for (const t of targets.slice(1)) r = union(r, resolve(t, tf));
         const zmax = fmt.portrait ? e.zmaxP ?? e.zmax : e.zmaxL ?? e.zmax;
-        to = frameRect(r, fmt, {fit: e.fit, pad: e.pad, zmax, zmin: fmt.portrait ? e.zminP : e.zminL ?? e.zmin, bounds: e.free ? undefined : bounds});
+        const zone = fmt.portrait ? e.safeP : e.safeL;
+        const safe = zone ? {x: 0, w: fmt.w, ...zone} : undefined;
+        to = frameRect(r, fmt, {fit: e.fit, pad: e.pad, zmax, zmin: fmt.portrait ? e.zminP : e.zminL ?? e.zmin, bounds: e.free ? undefined : bounds, safe});
       }
       camSegs.push({t0: e.t, d: e.d, from: prev, to, free: !!e.free});
       const dz = Math.abs(Math.log2(to.z / prev.z));

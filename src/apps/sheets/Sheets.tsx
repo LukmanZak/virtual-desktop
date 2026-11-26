@@ -4,13 +4,16 @@ import {F, useRt} from '../../core/context';
 import {backOut, clamp, prog} from '../../core/ease';
 import type {AppDef} from '../../core/types';
 import {idxToCol, parseRange, parseRef, refStr} from '../../engine/a1';
-import {Calc, display, formatNumber} from '../../engine/formula';
+import {Calc, display, formatNumber, isErr} from '../../engine/formula';
 import {
   DD_ITEM_H,
   colW,
   colX,
   cellPopupRect,
   cellRectL,
+  datePickDayRect,
+  datePickRect,
+  DP,
   dialogOkRect,
   dialogRect,
   dropdownItems,
@@ -49,6 +52,28 @@ const abs = (x: number, y: number, w: number, h: number, extra: CSSProperties = 
 const Glyph = ({children, w = 30, bold, style}: {children: ReactNode; w?: number; bold?: boolean; style?: CSSProperties}) => (
   <div style={{width: w, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: bold ? 700 : 400, color: '#444746', ...style}}>{children}</div>
 );
+
+/** Teks bilah rumus dengan sorotan pastel pada bagian-bagian tertentu (sheet.fxmark). */
+const markText = (text: string, marks: {s: string; bg: string}[]): ReactNode => {
+  if (!marks.length) return text;
+  const spans: {a: number; b: number; bg: string}[] = [];
+  let from = 0;
+  for (const m of marks) {
+    const i = text.indexOf(m.s, from);
+    if (i < 0) continue;
+    spans.push({a: i, b: i + m.s.length, bg: m.bg});
+    from = i + m.s.length;
+  }
+  const out: ReactNode[] = [];
+  let pos = 0;
+  spans.forEach((sp, k) => {
+    if (sp.a > pos) out.push(text.slice(pos, sp.a));
+    out.push(<span key={k} style={{background: sp.bg, borderRadius: 4, padding: '2px 1px'}}>{text.slice(sp.a, sp.b)}</span>);
+    pos = sp.b;
+  });
+  if (pos < text.length) out.push(text.slice(pos));
+  return out;
+};
 
 const GoogleChrome = ({cfg, w, st, selText, formulaText}: {cfg: SheetCfg; w: number; st: SheetState; selText: string; formulaText: string}) => {
   const lay = layoutFor('google');
@@ -103,7 +128,7 @@ const GoogleChrome = ({cfg, w, st, selText, formulaText}: {cfg: SheetCfg; w: num
       {/* bilah rumus */}
       <div style={{...abs(10, lay.formulaY + 4, 96, lay.formulaH - 8), border: '1px solid #dadce0', borderRadius: 4, background: '#fff', fontFamily: F.roboto, fontSize: 13.5, display: 'flex', alignItems: 'center', paddingLeft: 12, color: '#202124'}}>{selText}</div>
       <div style={{...abs(116, lay.formulaY + 4, 28, lay.formulaH - 8), fontFamily: F.roboto, fontStyle: 'italic', fontSize: 15, color: '#5f6368', display: 'flex', alignItems: 'center'}}>fx</div>
-      <div style={{...abs(150, lay.formulaY + 4, w - 160, lay.formulaH - 8), border: '1px solid #dadce0', borderRadius: 4, background: '#fff', fontFamily: F.roboto, fontSize: 13.5, display: 'flex', alignItems: 'center', paddingLeft: 12, color: '#202124', whiteSpace: 'pre', overflow: 'hidden'}}>{formulaText}</div>
+      <div style={{...abs(150, lay.formulaY + 4, w - 160, lay.formulaH - 8), border: '1px solid #dadce0', borderRadius: 4, background: '#fff', fontFamily: F.roboto, fontSize: 13.5, display: 'flex', alignItems: 'center', paddingLeft: 12, color: '#202124', whiteSpace: 'pre', overflow: 'hidden'}}>{markText(formulaText, st.fxmarks)}</div>
     </>
   );
 };
@@ -249,17 +274,24 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
       );
       continue;
     }
+    if (isErr(v) && raw?.startsWith('=')) {
+      // seperti Sheets: sel rumus yang error diberi segitiga merah di pojok kanan atas
+      const r = cellRectL(tc, ref);
+      bgNodes.push(<div key={`err-${ref}`} style={{...abs(r.x + r.w - 10, r.y, 9, 9), borderTop: '9px solid #d93025', borderLeft: '9px solid transparent', boxSizing: 'border-box', zIndex: 3}} />);
+    }
     if (bad && ruleP > 0) {
       const r = cellRectL(tc, ref);
       bgNodes.push(<div key={`inv-${ref}`} style={{...abs(r.x + r.w - 10, r.y, 9, 9), borderTop: '9px solid #d93025', borderLeft: '9px solid transparent', boxSizing: 'border-box', opacity: ruleP, zIndex: 3}} />);
     }
     const flashImg = flashP > 0 ? `linear-gradient(rgba(120,215,170,${(0.6 * flashP).toFixed(3)}), rgba(120,215,170,${(0.6 * flashP).toFixed(3)}))` : undefined;
     const chipP = listChip ? clamp(ruleP) : 1;
+    // sel gabung: lebar = gabungan beberapa kolom
+    const cellW = sty.merge && sty.merge > 1 ? colX(tc, p.c + sty.merge) - colX(tc, p.c) : colW(tc, p.c);
     cellNodes.push(
       <div
         key={ref}
         style={{
-          ...abs(colX(tc, p.c), lay.bodyY + p.r * lay.rowH, colW(tc, p.c), lay.rowH),
+          ...abs(colX(tc, p.c), lay.bodyY + p.r * lay.rowH, cellW, lay.rowH),
           backgroundColor: chipCol ? 'transparent' : sty.bg ?? 'transparent',
           backgroundImage: flashImg,
           color: sty.color ?? T.txt,
@@ -485,6 +517,34 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
           );
         })()}
 
+      {/* kalender kecil (validasi tanggal) */}
+      {st.datepick &&
+        (() => {
+          const D = st.datepick;
+          const pr = datePickRect(tc, D.ref);
+          const head = ['M', 'S', 'S', 'R', 'K', 'J', 'S'];
+          return (
+            <div style={{...abs(pr.x, pr.y - st.scroll, pr.w, pr.h), background: '#fff', borderRadius: 12, boxShadow: '0 8px 28px rgba(60,40,120,0.28)', zIndex: 20, boxSizing: 'border-box', fontFamily: F.roboto, opacity: D.p, transform: `translateY(${(1 - D.p) * -6}px)`}}>
+              <div style={{position: 'absolute', left: 16, top: 12, fontSize: 14.5, fontWeight: 500, color: '#202124'}}>{D.month}</div>
+              <div style={{position: 'absolute', right: 14, top: 10, fontSize: 15, color: '#5f6368', letterSpacing: 10}}>‹›</div>
+              {head.map((h, i) => (
+                <div key={i} style={{...abs(DP.pad + i * DP.cell, 40, DP.cell, 26), textAlign: 'center', fontSize: 12, color: '#5f6368', lineHeight: '26px'}}>{h}</div>
+              ))}
+              {Array.from({length: D.days}, (_, k) => {
+                const day = k + 1;
+                const r = datePickDayRect(tc, D.ref, D.first, day);
+                const hov = D.hover === day;
+                const on = D.on === day && !hov;
+                return (
+                  <div key={day} style={{...abs(r.x - pr.x + 3, r.y - pr.y + 3, DP.cell - 6, DP.cell - 6), borderRadius: 999, background: hov ? '#1a73e8' : on ? '#e8f0fe' : 'transparent', color: hov ? '#fff' : '#202124', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: hov ? 600 : 400}}>
+                    {day}
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })()}
+
       {/* dropdown menu */}
       {st.menu && ddRect && dd.length > 0 && (
         <div style={{...abs(ddRect.x, ddRect.y, ddRect.w, ddRect.h), background: '#fff', borderRadius: 8, boxShadow: '0 4px 16px rgba(0,0,0,0.25)', zIndex: 20, padding: '8px 6px', boxSizing: 'border-box'}}>
@@ -546,6 +606,16 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
         })()}
 
       {/* dialog Apps Script */}
+      {st.tip &&
+        (() => {
+          const r = cellRectL(tc, st.tip.ref);
+          return (
+            <div style={{...abs(r.x + 8, r.y + r.h + 4 - st.scroll, 300, 64), background: '#fff', borderRadius: 8, borderLeft: '4px solid #d93025', boxShadow: '0 6px 22px rgba(0,0,0,0.25)', zIndex: 21, padding: '8px 12px', boxSizing: 'border-box', fontFamily: T.font, opacity: st.tip.p, transform: `translateY(${(1 - st.tip.p) * -4}px)`}}>
+              <div style={{fontSize: 13, fontWeight: 700, color: '#d93025', marginBottom: 3}}>{st.tip.title}</div>
+              <div style={{fontSize: 12.5, color: T.txt, lineHeight: 1.3}}>{st.tip.text}</div>
+            </div>
+          );
+        })()}
       {st.dialog && (
         <div style={{...abs(0, 0, w, h), background: `rgba(0,0,0,${0.32 * st.dialog.p})`, zIndex: 30}}>
           {(() => {

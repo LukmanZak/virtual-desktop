@@ -63,3 +63,33 @@ test('IFS tanpa kondisi benar -> #N/A, COUNT/MAX/MIN', () => {
   assert.equal(c.value('B3'), 9);
   assert.equal(c.value('B4'), 5);
 });
+
+test('VLOOKUP persis: indeks menunjuk kolom ke-n dari kiri; kolom disisipkan -> kolom lain', () => {
+  const menu = {A1: 'Nama', B1: 'Kode', C1: 'Harga', A2: 'Latte', B2: 'LT01', C2: '28000', A3: 'Kopi Susu', B3: 'KS01', C3: '25000'};
+  const sisip = {A1: 'Nama', B1: 'Kode', C1: 'HPP', D1: 'Harga', A2: 'Latte', B2: 'LT01', C2: '11000', D2: '28000', A3: 'Kopi Susu', B3: 'KS01', C3: '9500', D3: '25000'};
+  const input = {A1: 'ks01', B1: '=VLOOKUP(A1;Menu!B:C;2;FALSE)', C1: '=VLOOKUP(A1;Menu!B:D;2;FALSE)', D1: '=VLOOKUP(A1;Menu!B:C;3;FALSE)', E1: '=VLOOKUP("XX01";Menu!B:C;2;FALSE)'};
+  const a = new Calc(input, {...opts, sheet: 'Input'}, {Input: input, Menu: menu});
+  assert.equal(a.value('B1'), 25000, 'huruf besar-kecil tidak dibedakan');
+  assert.deepEqual(a.value('D1'), {err: '#REF!'});
+  assert.deepEqual(a.value('E1'), {err: '#N/A'});
+  const b = new Calc(input, {...opts, sheet: 'Input'}, {Input: input, Menu: sisip});
+  assert.equal(b.value('C1'), 9500, 'indeks 2 di rentang B:D = HPP');
+});
+
+test('XLOOKUP: ambil ke kiri, rujukan tabel, missing_value, dan #N/A ikut ke SUM', () => {
+  const menu = {A1: 'Nama', B1: 'Kode', C1: 'HPP', D1: 'Harga', A2: 'Latte', B2: 'LT01', C2: '11000', D2: '28000', A3: 'Kopi Susu', B3: 'KS01', C3: '9500', D3: '25000'};
+  const tables = {Menu: {sheet: 'Menu', range: 'A1:D4'}};
+  const input: Record<string, string> = {
+    A1: 'LT01', B1: '=XLOOKUP(A1;Menu[Kode];Menu[Nama])', C1: '=XLOOKUP(A1;Menu[Kode];Menu[Harga])',
+    A2: 'CB01', B2: '=XLOOKUP(A2;Menu[Kode];Menu[Nama];"Belum di menu")', C2: '=XLOOKUP(A2;Menu[Kode];Menu[Harga];0)', D2: '=XLOOKUP(A2;Menu[Kode];Menu[Harga])',
+    E1: '=SUM(C1:C2)', E2: '=SUM(C1;D2)',
+  };
+  const c = new Calc(input, {...opts, sheet: 'Input', tables}, {Input: input, Menu: menu});
+  assert.equal(c.value('B1'), 'Latte');
+  assert.equal(c.value('C1'), 28000);
+  assert.equal(c.value('B2'), 'Belum di menu');
+  assert.equal(c.value('C2'), 0);
+  assert.deepEqual(c.value('D2'), {err: '#N/A'});
+  assert.equal(c.value('E1'), 28000);
+  assert.deepEqual(c.value('E2'), {err: '#N/A'});
+});

@@ -1,6 +1,6 @@
 // Evaluator rumus spreadsheet kecil untuk demo konten.
 // Fungsi: SUM, AVERAGE, COUNT, MAX, MIN, ROUND, ABS, RANK, IF, IFS, IFERROR, SUMIF(S), COUNTIF(S), AVERAGEIFS,
-// FILTER, SORT, SORTN. Fungsi lain menghasilkan #NAME? seperti Sheets.
+// FILTER, SORT, SORTN, VLOOKUP (persis), XLOOKUP (persis, missing_value). Fungsi lain menghasilkan #NAME? seperti Sheets.
 // Referensi lintas sheet (Data!A1, 'Data Konten'!B2:B9), rentang kolom penuh/terbuka (F:F, F2:F), operasi array
 // dengan broadcast, dan "spill" (hasil array mengalir ke sel-sel di bawah/kanan jangkar).
 // Pemisah argumen ';' dan ',' keduanya diterima; pada locale id koma di antara angka dibaca sebagai desimal
@@ -277,6 +277,13 @@ const mayArray = (n: Node, inFn = false): boolean => {
   }
 };
 
+/** Kesamaan untuk VLOOKUP/XLOOKUP: teks tanpa membedakan huruf besar-kecil (tanpa memangkas spasi), angka persis. */
+const lookEq = (v: V, key: V): boolean => {
+  if (v === undefined || v === '') return false;
+  if (typeof v === 'string' && typeof key === 'string') return v.toLowerCase() === key.toLowerCase();
+  return v === key;
+};
+
 const roundTo = (x: number, n: number): number => {
   const sign = x < 0 ? -1 : 1;
   const a = Math.abs(x);
@@ -484,7 +491,12 @@ export class Calc {
     this.busy.add(fk);
     let x: Val;
     try {
-      x = this.evx(this.ast(raw), sk);
+      // rumus tidak lengkap (mis. "=SUMIFS(" yang baru setengah diketik) -> galat, bukan crash render
+      try {
+        x = this.evx(this.ast(raw), sk);
+      } catch {
+        x = E('#ERROR!');
+      }
     } finally {
       this.busy.delete(fk);
     }
@@ -919,6 +931,43 @@ export class Calc {
         const alt = (): V => (args[1] ? this.ev(args[1], ctx) : '');
         if (isMat(x)) return x.map((row) => row.map((v) => (isErr(v) ? alt() : v)));
         return isErr(x) ? alt() : x;
+      }
+      case 'VLOOKUP': {
+        // Hanya pencocokan persis (is_sorted FALSE/0). Indeks menunjuk kolom ke-n DARI KIRI rentang:
+        // rentang melebar (kolom disisipkan) -> indeks yang sama menunjuk kolom lain.
+        if (args.length < 3) return E('#N/A');
+        const key = this.ev(args[0], ctx);
+        if (isErr(key)) return key;
+        const m = this.argMat(args[1], ctx);
+        if (isErr(m)) return m;
+        const idx = this.num(this.ev(args[2], ctx));
+        if (isErr(idx)) return idx;
+        const sorted = args[3] ? this.truthy(this.ev(args[3], ctx)) : true;
+        if (isErr(sorted)) return sorted;
+        if (sorted) return E('#N/A'); // pencarian perkiraan (terurut) tidak didukung mesin ini
+        const width = m[0]?.length ?? 0;
+        if (!Number.isInteger(idx) || idx < 1) return E('#VALUE!');
+        if (idx > width) return E('#REF!');
+        const row = m.find((r) => lookEq(r[0], key));
+        return row ? row[idx - 1] : E('#N/A');
+      }
+      case 'XLOOKUP': {
+        // search_key; lookup_range (satu kolom/baris); result_range; [missing_value]. Pencocokan persis saja (match_mode 0).
+        if (args.length < 3) return E('#N/A');
+        const key = this.ev(args[0], ctx);
+        if (isErr(key)) return key;
+        const look = this.argMat(args[1], ctx);
+        if (isErr(look)) return look;
+        const res = this.argMat(args[2], ctx);
+        if (isErr(res)) return res;
+        const vertical = (look[0]?.length ?? 0) === 1;
+        const keys = vertical ? look.map((r) => r[0]) : look[0] ?? [];
+        const n = vertical ? res.length : res[0]?.length ?? 0;
+        if (n !== keys.length) return E('#VALUE!');
+        const i = keys.findIndex((v) => lookEq(v, key));
+        if (i < 0) return args[3] ? this.evx(args[3], ctx) : E('#N/A');
+        if (vertical) return res[i].length === 1 ? res[i][0] : [res[i]];
+        return res.length === 1 ? res[0][i] : res.map((r) => [r[i]]);
       }
       case 'SUMIFS':
       case 'AVERAGEIFS': {

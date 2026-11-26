@@ -20,6 +20,33 @@ Tidak dipakai sama sekali: logo Apple dan ikon Finder (menu bar memakai kotak pu
 
 Disalin dari paket npm `@fontsource` ke `public/fonts/`: Inter (variabel), Roboto 400/500/700, JetBrains Mono 400/500/700. Font macOS (San Francisco) tidak tersedia, jadi menu bar dan jendela native memakai Inter. Roboto dipakai untuk tampilan Google, JetBrains Mono untuk editor kode.
 
+## Animasi Lottie (LottieFiles)
+
+Diunduh 26 Nov 2026 dari LottieFiles (animasi gratis publik, lewat API GraphQL publik `graphql.lottiefiles.com`) ke `public/lottie/`, dipakai `src/desktop/Lotties.tsx` (kejadian `lottie`). Animasi gratis di LottieFiles berada di bawah **Lottie Simple License** (boleh dipakai komersial, tanpa wajib atribusi); atribusi tetap dicatat di sini. Dipakai sesekali saja (pertama kali di episode Xlookup).
+
+| Berkas (`public/lottie/`) | Judul di LottieFiles | Pembuat | Halaman |
+|---|---|---|---|
+| `cari.json` | Magnifying Glass (#95929) | Badri Narayanan | https://lottiefiles.com/animations/magnifying-glass-pYJfQOYv1h |
+| `panah.json` | arrow down (#1045628) | Integratel Servicios | https://lottiefiles.com/animations/arrow-down-HiBUzrLLn1 |
+| `peringatan.json` | warning (#112559) | Mohammad Nazir | https://lottiefiles.com/animations/warning-YR8V7ZifwS |
+| `berhasil.json` | success check (#1509401) | Deepak Suthar | https://lottiefiles.com/animations/success-check-J2DJhBJPmT |
+| `panah-lengkung.json` | Curved arrow (#60282) | Raja Qammer | https://lottiefiles.com/animations/curved-arrow-ULkKOmYgj4 |
+| `panah-loop.json` | arrow right (#67449) | Heather Harp | https://lottiefiles.com/animations/arrow-right-H6tIGipcGa |
+| `lingkar.json` | Circle Highlight (#83219) | Manish Bohra | https://lottiefiles.com/animations/circle-highlight-VWOiAmV0Z0 |
+| `ikon-tabel.json` | lucide:file-spreadsheet (#1500040) | Ayushi Srivastava | https://lottiefiles.com/animations/lucidefile-spreadsheet-dWKJem9892 |
+| `ikon-perisai.json` | check shield (#83003) | Anat Lepushkin | https://lottiefiles.com/animations/check-shield-nqAv3RSZMU |
+| `ikon-cari.json` | magnifier (#113046) | Md. Imam Hossain | https://lottiefiles.com/animations/magnifier-ZAjOhKVOHL |
+| `ilus-tim.json` | team work (#99692) | Abdallah Mushi | https://lottiefiles.com/animations/team-work-t3XtTAOlD6 |
+| `ilus-bos.json` | businessman asking questions (#113604) | Simon Castaño | https://lottiefiles.com/animations/businessman-asking-questions-NOYDDb7xlP |
+| `ilus-bingung.json` | thinking man (#1510699) | MEminAta | https://lottiefiles.com/animations/thinking-man-pIzmP5eUXk |
+| `ilus-bersih.json` | cleaning (#132897) | Chandrapal Makwana | https://lottiefiles.com/animations/cleaning-w1vD2HhXkt |
+| `ilus-ketik.json` | Contact agent typing (#129547) | José Velásquez | https://lottiefiles.com/animations/contact-agent-typing-1CClw4Q8aP |
+| `ilus-gudang.json` | fulfillment-center-worker (#1032132) | Gaurav Ghale | https://lottiefiles.com/animations/fulfillment-center-worker-hqdxKc0bHN |
+
+Berkas `ilus-*` (ilustrasi adegan cerita, kejadian `illus`) juga diunduh 26 Nov 2026 untuk Long 1. Enam berkas sebelum `ilus-*` diunduh 26 Nov 2026 untuk Long 1 (episode Antisalah): panah dan lingkaran untuk menunjuk data, ikon untuk kartu bab. Warna `lingkar` dan `ikon-tabel` diganti lewat kode (`recolor` di `Lotties.tsx`, properti `color`); berkasnya tidak diubah.
+
+Keempatnya JSON murni tanpa gambar eksternal. Ketentuan lisensi bisa berubah: cek halaman tiap animasi sebelum dipakai untuk iklan berbayar.
+
 ## Wallpaper
 
 Gradien CSS buatan sendiri (`Wallpaper` di `src/desktop/Desktop.tsx`), bukan wallpaper Apple.
@@ -30,6 +57,8 @@ Gradien CSS buatan sendiri (`Wallpaper` di `src/desktop/Desktop.tsx`), bukan wal
 - **Narasi** (episode Dashboard): suara prebuilt **Achird** dari Gemini Live (Google), dibuat oleh `scripts/tts.mjs` dari naskah yang disetujui user; berkas ada di `public/audio/dashboard/vo/` (`*.t1.wav` = asli sebelum tempo 1,08). Ketentuan pemakaian keluaran suara Gemini mengikuti syarat Google; kecocokan transkrip 100% di 10 adegan, tetapi logat dan nada **belum didengar** oleh saya.
 - **Narasi** (episode Senin): suara Achird yang sama, `public/audio/senin/vo/` (tempo 1,08 lewat `scripts/retime.mjs`), kecocokan transkrip 100% di 11 adegan; **belum didengar** oleh saya.
 - **Narasi** (episode Otomatis, YouTube): suara Achird yang sama dengan arahan `delivery` per adegan, `public/audio/otomatis/vo/` (tempo 1,04), 38 adegan, kecocokan transkrip ≥ 97%; **belum didengar** oleh saya.
+- **Narasi** (episode Xlookup, L1-3): suara Achird, `public/audio/xlookup/vo/`, 9 adegan, kecocokan transkrip 96–100% (adegan `kiri` lolos di percobaan ke-3); **belum didengar** oleh saya.
+- **Narasi** (episode Antisalah, Long 1 YouTube): suara Achird, `public/audio/antisalah/vo/`, 47 adegan (8 menit 48 detik), kecocokan transkrip 92–100% (adegan `b4b` lolos di percobaan ke-2); **belum didengar** oleh saya.
 - **Berkas suara tidak ikut Git** (`public/audio/*/vo/`, ±65 MB hasil TTS): buat ulang dengan `node scripts/tts.mjs <dashboard|senin|otomatis>` (butuh `GEMINI_API_KEY` di `.env.local`; hasilnya berbeda tipis tiap kali, tetapi jadwal adegan mengikuti `vo.json` yang dibuat ulang bersamanya). `src/episodes/*/vo.json` ikut Git sebagai catatan durasi.
 - **Musik**: `public/audio/music.wav` dipotong dari lagu milik pemilik proyek (`C:\code\RND\untouch-recipe\Fresh Dynamics.m4a`) oleh `scripts/music.mjs`. Episode Otomatis memakai `public/audio/music-yt.wav` (jendela 150 dtk yang diulang mulus lewat `scripts/music-loop.mjs`; sumber sama). **Tidak ikut Git** (`.gitignore`: `*.m4a`, `public/audio/music*`). Tanpa file itu, hapus properti `music` di episode atau jalankan `npm run music` setelah menaruh lagu.
 

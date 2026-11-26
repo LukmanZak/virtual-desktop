@@ -1,7 +1,8 @@
 // Suara narasi per adegan dengan Gemini Live -> public/audio/<episode>/vo/<key>.wav (24 kHz mono, hening ujung dipangkas)
 // dan src/episodes/<episode>/vo.json = {key: {dur, seg: [[mulai, selesai], ...]}} (durasi dan segmen ucapan dari hening nyata).
 // Usage: node scripts/tts.mjs <episode> [--only key] [--force] [--voice Achird] [--tempo 1.0]
-//   Naskah suara: src/episodes/<episode>/voice.json = {voice, tempo, style, medium?, temperature?, scenes: [{key, narration, delivery?}]}
+//   Naskah suara: src/episodes/<episode>/voice.json = {voice, tempo, style, medium?, temperature?, phases?, scenes: [{key, narration, delivery?, phase?}]}
+//   phases = gaya suara per fase (hook, penjelasan, cerita, ...); adegan memilih fasenya lewat `phase`.
 //   delivery = catatan sutradara per adegan (bahasa Inggris, tidak dibaca keras); --temperature mengganti cfg.temperature.
 // Kunci API dibaca dari .env.local (folder ini atau induknya, maksimal 5 tingkat); nilainya tidak pernah dicetak.
 // Tiap hasil dicek: transkrip suara dibandingkan dengan naskah (kemiripan kata >= 90%), maksimal 3 percobaan.
@@ -38,7 +39,9 @@ fs.mkdirSync(OUT, {recursive: true});
 const VO_JSON = path.join(epDir, 'vo.json');
 const marks = fs.existsSync(VO_JSON) ? JSON.parse(fs.readFileSync(VO_JSON, 'utf8')) : {};
 
-const SYSTEM = `You are a professional Indonesian voice-over artist (Bahasa Indonesia) recording ${cfg.medium ?? 'a short vertical video for social media'}. Your delivery: ${cfg.style}.
+// gaya per fase (opsional): voice.json {phases: {nama: gaya}}, adegan {phase: nama} -> gaya fase menggantikan `style`
+const styleOf = (scene) => (scene.phase && cfg.phases?.[scene.phase]) || cfg.style;
+const systemFor = (scene) => `You are a professional Indonesian voice-over artist (Bahasa Indonesia) recording ${cfg.medium ?? 'a short vertical video for social media'}. Your delivery: ${styleOf(scene)}.
 
 === HOW TO READ THE SCRIPT (MANDATORY) ===
 You are a voice actor, NOT a chat assistant.
@@ -112,7 +115,7 @@ async function speak(ai, scene) {
     config: {
       responseModalities: [Modality.AUDIO],
       speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName: VOICE}}},
-      systemInstruction: SYSTEM,
+      systemInstruction: systemFor(scene),
       outputAudioTranscription: {},
       temperature: TEMPERATURE,
       thinkingConfig: {thinkingLevel: 'LOW', includeThoughts: true},

@@ -27,7 +27,7 @@ export interface TabState {
 /** Aturan validasi data: dropdown (chip berwarna), angka minimal, atau checkbox. */
 export interface ValidationRule {
   range: string;
-  kind: 'list' | 'number' | 'checkbox';
+  kind: 'list' | 'number' | 'checkbox' | 'date';
   options?: string[];
   /** warna chip per pilihan (list) */
   colors?: Record<string, string>;
@@ -46,8 +46,12 @@ export const invalidFor = (rule: ValidationRule, raw: string | undefined): boole
     if (!/^-?\d+(?:[.,]\d+)?$/.test(t)) return true;
     return parseFloat(t.replace(',', '.')) < (rule.min ?? -Infinity);
   }
+  if (rule.kind === 'date') return !DATE_RE.test(raw.trim());
   return !/^(TRUE|FALSE)$/i.test(raw.trim());
 };
+
+/** tanggal sah untuk aturan 'date': "16 Nov", "16 Nov 2026", atau 16/11/2026 */
+export const DATE_RE = /^(?:\d{1,2} (?:Jan|Feb|Mar|Apr|Mei|May|Jun|Jul|Agu|Aug|Sep|Okt|Oct|Nov|Des|Dec)(?: \d{4})?|\d{1,2}\/\d{1,2}\/\d{2,4})$/;
 
 export interface SheetState {
   /** tab aktif */
@@ -77,6 +81,12 @@ export interface SheetState {
   tabAddAt: Record<string, number>;
   /** panel samping kanan (Chart editor, Data validation rules) */
   panel: null | {title: string; tabs: string[]; active: number; rows: [string, string][]; p: number; rp: number; out: number};
+  /** keterangan sel (sheet.tip) */
+  tip: null | {ref: string; title: string; text: string; p: number};
+  /** pemilih tanggal kecil di bawah sel (sheet.datepick) */
+  datepick: null | {ref: string; month: string; first: number; days: number; hover: number | null; on: number | null; p: number};
+  /** sorotan bagian teks di bilah rumus (sheet.fxmark) */
+  fxmarks: {s: string; bg: string}[];
 }
 
 const shiftRef = (ref: string, dRow: number, dCol = 0) => {
@@ -127,6 +137,9 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
     visibleTabs: names.filter((n) => !tabCfg(cfg, n).tab?.late),
     tabAddAt: {},
     panel: null,
+    tip: null,
+    datepick: null,
+    fxmarks: [],
   };
   const cur = () => tabs[tab];
   for (const e of evs) {
@@ -148,8 +161,24 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
       case 'sheet.validate':
         // pasang aturan validasi data pada rentang (menggantikan aturan lama dengan rentang sama)
         ts.rules = ts.rules.filter((r) => r.range !== e.range);
-        ts.rules.push({range: e.range, kind: e.kind, options: e.options, colors: e.colors, min: e.min, t: e.t});
+        // instant: aturan dipasang ulang tanpa animasi (mis. kolom bergeser setelah kolom baru disisipkan)
+        ts.rules.push({range: e.range, kind: e.kind, options: e.options, colors: e.colors, min: e.min, t: e.instant ? e.t - 10000 : e.t});
         break;
+      case 'sheet.clearrules': {
+        const tt = e.tab && tabs[e.tab] ? tabs[e.tab] : ts;
+        tt.rules = [];
+        break;
+      }
+      case 'sheet.clear': {
+        // hapus isi sel dalam rentang (mis. tabel diisi ulang)
+        const tt = e.tab && tabs[e.tab] ? tabs[e.tab] : ts;
+        const rg = parseRange(e.range);
+        if (rg) for (const k of Object.keys(tt.cells)) {
+          const p = parseRef(k);
+          if (p && p.c >= rg.c0 && p.c <= rg.c1 && p.r >= rg.r0 && p.r <= rg.r1) delete tt.cells[k];
+        }
+        break;
+      }
       case 'sheet.pulse':
         ts.pulses[e.id] = e.t;
         break;
@@ -185,9 +214,12 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
         }
         break;
       }
-      case 'sheet.format':
-        ts.styles.push({range: e.range, style: e.style});
+      case 'sheet.format': {
+        // `tab` opsional: format sel di tab lain (mis. merapikan warna tab yang sedang tidak tampil)
+        const tt = e.tab && tabs[e.tab] ? tabs[e.tab] : ts;
+        tt.styles.push({range: e.range, style: e.style});
         break;
+      }
       case 'sheet.scroll': {
         const from = e.from ?? ts.scroll;
         ts.scroll = from + (e.top - from) * inOut(prog(f, e.t, e.d));
@@ -196,9 +228,12 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
       case 'sheet.gridlines':
         ts.gridlines = !!e.show;
         break;
-      case 'sheet.table':
-        ts.table = {range: e.range, t: e.t, name: e.name ?? 'Table1', nameAt: e.t};
+      case 'sheet.table': {
+        // `tab` opsional: pasang/ubah tabel di tab lain (mis. tabel Menu bertambah kolom/baris tanpa pindah tab)
+        const tt = e.tab && tabs[e.tab] ? tabs[e.tab] : ts;
+        tt.table = {range: e.range, t: e.silent && tt.table ? tt.table.t : e.t, name: e.name ?? 'Table1', nameAt: e.silent && tt.table ? tt.table.nameAt : e.t};
         break;
+      }
       case 'sheet.tablename':
         // ganti nama tabel: teks diketik selama e.d frame
         if (ts.table) {
@@ -244,7 +279,8 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
       case 'sheet.paste': {
         // tempel data per baris: baris atas dulu, seluruh blok terseleksi selama proses
         const name = e.tab && tabs[e.tab] ? e.tab : tab;
-        const src = tabCfg(cfg, name).tab?.paste ?? {};
+        const tcfg = tabCfg(cfg, name).tab;
+        const src = (e.set ? tcfg?.pastes?.[e.set] : tcfg?.paste) ?? {};
         const refs = Object.keys(src).map((k) => ({k, p: parseRef(k)!}));
         const rowsAll = [...new Set(refs.map((x) => x.p.r))].sort((a, b) => a - b);
         const n = f >= e.t + e.d ? rowsAll.length : Math.ceil(inOut(prog(f, e.t, e.d)) * rowsAll.length);
@@ -268,6 +304,22 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
         break;
       case 'sheet.dialog':
         if (f < e.t + e.d) st.dialog = {title: e.title, text: e.text, p: prog(f, e.t, 8)};
+        break;
+      case 'sheet.datepick':
+        // kalender kecil: terbuka, kursor menyorot tanggal `pick`, lalu sel terisi `to` di akhir kejadian
+        if (f >= e.t + e.d) {
+          ts.cells[e.ref] = e.to;
+          ts.changedAt[e.ref] = e.t + e.d;
+        } else {
+          st.datepick = {ref: e.ref, month: e.month, first: e.first ?? 0, days: e.days ?? 30, hover: f >= e.t + (e.hoverAt ?? Math.round(e.d * 0.5)) ? e.pick : null, on: e.on ?? null, p: prog(f, e.t, 6)};
+        }
+        break;
+      case 'sheet.fxmark':
+        if (f < e.t + e.d) st.fxmarks = e.marks ?? [];
+        break;
+      case 'sheet.tip':
+        // keterangan saat kursor di atas sel (mis. pesan error #N/A)
+        if (f < e.t + e.d) st.tip = {ref: e.ref, title: e.title ?? 'Error', text: e.text, p: prog(f, e.t, 6) * (1 - prog(f, e.t + e.d - 6, 6))};
         break;
     }
   }

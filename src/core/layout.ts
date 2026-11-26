@@ -1,0 +1,89 @@
+// Tata letak portrait: judul layar (ttl Label pastel) bisa di ATAS atau di BAWAH, dan kamera memusatkan data yang
+// ditunjuk di area kosong di antaranya (bukan di bawah judul atau subtitle). Satu sumber untuk script episode dan
+// test/layout.test.ts. Dipakai episode dengan `layoutCheck: true` (mulai L1-3 Xlookup).
+import type {Ev, Rect, Runtime} from './types';
+
+export type TitlePos = 'atas' | 'bawah';
+
+/** posisi `top` judul Label pastel (koordinat layar portrait 1080×1920) */
+export const TITLE_TOP: Record<TitlePos, number> = {atas: 236, bawah: 1150};
+
+/** tinggi blok judul Label pastel: tiap baris ±135 px (96 px huruf + padding), jarak antarbaris 18 px */
+export const titleHeight = (lines: number, size = 96) => lines * (size * 1.05 + 34) + Math.max(0, lines - 1) * 18;
+
+/** pita subtitle portrait (Overlay Subtitle: top 1488, satu baris) */
+export const SUB_BAND: Rect = {x: 0, y: 1480, w: 1080, h: 140};
+
+/**
+ * Zona layar tempat sasaran kamera dipusatkan, sesuai posisi judul:
+ * judul atas (236..±540) -> data di 560..1460; judul bawah (1150..±1440) -> data di 120..1130.
+ */
+export const ZONE_P: Record<TitlePos, {y: number; h: number}> = {
+  atas: {y: 560, h: 900},
+  bawah: {y: 120, h: 1010},
+};
+
+/** kotak layar judul ttl (selebar layar, karena Label pastel hampir selebar layar portrait) */
+export const titleBox = (e: Ev): Rect => {
+  const lines = (e.lines as string[] | undefined)?.length ?? 1;
+  const top = e.top ?? 420;
+  return {x: 0, y: top - 8, w: 1080, h: titleHeight(lines, e.size ?? 96) + 16};
+};
+
+// ---------- landscape (YouTube, mulai episode Antisalah) ----------
+// Teks layar = kartu pastel (cap style 'card') di ATAS atau di BAWAH; subtitle di pita bawah.
+
+/** posisi `top` kartu teks landscape */
+export const CARD_TOP_L: Record<TitlePos, number> = {atas: 60, bawah: 770};
+/** ukuran huruf kartu teks landscape */
+export const CARD_SIZE_L = 52;
+/** pita subtitle landscape (Overlay Subtitle: bottom 34, satu baris ±68 px) */
+export const SUB_BAND_L: Rect = {x: 0, y: 972, w: 1920, h: 80};
+/** zona layar landscape tempat sasaran kamera dipusatkan, sesuai posisi kartu */
+export const ZONE_L: Record<TitlePos, {y: number; h: number}> = {
+  atas: {y: 250, h: 700},
+  bawah: {y: 100, h: 660},
+};
+/** badge sesi landscape di kiri atas (kejadian `badge`, src/desktop/Illus.tsx) */
+export const BADGE_L: Rect = {x: 24, y: 18, w: 360, h: 76};
+/** kotak layar kartu teks (cap style 'card'): rata tengah, lebar mengikuti baris terpanjang */
+export const cardBox = (e: Ev): Rect => {
+  const lines = String(e.text).split('\n');
+  const size: number = e.size ?? CARD_SIZE_L;
+  const longest = Math.max(...lines.map((l) => l.length));
+  const w = Math.min(980, longest * size * 0.56 + 76);
+  const h = lines.length * size * 1.12 + 40;
+  return {x: (1920 - w) / 2, y: e.top ?? 640, w, h};
+};
+
+export type LottieSide ='atas' | 'bawah' | 'kiri' | 'kanan' | 'tengah';
+
+/** Pusat layar animasi Lottie (kejadian `lottie`) pada frame f: menempel di sisi sasaran dunia, ikut kamera. */
+export const lottieCenter = (e: Ev, rt: Runtime, f: number): {x: number; y: number} => {
+  const size: number = e.size ?? 160;
+  const bw: number = e.w ?? size;
+  const bh: number = e.h ?? size;
+  if (!e.target) return {x: e.x ?? rt.fmt.w / 2, y: e.y ?? rt.fmt.h / 2};
+  const r = rt.resolve(e.target, f);
+  const c = rt.camAt(f);
+  const sx = (x: number) => (x - c.cx) * c.z + rt.fmt.w / 2;
+  const sy = (y: number) => (y - c.cy) * c.z + rt.fmt.h / 2;
+  const x0 = sx(r.x);
+  const x1 = sx(r.x + r.w);
+  const y0 = sy(r.y);
+  const y1 = sy(r.y + r.h);
+  const g = e.gap ?? 6;
+  // dx/dy = geser tambahan (px layar), mis. panah yang ujungnya tidak di tengah kotak animasinya
+  const dx: number = e.dx ?? 0;
+  const dy: number = e.dy ?? 0;
+  const p = (() => {
+    switch ((e.side ?? 'atas') as LottieSide) {
+      case 'bawah': return {x: (x0 + x1) / 2, y: y1 + g + bh / 2};
+      case 'kiri': return {x: x0 - g - bw / 2, y: (y0 + y1) / 2};
+      case 'kanan': return {x: x1 + g + bw / 2, y: (y0 + y1) / 2};
+      case 'tengah': return {x: (x0 + x1) / 2, y: (y0 + y1) / 2};
+      default: return {x: (x0 + x1) / 2, y: y0 - g - bh / 2};
+    }
+  })();
+  return {x: p.x + dx, y: p.y + dy};
+};

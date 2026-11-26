@@ -5,7 +5,7 @@ Status: **draf 1 untuk direview** (25 Nov 2026). Ini kurikulum seri konten: seti
 | | |
 |---|---|
 | Aplikasi | **Google Sheets** (ditambah Forms, Gmail, Docs, Apps Script, Looker Studio bila kasusnya butuh) |
-| Format | **Reels 9:16** ±60–90 dtk untuk satu keterampilan; **YouTube 16:9** panjang untuk proyek akhir tiap jalur |
+| Format | **Reels 9:16** ±60–90 dtk untuk satu keterampilan; **YouTube 16:9** panjang untuk 2–3 long Level 1 (lihat *Versi long Level 1*) dan proyek akhir tiap jalur |
 | Penonton | Orang yang sudah bisa rumus dasar dan ingin memakai Sheets untuk pekerjaannya |
 | Data | Semua fiktif. Satu "dunia" supaya penonton merasa melihat satu perusahaan tumbuh: **Kopi Senja** (HR, keuangan, sales, gudang, data) dan **SMP Nusantara Mandiri** (guru), keduanya sudah dipakai di episode lama |
 | Bahasa rumus | Locale Indonesia: pemisah argumen `;`, desimal koma |
@@ -24,15 +24,18 @@ Centang (`- [x]`) bila **video episode sudah dirender**. Tahap terakhir ditulis 
 - [x] Senin (selesai)
 - [x] Otomatis (selesai)
 
-**Level 1: Fondasi Kerja** (0/8)
-- [ ] L1-1 Data rapi: produksi, render pertama tanpa musik (episode `DataRapi`, [l1-1-data-rapi.md](l1-1-data-rapi.md))
-- [ ] L1-2 Validasi data dan dropdown: produksi, render pertama tanpa musik (episode `Validasi`, [l1-2-validasi-data.md](l1-2-validasi-data.md))
-- [ ] L1-3 XLOOKUP
+**Level 1: Fondasi Kerja** (3/8 Reels, 1/2 long)
+- [x] L1-1 Data rapi: produksi, render pertama tanpa musik (episode `DataRapi`, [l1-1-data-rapi.md](l1-1-data-rapi.md))
+- [x] L1-2 Validasi data dan dropdown: produksi, render pertama tanpa musik (episode `Validasi`, [l1-2-validasi-data.md](l1-2-validasi-data.md))
+- [x] L1-3 XLOOKUP: produksi, render pertama tanpa musik (episode `Xlookup`, [l1-3-xlookup.md](l1-3-xlookup.md))
+- [x] **Long 1 (YouTube): Sheet input anti-salah** (L1-1 → L1-3): produksi, render pertama tanpa musik (episode Antisalah, `out/antisalah-16x9.mp4`, 9:47, revisi 1; [naskah](long-1-sheet-input-anti-salah.md))
 - [ ] L1-4 Pivot table
 - [ ] L1-5 QUERY
 - [ ] L1-6 Format bersyarat
+- [ ] **Long 2 (YouTube): Dari data ke laporan** (L1-4 → L1-6)
 - [ ] L1-7 Tanggal dan hari kerja
 - [ ] L1-8 Teks, berbagi, dan proteksi
+- [ ] *Long 3 (opsional): Tanggal, teks, dan kerja tim* (L1-7 → L1-8)
 
 **A. HR & Admin** (0/8)
 - [ ] A1 Database karyawan
@@ -155,6 +158,27 @@ Keterampilan yang dipakai di semua jalur job. Satu modul = satu Reels.
 | L1-7 | "Hitung hari kerja tanpa kalender" | TODAY, EOMONTH, EDATE, DATEDIF, NETWORKDAYS(.INTL), WORKDAY dengan daftar libur | Umur, masa kerja, jatuh tempo |
 | L1-8 | "Rapikan teks hasil copy-paste" + berbagi | TRIM, PROPER, SPLIT, TEXTJOIN, REGEXEXTRACT, UNIQUE; IMPORTRANGE, protected range, izin lihat/komentar/edit | Nama dan nomor HP seragam; sheet tim yang aman |
 
+### Versi long Level 1 (YouTube 16:9)
+
+Level 1 tidak dijadikan satu video panjang: delapan modul bisa jadi 30 menit lebih, dan isinya tidak lagi satu cerita. Modul-modulnya dibagi ke dalam 2–3 long. Setiap long berisi **satu proyek utuh** yang hasilnya bisa dipakai penonton.
+
+| Long | Modul | Judul kerja (proyek) | Hasil akhir di layar | Durasi | Dibuat setelah |
+|---|---|---|---|---|---|
+| 1 | L1-1, L1-2, L1-3 | **"Bikin sheet input penjualan yang anti-salah"** | Tabel bernama yang rapi, cabang dan produk lewat dropdown, angka ditolak bila salah, promo pakai checkbox, kode produk otomatis jadi nama dan harga (XLOOKUP), subtotal terhitung | ±10–12 mnt | Reels L1-3 selesai |
+| 2 | L1-4, L1-5, L1-6 | **"Dari data ke laporan"** | Data dari long 1 diringkas pakai pivot per bulan dan kategori, laporan QUERY yang ikut berubah saat data bertambah, baris penting diberi warna | ±12–15 mnt | Reels L1-6 selesai |
+| 3 (opsional) | L1-7, L1-8 | "Tanggal, teks, dan kerja tim" | Jatuh tempo dan hari kerja, teks hasil copy-paste dirapikan, sheet tim diberi proteksi | ±8–10 mnt | Reels L1-8 selesai; bisa juga dilebur ke proyek akhir jalur job |
+
+Alasan long 1 berhenti di L1-3:
+- Tiga modul pertama semuanya membahas **sisi input**: bentuk tabel (L1-1), isi sel (L1-2), lalu isian otomatis (L1-3). Ceritanya selesai di sana, dan penonton pulang membawa satu file yang bisa dipakai.
+- XLOOKUP paling sering dicari di antara materi Level 1, jadi kuat untuk judul dan thumbnail. Long yang hanya berisi L1-1 dan L1-2 kurang menarik untuk YouTube.
+- Produksinya murah: XLOOKUP, INDEX, dan MATCH memang harus ditambahkan ke mesin rumus untuk Reels L1-3. Pivot (panel editor) dan QUERY (parser bahasa query) jauh lebih berat, jadi dimasukkan ke long 2.
+
+Aturan membuat long:
+- **Long bukan gabungan Reels.** Setiap Reels punya hook, rehook, dan CTA sendiri, jadi kalau disambung terasa patah-patah. Long ditulis ulang sebagai satu cerita 16:9 mengikuti pola episode `Otomatis`: hook visual, peta langkah, bab dengan kartu krem, sinkron kata `T(adegan, kata)`, bab untuk deskripsi YouTube, dan composition `formats: ['16x9']` saja.
+- **Satu dataset yang berkesinambungan.** Long 1 memakai dunia Kopi Senja dari L1-1 (penjualan per bulan) dan L1-2 (input harian tiga cabang). Long 2 melanjutkan data hasil long 1, supaya penonton melihat file yang sama terus tumbuh.
+- Rumus dan data tetap ditulis satu kali di `data.ts`. Data Reels yang cocok boleh diimpor ulang, tidak perlu disalin.
+- Di akhir setiap long, arahkan penonton ke langkah berikutnya: long 1 → long 2, long 2 → pilih satu jalur job.
+
 ---
 
 ## A. HR & Admin
@@ -272,10 +296,10 @@ Kasus: toko online Kopi Senja, data transaksi ±10.000 baris. Jalur ini paling t
 
 Urutan ini mendahulukan episode yang hanya butuh Sheets (tanpa app baru) dan yang hook-nya paling kuat.
 
-1. **Gelombang 1: Level 1 penting.** L1-3 XLOOKUP, L1-6 format bersyarat, L1-7 tanggal. Ketiganya paling sering dicari dan dipakai hampir semua jalur.
-2. **Gelombang 2: satu episode unggulan per jalur** untuk menguji jalur mana yang paling diminati penonton: A4 gaji, B6 rekonsiliasi bank, C3 komisi, D4 titik pesan ulang, E4 remedial, F1 bersih-bersih data.
-3. **Gelombang 3:** sisa Level 1 (Pivot, QUERY) lalu jalur dengan respons terbaik dari gelombang 2.
-4. **Gelombang 4:** episode yang butuh app baru (Forms: A2, E2; Looker Studio: F8) dan proyek akhir YouTube.
+1. **Gelombang 1: tutup sisi input Level 1.** Reels L1-3 XLOOKUP, lalu **long 1** (L1-1 → L1-3).
+2. **Gelombang 2: sisi laporan Level 1.** Reels L1-4 Pivot, L1-5 QUERY, L1-6 format bersyarat, lalu **long 2** (L1-4 → L1-6).
+3. **Gelombang 3: satu episode unggulan per jalur** untuk menguji jalur mana yang paling diminati penonton: A4 gaji, B6 rekonsiliasi bank, C3 komisi, D4 titik pesan ulang, E4 remedial, F1 bersih-bersih data. Reels L1-7 dan L1-8 disisipkan di sini, karena keduanya prasyarat banyak modul jalur (A1–A3, B8, D6, F1).
+4. **Gelombang 4:** jalur dengan respons terbaik dari gelombang 3, episode yang butuh app baru (Forms: A2, E2; Looker Studio: F8), dan proyek akhir YouTube. Long 3 opsional, tergantung respons.
 
 ---
 

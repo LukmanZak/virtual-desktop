@@ -1,0 +1,26 @@
+{
+  "voice": "Achird",
+  "tempo": 1,
+  "temperature": 1.0,
+  "style": "casual, warm and playful young Indonesian creator chatting with a friend about a spreadsheet tip; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja), smiling voice, lively pitch, natural medium pace, short dramatic pauses before reveals",
+  "scenes": [
+    {"key": "hook", "delivery": "Calm, flat and matter-of-fact on the first two sentences, then a held beat on '...' and a sharp, alarmed 'anjlok lebih dari separuh!'.",
+     "narration": "Ngga ada error. Ngga ada tanda merah. Tapi omzet hari ini... anjlok lebih dari separuh!"},
+    {"key": "tanya", "delivery": "Puzzled storytelling, building confusion; a curious rising question on 'Duitnya ke mana?'.",
+     "narration": "Padahal jualannya normal, kasirnya juga ngga salah input. Kemarin dicek, aman. Hari ini dibuka, anjlok. Duitnya ke mana?"},
+    {"key": "bongkar", "delivery": "Investigating like a detective. Say 'VLOOKUP' as 'vee-lookup' and 'HPP' as the letters ha-pe-pe. Suspicious on 'Latte kok cuma sebelas ribu?', then a deadpan, held-back laugh on 'ya HPP.'",
+     "narration": "Cek kolom harga. Latte kok cuma sebelas ribu? Rumusnya VLOOKUP, ambil kolom nomor dua. Masalahnya, tadi pagi admin gudang nyisipin kolom HPP. Kolom nomor dua sekarang... ya HPP."},
+    {"key": "xlookup", "delivery": "Confident and decisive, like setting a new rule. Say 'XLOOKUP' as 'eks-lookup'. Clear and reassuring on the last sentence.",
+     "narration": "Jadi berhenti ngasih nomor kolom. Pakai XLOOKUP: cari kodenya di kolom kode, ambil dari kolom harga. Mau disisipin kolom sebanyak apa pun, yang diambil tetap harga."},
+    {"key": "kiri", "delivery": "Light and a little show-off. Say 'VLOOKUP' as 'vee-lookup' and 'XLOOKUP' as 'eks-lookup'. Sympathetic on 'VLOOKUP nyerah.', playful on 'Tinggal nengok ke kiri.'",
+     "narration": "Bonusnya, nama produk ada di kiri kode. VLOOKUP nyerah. XLOOKUP? Tinggal nengok ke kiri."},
+    {"key": "rehook", "delivery": "A firm, short 'Belum.' after the question, then tense and a little alarmed toward 'langsung error'.",
+     "narration": "Udah aman? Belum. Bandung nyoba menu baru... dan total omzetnya langsung error."},
+    {"key": "bawaan", "delivery": "Explaining calmly. Say 'N/A' as the letters en-a. Practical and friendly on the fix.",
+     "narration": "Kodenya belum ada di menu, jadi muncul N/A. Satu error, totalnya ikut rusak. Tambahin satu isian lagi: kalau ngga ketemu, tulis belum di menu, harganya nol dulu."},
+    {"key": "jawaban", "delivery": "Relieved and happy on 'Totalnya balik', satisfied on 'keisi sendiri', then calm and wise on the closing lesson with a small beat before 'Suruh dia'.",
+     "narration": "Totalnya balik, kode barunya juga ketahuan. Tambahin cold brew ke menu, barisnya keisi sendiri. Jadi, jangan suruh rumus ngitung kolom. Suruh dia nunjuk kolomnya langsung."},
+    {"key": "cta", "delivery": "Upbeat and inviting, quick and friendly.",
+     "narration": "Next: lima ribu baris, diringkas dalam sepuluh detik. Follow, biar ngga ketinggalan!"}
+  ]
+}

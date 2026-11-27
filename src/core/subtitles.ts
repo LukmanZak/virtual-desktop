@@ -94,3 +94,24 @@ export const chunkWords = (words: SubWord[], maxWords = 3): SubChunk[] => {
   });
   return out;
 };
+
+const cleanW = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+/**
+ * Gabungkan urutan kata yang diucapkan menjadi satu kata tampilan (mis. ['lima', 'ribu'] -> '5.000'): narasi TTS
+ * menulis angka sebagai kata supaya dibaca benar, subtitle menampilkan digit. t0 dari kata pertama, t1 dari kata
+ * terakhir; tanda baca kata terakhir dipertahankan.
+ */
+export const mergeWords = (ws: SubWord[], table: [string[], string][]): SubWord[] => {
+  const out: SubWord[] = [];
+  for (let i = 0; i < ws.length; i++) {
+    const m = table.find(([seq]) => seq.every((x, j) => ws[i + j] && cleanW(ws[i + j].w) === x));
+    if (!m) {
+      out.push(ws[i]);
+      continue;
+    }
+    const last = ws[i + m[0].length - 1];
+    out.push({w: m[1] + (last.w.match(/[^\p{L}\p{N}]+$/u)?.[0] ?? ''), t0: ws[i].t0, t1: last.t1});
+    i += m[0].length - 1;
+  }
+  return out;
+};

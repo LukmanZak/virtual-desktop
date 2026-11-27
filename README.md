@@ -22,6 +22,8 @@ Episode yang ada (tiap episode terdaftar otomatis dalam dua format, id `<Slug>-1
 | `Senin` | Dashboard terkirim otomatis tiap Senin: Apps Script (ambil angka + grafik, laporan PDF dari template Docs, `MailApp`, pemicu mingguan), Gmail, panel Triggers, dialog izin; suara Achird, portrait | ±77 dtk |
 | `Validasi` | L1-2 "Cegah salah ketik sebelum terjadi": dropdown cabang berwarna, aturan angka + tolak isian, checkbox; SUMIFS yang sama 97 → 260 → 300; suara Achird, portrait saja | ±101 dtk |
 | `Otomatis` | **Video YouTube landscape (16:9 saja)**: dashboard dibangun dari nol di Sheets (data, dropdown, SUMIFS, kartu, grafik, top 5) → template Docs → Apps Script → izin → email terkirim → jadwal Senin; hook visual, suara Achird ekspresif | ±9,5 mnt |
+| `Pivot` | L1-4 "Ringkas 5.000 baris": Insert → Pivot table, baris/kolom/nilai, kelompok tanggal per bulan, filter Promo; bos sebagai ilustrasi (`illus` portrait); suara Achird, portrait saja | ±105 dtk |
+| `Query` | L1-5 "Satu rumus pengganti filter, sort, dan rekap": QUERY select/where/group by/order by/label dibangun per klausa (kartu rumus multi-baris), data sore ditempel dan laporan berubah sendiri; 4 sisipan meme (`meme`); suara Achird, portrait saja | ±107 dtk |
 
 Perintah lain:
 
@@ -119,6 +121,8 @@ Sinkron visual ke kata yang diucapkan: di `src/episodes/otomatis/script.ts`, `T(
 Render panjang: `node scripts/render.mjs <Slug> 16x9 --chunks 8` merender video per potongan frame (dilewati bila sudah ada, jadi bisa dilanjutkan), audio sekali penuh, lalu menggabungkan; `scripts/duration.ts` membaca jumlah frame tanpa membundel.
 
 **Validasi data (episode Validasi):** `sheet.validate {range, kind: 'list'|'number'|'checkbox', options?, colors?, min?}` memasang aturan pada rentang. `list` = chip dropdown berwarna per pilihan; `number` = batas bawah `min`; `checkbox` = sel TRUE/FALSE tampil sebagai kotak centang. Isian yang melanggar aturan mendapat segitiga merah di pojok (muncul bergiliran per baris). `sheet.set {..., flash: true}` memberi kilatan hijau pada sel yang dibetulkan. Di baris isi tabel, warna `sheet.format` kini menang atas pita tabel (kepala tabel tetap bergaya tabel); `bg: ''` menghapus warna (kembali ke pita).
+
+**QUERY dan meme (episode Query):** mesin rumus mendukung `QUERY` bagian kecil (`src/engine/query.ts`: select, where, group by, order by, limit, label; galat parse ditiru lengkap dengan pesan, mis. `ADD_COL_TO_GROUP_BY_OR_AGG`). Kejadian baru: `sheet.type {from}` (hanya bagian rumus yang berubah diketik, kursor teks di tengah), `sheet.type {quiet}` (hasil spill tidak muncul ulang), `sheet.roll {from}` (angka bergulir dari nilai lama), `sheet.rowswap {range, perm}` (baris hasil bertukar tempat), `sheet.colfilter {ref, values, pick}` (popover filter kolom; target `cfclear`, `cfopt:<sel>:<nilai>`, `cfok`), `sheet.mark {range, color, fill?, chip?, chipAt?, from?, move?}` (sorotan SVG di sel, bisa ikut baris yang bertukar), `qcard` (kartu rumus multi-baris, klausa menyala + label), `meme {src}` (layar polos: latar hitam, klip landscape di tengah, suara klip ikut, tanpa teks/transisi). Meme dipotong dan disamakan kerasnya dengan narasi oleh `node scripts/meme.mjs --vo public/audio/query/vo`.
 
 **Overlay:** `s.step(...)` menampilkan judul langkah sebagai teks polos di atas bayangan lembut (tanpa nomor/lencana). `s.cap(teks, d, {style:'card', tint})` kartu judul pastel; `{style:'hero', tone:'light'}` judul penuh layar terang.
 

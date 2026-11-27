@@ -1,0 +1,68 @@
+{
+  "voice": "Achird",
+  "tempo": 1,
+  "temperature": 1.0,
+  "style": "casual, warm and playful young Indonesian creator chatting with a friend about a spreadsheet tip; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja), smiling voice, lively pitch, natural medium pace, short dramatic pauses before reveals",
+  "scenes": [
+    {
+      "key": "hook",
+      "delivery": "Conversational and a little exasperated, like venting to a friend, at a normal lively pitch (not low, not sleepy). Short; stop right after the sentence.",
+      "narration": "Tiap pagi, bos nanya hal yang sama."
+    },
+    {
+      "key": "hook2",
+      "delivery": "Imitate the boss playfully and a bit exaggerated on the question, then tired and resigned on 'filter, sort, rekap... dari nol lagi.' Say 'filter' and 'sort' the way an Indonesian creator does.",
+      "narration": "Menu apa paling laku di Jakarta bulan ini? Terus kalian filter, sort, rekap... dari nol lagi."
+    },
+    {
+      "key": "tanya",
+      "delivery": "Sympathetic on the first sentence, then curious and teasing on the question, lifting the pitch at the end.",
+      "narration": "Tiap hari ngelakuin hal yang sama, padahal datanya nambah terus. Gimana kalau tiga-tiganya dikerjain satu rumus, dan rumusnya ngitung ulang sendiri?"
+    },
+    {
+      "key": "select",
+      "delivery": "Confident, like revealing a trick. Say 'QUERY' as 'kwé-ri' and 'select' as 'se-lek'. Relaxed when naming the columns.",
+      "narration": "Namanya QUERY. Ibaratnya kayak nyuruh orang. Ambil dari tab Data, kolom A sampai H. Terus select: kolom D, nama menu, sama jumlah kolom H, omzetnya."
+    },
+    {
+      "key": "rehook",
+      "delivery": "A quick 'Enter.' then a small surprised 'Lho, error?' with a rising pitch. Stop on the question mark.",
+      "narration": "Enter. Lho, error?"
+    },
+    {
+      "key": "rehook2",
+      "delivery": "Calm and explaining. Say 'sum' as 'sam' and 'group by' in English. Light on 'Tambahin group by D.'",
+      "narration": "Soalnya ada sum, jadi sheet bingung: jumlahnya dikelompokin per apa? Tambahin group by D."
+    },
+    {
+      "key": "where",
+      "delivery": "Quick and light, like ticking off a checklist. Say 'where' as 'wer' in English.",
+      "narration": "Ini masih semua cabang, semua bulan. Saring pakai where: cabang Jakarta, tanggalnya mulai satu Oktober."
+    },
+    {
+      "key": "urut",
+      "delivery": "Quick and light, satisfied. Say 'order by' and 'label' ('lé-bel') in English.",
+      "narration": "Urutin dari yang paling gede pakai order by. Terakhir, judul kolomnya dirapiin pakai label."
+    },
+    {
+      "key": "berubah",
+      "delivery": "Storytelling, a bit slower on 'Sorenya...', a short pause before 'Ikut berubah sendiri.', then excited on 'Matcha Latte nyalip Americano!'.",
+      "narration": "Sorenya, admin input penjualan hari ini di bawah. Laporannya? Ikut berubah sendiri. Matcha Latte nyalip Americano!"
+    },
+    {
+      "key": "berubah2",
+      "delivery": "Relaxed and pleased, almost a smug half-whisper.",
+      "narration": "Tanpa ada yang diklik ulang."
+    },
+    {
+      "key": "pelajaran",
+      "delivery": "Warm, confident and brisk. Say 'QUERY' as 'kwé-ri'. List the five verbs 'pilih, saring, kelompokin, urutin, kasih judul' quickly with only tiny pauses, like counting on fingers, then friendly and natural on the last sentence. No long pauses.",
+      "narration": "Jadi QUERY itu seperti kalimat: pilih, saring, kelompokin, urutin, kasih judul. Tulis sekali, kalo mau ganti bulan tinggal ganti tanggalnya."
+    },
+    {
+      "key": "cta",
+      "delivery": "Upbeat and inviting. Say 'next' and 'follow' in English the way an Indonesian creator does. Quick and friendly at the end.",
+      "narration": "Next: biar angka yang penting nyala sendiri, kayak yang nyalip barusan. Follow, biar enggak ketinggalan!"
+    }
+  ]
+}

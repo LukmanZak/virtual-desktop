@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import {Calc} from '../src/engine/formula';
 import {formatNumber} from '../src/engine/formula';
 import {CABANG, DATA, DAYS, LAST_ROW, MONTH_LABELS, SALES, TABLE, TABLE_RANGE, answerRef, dataCells, lowest, pivot, pivotCells, pivotGrandRow} from '../src/episodes/pivot/data';
-import {S, pivot as ep} from '../src/episodes/pivot/script';
+import {KEYS, S, pivot as ep, subWords} from '../src/episodes/pivot/script';
 import vo from '../src/episodes/pivot/vo.json';
-import words from '../src/episodes/pivot/words.json';
+import voice from '../src/episodes/pivot/voice.json';
 
 const cells = dataCells();
 /** evaluasi rumus lewat mesin rumus: rumus ditaruh di sel kosong J1 tab Data, lalu nilainya dibaca */
@@ -77,24 +77,31 @@ test('pivot: tata letak tab pivot per tahap', () => {
   assert.equal(formatNumber(Number(f.C5), 'jt1', {decimalComma: true}), '61,4 jt');
 });
 
-test('pivot: adegan dari rekaman, wajah sinkron dengan suara', () => {
-  const keys = Object.keys(vo);
-  assert.deepEqual(keys, ['hook', 'tanya', 'buat', 'susun', 'rehook', 'kelompok', 'filter', 'jawaban', 'cta']);
-  const w = words as Record<string, {w: string; t0: number; t1: number}[]>;
-  for (const k of keys) {
-    const d = (vo as Record<string, {dur: number}>)[k].dur;
-    assert.ok(w[k].length > 0, k);
-    assert.ok(w[k][w[k].length - 1].t1 <= d + 0.01, `${k}: kata terakhir di dalam klip`);
+test('pivot: suara Achird per adegan, tanpa wajah/rekaman', () => {
+  const v = vo as Record<string, {dur: number}>;
+  assert.equal(voice.voice, 'Achird');
+  assert.deepEqual(voice.scenes.map((x) => x.key), [...KEYS]);
+  assert.deepEqual(Object.keys(v).sort(), [...KEYS].sort());
+  assert.equal(ep.events.filter((e) => e.k === 'face').length, 0, 'tidak ada video wajah');
+  assert.equal(ep.voice!.length, KEYS.length);
+  for (const k of KEYS) {
+    const a = ep.voice!.find((x) => x.file === `audio/pivot/vo/${k}.wav`)!;
+    assert.ok(a, k);
+    assert.equal(a.t, Math.round(S[k] * 30), `${k} mulai di S[${k}]`);
+    assert.ok(Math.abs(a.d - v[k].dur * 30) <= 1, `${k} sepanjang suaranya`);
   }
-  // hook dan tanya bersambung (wajah tidak terputus)
-  assert.ok(Math.abs(S.tanya - (S.hook + (vo as Record<string, {dur: number}>).hook.dur)) < 1e-9);
-  // klip wajah mulai tepat bersama suara adegannya
-  const faces = ep.events.filter((e) => e.k === 'face');
-  assert.equal(faces.length, 3);
-  for (const fe of faces) for (const c of fe.clips) {
-    const k = /face-(\w+)\.mp4/.exec(c.src)![1];
-    const v = ep.voice!.find((x) => x.file.endsWith(`/${k}.wav`))!;
-    assert.equal(c.at, v.t, `wajah ${k} mulai bersama suaranya`);
-    assert.equal(c.d, v.d, `wajah ${k} sepanjang suaranya`);
-  }
+  // adegan tidak bertumpuk
+  for (let i = 1; i < KEYS.length; i++) assert.ok(S[KEYS[i]] >= S[KEYS[i - 1]] + v[KEYS[i - 1]].dur, KEYS[i]);
+  // narasi menulis angka sebagai kata (dibaca benar oleh TTS)
+  for (const x of voice.scenes) assert.ok(!/\d/.test(x.narration), `${x.key}: angka harus ditulis sebagai kata`);
+});
+
+test('pivot: subtitle menampilkan angka sebagai digit', () => {
+  const w = (s: string) => s.split(' ').map((x, i) => ({w: x, t0: i, t1: i + 1}));
+  assert.deepEqual(subWords(w('ada lima ribu baris,')).map((x) => x.w), ['ada', '5.000', 'baris,']);
+  const r = subWords(w('jadi tiga puluh tiga rumus. tiga cabang'));
+  assert.deepEqual(r.map((x) => x.w), ['jadi', '33', 'rumus.', 'tiga', 'cabang']);
+  assert.deepEqual([r[1].t0, r[1].t1], [1, 4]);
+  assert.deepEqual(subWords(w('sudah jadi sebelas deh!')).map((x) => x.w), ['sudah', 'jadi', '11', 'deh!']);
+  assert.deepEqual(subWords(w('tinggal sepuluh menit')).map((x) => x.w), ['tinggal', '10', 'menit']);
 });

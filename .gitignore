@@ -10,4 +10,7 @@ public/audio/*/vo/
 
 # hasil olahan rekaman user (dibuat ulang dari naskah/klip/*.mp4 dengan scripts/rekaman.mjs dan scripts/face-track.py)
 public/audio/*/rekaman-rapi.wav
-public/video/
+public/video/*
+# klip meme (hak cipta pemiliknya, dari Vlipsy) ikut Git atas keputusan pemilik proyek (repo privat): asli di
+# naskah/meme/, potongan scripts/meme.mjs di public/video/meme/
+!public/video/meme/

@@ -14,6 +14,7 @@ import {
   PV,
   PV_SECS,
   ctxRect,
+  colFilterAnchor,
   ctxSubRect,
   pvDialogCreateRect,
   pvDialogRangeRect,
@@ -41,6 +42,28 @@ const GridIcon = ({size = 16}: {size?: number}) => (
 
 const Check = ({on}: {on: boolean}) => (
   <div style={{width: 18, height: 18, borderRadius: 3, boxSizing: 'border-box', border: on ? 'none' : `2px solid ${SUB}`, background: on ? '#1a73e8' : '#fff', color: '#fff', fontSize: 14, fontWeight: 900, lineHeight: '18px', textAlign: 'center', flexShrink: 0}}>{on ? '✓' : ''}</div>
+);
+
+/** popover "Filter by values" (dipakai panel pivot dan filter kolom) */
+const FilterPop = ({r, ok, values, on, hover, pressed, p}: {r: Rect; ok: Rect; values: string[]; on: string[]; hover: string | null; pressed: boolean; p: number}) => (
+  <div style={{position: 'absolute', inset: 0, zIndex: 28, pointerEvents: 'none', opacity: p}}>
+    <div style={abs(r, {...POP, transform: `translateY(${(1 - out(p)) * -6}px)`})}>
+      <div style={{padding: '12px 14px 0', fontSize: 14.5, fontWeight: 500, color: TXT}}>Filter by values</div>
+      <div style={{position: 'absolute', top: FP.head, left: 14, fontSize: 13, color: BLUE, display: 'flex', gap: 14}}>
+        <span>Select all {values.length}</span>
+        <span>Clear</span>
+      </div>
+      <div style={{position: 'absolute', top: FP.head + FP.links, left: 10, right: 10, height: FP.search - 10, border: '1px solid #dadce0', borderRadius: 6, fontSize: 13, color: '#9aa0a6', display: 'flex', alignItems: 'center', padding: '0 10px'}}>Search</div>
+      {values.map((v, k) => (
+        <div key={v} style={{position: 'absolute', left: 10, right: 10, top: FP.head + FP.links + FP.search + k * FP.item, height: FP.item, display: 'flex', alignItems: 'center', gap: 12, padding: '0 6px', borderRadius: 6, background: hover === v ? '#e8eaed' : 'transparent', fontSize: 14, color: TXT}}>
+          <Check on={on.includes(v)} />
+          <span>{v}</span>
+        </div>
+      ))}
+    </div>
+    <div style={abs({x: ok.x - 92, y: ok.y, w: 80, h: ok.h}, {display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.roboto, fontSize: 14, fontWeight: 500, color: BLUE})}>Cancel</div>
+    <div style={abs(ok, {borderRadius: 17, background: pressed ? '#0842a0' : '#1a73e8', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.roboto, fontSize: 14, fontWeight: 500})}>OK</div>
+  </div>
 );
 
 export const PivotLayer = ({cfg, st, tc, w, h, f}: {cfg: SheetCfg; st: SheetState; tc: SheetCfg; w: number; h: number; f: number}) => {
@@ -110,29 +133,15 @@ export const PivotLayer = ({cfg, st, tc, w, h, f}: {cfg: SheetCfg; st: SheetStat
           const card = s.cards[Math.max(0, i)] ?? {...s.add, y: s.head.y + PV.secH, h: PV.cardH};
           const r = pvFilterRect(card, P.values.length, panel.y + panel.h);
           const ok = pvFilterOkRect(card, P.values.length, panel.y + panel.h);
-          return (
-            <div style={{position: 'absolute', inset: 0, zIndex: 28, pointerEvents: 'none', opacity: P.p}}>
-              <div style={abs(r, {...POP, transform: `translateY(${(1 - out(P.p)) * -6}px)`})}>
-                <div style={{padding: '12px 14px 0', fontSize: 14.5, fontWeight: 500, color: TXT}}>Filter by values</div>
-                <div style={{position: 'absolute', top: FP.head, left: 14, fontSize: 13, color: BLUE, display: 'flex', gap: 14}}>
-                  <span>Select all {P.values.length}</span>
-                  <span>Clear</span>
-                </div>
-                <div style={{position: 'absolute', top: FP.head + FP.links, left: 10, right: 10, height: FP.search - 10, border: '1px solid #dadce0', borderRadius: 6, fontSize: 13, color: '#9aa0a6', display: 'flex', alignItems: 'center', padding: '0 10px'}}>Search</div>
-                {P.values.map((v, k) => {
-                  const on = !P.off.includes(v);
-                  return (
-                    <div key={v} style={{position: 'absolute', left: 10, right: 10, top: FP.head + FP.links + FP.search + k * FP.item, height: FP.item, display: 'flex', alignItems: 'center', gap: 12, padding: '0 6px', borderRadius: 6, background: P.hover === v ? '#e8eaed' : 'transparent', fontSize: 14, color: TXT}}>
-                      <Check on={on} />
-                      <span>{v}</span>
-                    </div>
-                  );
-                })}
-              </div>
-              <div style={abs({x: ok.x - 92, y: ok.y, w: 80, h: ok.h}, {display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.roboto, fontSize: 14, fontWeight: 500, color: BLUE})}>Cancel</div>
-              <div style={abs(ok, {borderRadius: 17, background: P.ok ? '#0842a0' : '#1a73e8', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.roboto, fontSize: 14, fontWeight: 500})}>OK</div>
-            </div>
-          );
+          return <FilterPop r={r} ok={ok} values={P.values} on={P.values.filter((v) => !P.off.includes(v))} hover={P.hover} pressed={P.ok} p={P.p} />;
+        })()}
+
+      {/* popover filter kolom di bawah sel kepala (episode Query) */}
+      {st.colFilter &&
+        (() => {
+          const P = st.colFilter;
+          const card = colFilterAnchor(tc, P.ref, st.scroll);
+          return <FilterPop r={pvFilterRect(card, P.values.length)} ok={pvFilterOkRect(card, P.values.length)} values={P.values} on={P.on} hover={P.hover} pressed={P.ok} p={P.p} />;
         })()}
 
       {/* dialog Create pivot table */}

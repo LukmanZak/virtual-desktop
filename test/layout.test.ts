@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compile} from '../src/core/compile';
-import {BADGE_L, SUB_BAND, SUB_BAND_L, ZONE_L, ZONE_P, cardBox, faceBox, lottieCenter, titleBox} from '../src/core/layout';
+import {BADGE_L, SUB_BAND, SUB_BAND_L, ZONE_L, ZONE_P, cardBox, faceBox, lottieCenter, qcardBox, titleBox} from '../src/core/layout';
 import type {Ev, FormatId, Rect, Runtime} from '../src/core/types';
 import {EPISODES} from '../src/episodes';
 
@@ -15,7 +15,7 @@ const shrink = (r: Rect, d = TOL): Rect => ({x: r.x + d, y: r.y + d, w: r.w - 2 
 const hit = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const inside = (p: {x: number; y: number}, r: Rect) => p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h;
 const MAX_H: Record<FormatId, number> = {'9x16': Math.max(...Object.values(ZONE_P).map((z) => z.h)), '16x9': Math.max(...Object.values(ZONE_L).map((z) => z.h))};
-const FULL = new Set(['chapter', 'kinbg', 'roadmap', 'illus']);
+const FULL = new Set(['chapter', 'kinbg', 'roadmap', 'illus', 'meme']);
 /** penutup layar penuh yang disengaja sedang tampil (data memang tidak terlihat) */
 const fullCover = (evs: Ev[], f: number) => evs.some((e) => f >= e.t && f < e.t + e.d && (FULL.has(e.k) || (e.k === 'cap' && e.style === 'hero')));
 
@@ -40,6 +40,7 @@ const covers = (evs: Ev[], f: number, fid: FormatId): {name: string; r: Rect}[] 
     if (e.k === 'badge' && f >= e.t + 6 && f < e.t + e.d - 8) out.push({name: `badge "${e.title}"`, r: BADGE_L});
     if (e.k === 'cap' && e.style === 'code' && f >= e.t && f < e.t + e.d) out.push({name: 'kartu rumus', r: {x: 0, y: e.top ?? 320, w: 1920, h: 140}});
     if (e.k === 'face' && f >= e.t + 6 && f < e.t + e.d - 8) out.push({name: 'wajah', r: faceBox(e)});
+    if (e.k === 'qcard' && f >= e.t && f < e.t + e.d) out.push({name: 'kartu rumus QUERY', r: qcardBox(e)});
   }
   return out.map((c) => ({...c, r: shrink(c.r)}));
 };

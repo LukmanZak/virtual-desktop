@@ -49,6 +49,17 @@ Diunduh 26 Nov 2026 dari LottieFiles (animasi gratis publik, lewat API GraphQL p
 
 Keempatnya JSON murni tanpa gambar eksternal. Ketentuan lisensi bisa berubah: cek halaman tiap animasi sebelum dipakai untuk iklan berbayar.
 
+## Klip meme (episode Query, hak cipta pemiliknya)
+
+Diunduh pemilik proyek dari [Vlipsy](https://vlipsy.com) ke `naskah/meme/`, dipotong ke `public/video/meme/` oleh `scripts/meme.mjs`. Keduanya ikut Git atas keputusan pemilik proyek (repo privat); jangan jadikan repo publik tanpa menghapus klip ini dulu. **Bukan aset bebas hak cipta**: suara klip bisa terdeteksi Content ID (video dibisukan/diklaim), terutama di YouTube atau iklan berbayar. Atas keputusan pemilik proyek (27 Nov 2026) pita bawah berisi watermark Vlipsy dipangkas, dan sumber klip dicantumkan di caption setiap unggahan. Ketentuan pemakaian Vlipsy belum diperiksa; keputusan pemakaian ada pada pemilik proyek.
+
+| Berkas keluaran | Sumber (`naskah/meme/`) | Asal klip | Potongan |
+|---|---|---|---|
+| `office.mp4` | `vlipsy-the-office-no-god-please-no-6FjfMTG8.mp4` | *The Office* (NBC), "No, God, please no" | 3,55–6,20 dtk |
+| `facepalm.mp4` | `vlipsy-naked-gun-33-13-forehead-slap-aI8nvyjk.mp4` | *The Naked Gun 33⅓* (Paramount), tepuk jidat | utuh (2,0 dtk) |
+| `moments.mp4` | `vlipsy-spongebob-squarepants-a-few-moments-later-YvbfprNp.mp4` | *SpongeBob SquarePants* (Nickelodeon), "A Few Moments Later" | utuh (1,86 dtk) |
+| `wow.mp4` | `vlipsy-azonto-ghost-oh-my-god-wow-tLKt74zE.mp4` | Azonto Ghost, "Oh my God, wow" | 0,40–3,95 dtk |
+
 ## Wallpaper
 
 Gradien CSS buatan sendiri (`Wallpaper` di `src/desktop/Desktop.tsx`), bukan wallpaper Apple.

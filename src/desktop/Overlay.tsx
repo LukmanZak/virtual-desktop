@@ -6,6 +6,8 @@ import type {Ev} from '../core/types';
 import {ChapterCard} from './Chapter';
 import {Face} from './Face';
 import {CodeCard, Illus, SessionBadge} from './Illus';
+import {Meme} from './Meme';
+import {QueryCard} from './QueryCard';
 import {Lotties} from './Lotties';
 import {Titles} from './TitleStyles';
 
@@ -322,9 +324,11 @@ export const Overlay = () => {
       {/* wajah di bawah Lottie: aksen Lottie boleh menempel di tepi lingkaran wajah */}
       {active(evs, 'face', f).map((e, i) => <Face key={`fc${i}`} e={e} f={f} />)}
       <Lotties />
-      {active(evs, 'illus', f).map((e, i) => <Illus key={`il${i}`} e={e} f={f} />)}
+      {active(evs, 'illus', f).map((e, i) => <Illus key={`il${i}`} e={e} f={f} P={P} />)}
       {active(evs, 'badge', f).map((e, i) => <SessionBadge key={`bd${i}`} e={e} f={f} />)}
       {active(evs, 'chapter', f).map((e, i) => <ChapterCard key={`ch${i}`} e={e} f={f} />)}
+      {active(evs, 'meme', f).map((e, i) => <Meme key={`mm${i}`} e={e} f={f} />)}
+      {active(evs, 'qcard', f).map((e, i) => <QueryCard key={`qc${i}`} e={e} f={f} />)}
       <Titles evs={evs} f={f} P={P} />
       {active(evs, 'sub', f).map((e, i) => <Subtitle key={`sb${i}`} e={e} f={f} P={P} />)}
 

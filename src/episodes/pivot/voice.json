@@ -1,0 +1,26 @@
+{
+  "voice": "Achird",
+  "tempo": 1,
+  "temperature": 1.0,
+  "style": "casual, warm and playful young Indonesian creator chatting with a friend about a spreadsheet tip; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja), smiling voice, lively pitch, natural medium pace, short dramatic pauses before reveals",
+  "scenes": [
+    {"key": "hook", "delivery": "Fairly flat and matter-of-fact at the start, a slightly put-on bossy tone on 'direkapin per bulan lalu per cabang', then genuinely panicked and fast on 'padahal rapatnya tinggal sepuluh menit lagi'.",
+     "narration": "Data kalian ada lima ribu baris, tapi atasan kalian minta direkapin per bulan lalu per cabang, padahal rapatnya tinggal sepuluh menit lagi."},
+    {"key": "tanya", "delivery": "Explaining, a little conspiratorial on the first sentence. Say 'SUMIFS' as 'sam-ifs'. Resigned and tired on 'tiga puluh tiga rumus', then a joking, deadpan 'Ya keburu kelar rapatnya.'",
+     "narration": "Sebenarnya bos itu cuma pengen tahu bulan apa sama cabang mana yang paling sepi. Nah, biasanya kan kalian pakai rumus SUMIFS. Kalau misalnya seperti ini, maka sebelas bulan akan ada tiga cabang, maka jadi tiga puluh tiga rumus. Ya keburu kelar rapatnya."},
+    {"key": "buat", "delivery": "Confident, like revealing a secret shortcut. Say 'Insert' and 'Pivot table' the way an Indonesian creator says them ('pivot tébel'). Light and quick on the menu steps.",
+     "narration": "Padahal enggak usah pakai rumus kayak gitu, cukup satu kali klik aja. Kalian klik Insert, kemudian Pivot table, nanti muncul tab baru lengkap sama panel-panelnya."},
+    {"key": "susun", "delivery": "Quick, light and breezy, listing the steps with a bounce; satisfied and slightly drawn out on 'selesai, beres.'",
+     "narration": "Sisanya tinggal nyusun aja, taruh di baris, kemudian cabang ada di kolom, omzet di nilai, dijumlahin, selesai, beres."},
+    {"key": "rehook", "delivery": "A sudden, surprised 'Eh, bentar' as if just noticing something odd, puzzled and amused on the questions, then calm realisation on the last sentence.",
+     "narration": "Eh, bentar, tapi kok panjang banget ya? Kok sampai tiga ratus baris? Nah, kalau misalnya seperti ini, berarti ini rekapnya per hari bukan per bulan."},
+    {"key": "kelompok", "delivery": "Calm and reassuring on the instruction, then pleased and a little proud on 'sekarang sudah jadi sebelas deh.'",
+     "narration": "Caranya klik kanan aja, kemudian kalian kelompokin per bulan. Nah, dari tiga ratus tadi sekarang sudah jadi sebelas deh."},
+    {"key": "filter", "delivery": "A slightly weary 'Eh, tapi bos nambah lagi.', imitate the boss playfully on 'Yang enggak promo aja deh', then relaxed and easy-going from 'gampang!' onward.",
+     "narration": "Eh, tapi bos nambah lagi. Yang enggak promo aja deh, gampang! Kasih filter di kolomnya. Kalian tinggal centang, kemudian angkanya langsung ikut berubah."},
+    {"key": "jawaban", "delivery": "Satisfied 'aha' moment on 'ketahuan kan Jakarta yang bulan Februari itu yang paling sepi', then calm, warm and wise on the closing lesson.",
+     "narration": "Nah, ketahuan kan Jakarta yang bulan Februari itu yang paling sepi, enggak pakai rumus sama sekali. Jadi kalau mau ngerekap, enggak usah nulis rumus satu-satu, cukup sekalian susun pivot-nya biar sheet-nya langsung ngitungin."},
+    {"key": "cta", "delivery": "Upbeat and inviting, a little teasing on 'satu rumus'. Say 'next' and 'follow' in English the way an Indonesian creator does. Quick and friendly at the end.",
+     "narration": "Oke, next-nya adalah satu rumus yang bisa gantiin filter, sort, sampai rekap. Follow biar enggak ketinggalan."}
+  ]
+}

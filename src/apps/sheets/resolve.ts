@@ -19,7 +19,7 @@ import {
   type SheetCfg,
 } from './layout';
 import {sheetState} from './state';
-import {ctxItemRect, ctxSubItemRect, pvDialogCreateRect, pvDialogRect, pvFilterItemRect, pvFilterOkRect, pvLayout, pvPanelRect, pvPickItemRect, type PvSec} from './pivot';
+import {FP, colFilterAnchor, ctxItemRect, ctxSubItemRect, pvDialogCreateRect, pvDialogRect, pvFilterItemRect, pvFilterOkRect, pvFilterRect, pvLayout, pvPanelRect, pvPickItemRect, type PvSec} from './pivot';
 
 export interface ResolveCtx {
   evs: Ev[];
@@ -147,6 +147,19 @@ export const sheetsResolve = (ref: string, app: AppDef, ctx: ResolveCtx): Rect |
       const values: string[] = ev.values ?? [];
       const bottom = panel.y + panel.h;
       return what === 'pvfok' ? pvFilterOkRect(s.cards[i], values.length, bottom) : pvFilterItemRect(s.cards[i], values, c, bottom);
+    }
+    case 'cfopt':
+    case 'cfclear':
+    case 'cfok': {
+      // cfopt:<sel kepala>:<nilai> / cfclear:<sel kepala> / cfok:<sel kepala> = popover filter kolom (episode Query)
+      const ev = ctx.evs.filter((e) => e.k === 'sheet.colfilter' && e.app === app.id && e.ref === a && e.t <= ctx.f + 30).pop();
+      if (!ev) return null;
+      const values: string[] = ev.values ?? [];
+      const card = colFilterAnchor(tc, a, st.scroll);
+      if (what === 'cfok') return pvFilterOkRect(card, values.length);
+      if (what === 'cfopt') return pvFilterItemRect(card, values, b);
+      const p = pvFilterRect(card, values.length);
+      return {x: p.x + 104, y: p.y + FP.head - 4, w: 44, h: 26};
     }
     case 'pvdialog':
       return pvDialogRect(ctx.w, ctx.h);

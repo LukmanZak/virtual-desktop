@@ -50,6 +50,25 @@ export const titleBox = (e: Ev): Rect => {
   return {x: 0, y: top - 8, w: 1080, h: titleHeight(lines, e.size ?? 96) + 16};
 };
 
+// ---------- kartu rumus QUERY (kejadian `qcard`, episode Query) ----------
+/** geometri kartu rumus multi-baris: baris yang tampil = baris tanpa klausa atau yang klausanya ada di `show` */
+export const qcardGeom = (e: Ev) => {
+  const size: number = e.size ?? 34;
+  const lh = Math.round(size * 1.42);
+  const lines = (e.lines as {text: string; clause: string; tag?: string}[]).filter((l) => l.clause === 'open' || l.clause === 'close' || (e.show as string[]).includes(l.clause));
+  const pad = Math.round(size * 0.9);
+  return {size, lh, pad, lines, top: (e.top as number) ?? 1000, h: lines.length * lh + pad * 2};
+};
+/** kotak layar kartu rumus (selebar layar) */
+export const qcardBox = (e: Ev): Rect => {
+  const g = qcardGeom(e);
+  return {x: 0, y: g.top, w: 1080, h: g.h};
+};
+
+// ---------- meme (kejadian `meme`, episode Query) ----------
+/** klip meme landscape (854×428 setelah pita watermark dipangkas) selebar layar portrait, di tengah layar */
+export const MEME_BOX: Rect = {x: 0, y: 690, w: 1080, h: 541};
+
 // ---------- landscape (YouTube, mulai episode Antisalah) ----------
 // Teks layar = kartu pastel (cap style 'card') di ATAS atau di BAWAH; subtitle di pita bawah.
 

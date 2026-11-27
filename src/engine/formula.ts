@@ -1,14 +1,18 @@
 // Evaluator rumus spreadsheet kecil untuk demo konten.
 // Fungsi: SUM, AVERAGE, COUNT, MAX, MIN, ROUND, ABS, RANK, IF, IFS, IFERROR, SUMIF(S), COUNTIF(S), AVERAGEIFS,
-// FILTER, SORT, SORTN, VLOOKUP (persis), XLOOKUP (persis, missing_value). Fungsi lain menghasilkan #NAME? seperti Sheets.
+// FILTER, SORT, SORTN, VLOOKUP (persis), XLOOKUP (persis, missing_value), QUERY (bagian kecil, lihat query.ts).
+// Fungsi lain menghasilkan #NAME? seperti Sheets.
 // Referensi lintas sheet (Data!A1, 'Data Konten'!B2:B9), rentang kolom penuh/terbuka (F:F, F2:F), operasi array
 // dengan broadcast, dan "spill" (hasil array mengalir ke sel-sel di bawah/kanan jangkar).
 // Pemisah argumen ';' dan ',' keduanya diterima; pada locale id koma di antara angka dibaca sebagai desimal
 // (1,5 = 1.5), sama seperti Sheets berlocale Indonesia.
-import {colToIdx, parseRef, refStr} from './a1';
+import {colToIdx, idxToCol, parseRef, refStr} from './a1';
+import {runQuery} from './query';
 
 export interface ErrV {
   err: string;
+  /** pesan galat lengkap (tooltip Sheets), mis. galat parse QUERY */
+  msg?: string;
 }
 export type V = number | string | boolean | ErrV | undefined;
 export type Mat = V[][];
@@ -260,7 +264,7 @@ const astOf = (raw: string, opts: Opts): Node => {
   return n;
 };
 
-const ARRAY_FNS = new Set(['FILTER', 'SORT', 'SORTN']);
+const ARRAY_FNS = new Set(['FILTER', 'SORT', 'SORTN', 'QUERY']);
 /** Rumus yang mungkin menghasilkan array (calon jangkar spill). */
 const mayArray = (n: Node, inFn = false): boolean => {
   switch (n.t) {
@@ -988,6 +992,27 @@ export class Calc {
       case 'COUNTIF':
         if (args.length !== 2) return E('#N/A');
         return this.ifs('count', null, [[args[0], args[1]]], ctx);
+      case 'QUERY': {
+        // QUERY(data; "query"; [headers]): kolom dirujuk dengan huruf kolom sheet bila data berupa rentang
+        if (args.length < 2) return E('#N/A');
+        const m = this.argMat(args[0], ctx);
+        if (isErr(m)) return m;
+        const width = m[0]?.length ?? 0;
+        let ids: string[] = Array.from({length: width}, (_, i) => `Col${i + 1}`);
+        if (args[0].t === 'range') {
+          const rr = this.resolveRange(args[0], ctx);
+          if (!isErr(rr)) ids = Array.from({length: width}, (_, i) => idxToCol(rr.c0 + i));
+        }
+        const qv = this.ev(args[1], ctx);
+        if (isErr(qv)) return qv;
+        let headers = 1;
+        if (args[2]) {
+          const h = this.num(this.ev(args[2], ctx));
+          if (isErr(h)) return h;
+          headers = Math.max(0, Math.floor(h));
+        } else headers = m.length > 1 && m[0].every((v) => typeof v === 'string') && m[1].some((v) => typeof v === 'number') ? 1 : 0;
+        return runQuery(m, String(qv ?? ''), ids, headers);
+      }
       case 'FILTER': {
         if (args.length < 2) return E('#N/A');
         const m = this.argMat(args[0], ctx);

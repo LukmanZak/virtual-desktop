@@ -23,6 +23,28 @@ export interface TabState {
   rules: ValidationRule[];
   /** sel yang baru berubah nilainya: ref -> frame (untuk kilatan) */
   changedAt: Record<string, number>;
+  /** angka bergulir (sheet.roll): selama [t, t+d] sel `from` tampil bergerak dari nilai lama ke nilai sekarang */
+  rolls: {t: number; d: number; from: Record<string, number>}[];
+  /** baris bertukar tempat (sheet.rowswap): baris ke-i rentang datang dari baris perm[i] (relatif awal rentang) */
+  swaps: {t: number; d: number; range: string; perm: number[]}[];
+  /** sorotan SVG di atas rentang sel (sheet.mark); `from` = rentang asal bila sorotan ikut baris yang bergeser */
+  marks: MarkRec[];
+}
+
+export interface MarkRec {
+  t: number;
+  d: number;
+  range: string;
+  color: string;
+  fill?: string;
+  /** teks pil kecil di kanan rentang, muncul pada frame chipAt (absolut) */
+  chip?: string;
+  chipAt?: number;
+  from?: string;
+  /** lama gerak dari `from` ke `range` (frame) */
+  move?: number;
+  /** tebal garis */
+  w?: number;
 }
 
 /** Aturan validasi data: dropdown (chip berwarna), angka minimal, atau checkbox. */
@@ -67,7 +89,8 @@ export interface SheetState {
   /** a = jangkar, b = ujung aktif */
   sel: {a: string; b: string};
   scroll: number;
-  editing: null | {ref: string; text: string; caret: boolean};
+  /** caretAt = posisi kursor teks (bawaan: akhir teks) */
+  editing: null | {ref: string; text: string; caret: boolean; caretAt?: number};
   menu: null | {name: string; hover: string | null; sub: string | null; subHover: string | null};
   customMenu: boolean;
   dialog: null | {title: string; text: string; p: number};
@@ -100,6 +123,8 @@ export interface SheetState {
   pvDialog: null | {range: string; p: number; hover: boolean};
   /** menu klik kanan sel (sheet.ctx) */
   ctx: null | {ref: string; hover: string | null; sub: string | null; subHover: string | null; p: number};
+  /** popover filter kolom di bawah sel kepala (sheet.colfilter, episode Query) */
+  colFilter: null | {ref: string; values: string[]; on: string[]; hover: string | null; ok: boolean; p: number};
 }
 
 const shiftRef = (ref: string, dRow: number, dCol = 0) => {
@@ -122,6 +147,9 @@ const newTab = (cfg: SheetCfg, name?: string): TabState => {
     commitAt: {},
     rules: [],
     changedAt: {},
+    rolls: [],
+    swaps: [],
+    marks: [],
   };
 };
 
@@ -159,6 +187,7 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
     pvFilter: null,
     pvDialog: null,
     ctx: null,
+    colFilter: null,
   };
   const cur = () => tabs[tab];
   for (const e of evs) {
@@ -208,10 +237,23 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
           st.editing = null;
         } else if (f >= end) {
           ts.cells[e.ref] = e.text;
-          ts.commitAt[e.ref] = end;
+          // quiet: suntingan rumus yang hasilnya sudah tampil (angka bergulir/bertukar ditangani kejadian lain)
+          if (!e.quiet || ts.commitAt[e.ref] === undefined) ts.commitAt[e.ref] = end;
           const next = e.enter === false ? e.ref : shiftRef(e.ref, 1);
           ts.sel = {a: next, b: next};
           st.editing = null;
+        } else if (e.from !== undefined) {
+          // menyunting rumus yang sudah ada: hanya bagian yang berbeda (sisipan) yang diketik, di posisi kursor teks
+          const old: string = e.from;
+          const text: string = e.text;
+          let a = 0;
+          while (a < old.length && a < text.length && old[a] === text[a]) a++;
+          let b = 0;
+          while (b < old.length - a && b < text.length - a && old[old.length - 1 - b] === text[text.length - 1 - b]) b++;
+          const ins = text.slice(a, text.length - b);
+          const n = typedCount(ins.length, prog(f, e.t, e.typeD ?? e.d));
+          st.editing = {ref: e.ref, text: text.slice(0, a) + ins.slice(0, n) + text.slice(text.length - b), caret: Math.floor(f / 15) % 2 === 0 || n < ins.length, caretAt: a + n};
+          ts.sel = {a: e.ref, b: e.ref};
         } else {
           // typeD: lama mengetik (bawaan = seluruh durasi); sisa durasi = kursor teks berkedip sebelum Enter
           const n = typedCount(e.text.length, prog(f, e.t, e.typeD ?? e.d));
@@ -342,6 +384,35 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
       case 'sheet.tip':
         // keterangan saat kursor di atas sel (mis. pesan error #N/A)
         if (f < e.t + e.d) st.tip = {ref: e.ref, title: e.title ?? 'Error', text: e.text, p: prog(f, e.t, 6) * (1 - prog(f, e.t + e.d - 6, 6))};
+        break;
+      // ---- episode Query ----
+      case 'sheet.roll': {
+        // angka di sel `from` bergulir dari nilai lama ke nilai sekarang selama e.d
+        const tt = e.tab && tabs[e.tab] ? tabs[e.tab] : ts;
+        tt.rolls.push({t: e.t, d: e.d, from: e.from ?? {}});
+        break;
+      }
+      case 'sheet.rowswap': {
+        const tt = e.tab && tabs[e.tab] ? tabs[e.tab] : ts;
+        tt.swaps.push({t: e.t, d: e.d, range: e.range, perm: e.perm ?? []});
+        break;
+      }
+      case 'sheet.mark': {
+        // sorotan kotak SVG di atas rentang sel selama e.d (lihat Sheets.tsx MarkLayer)
+        const tt = e.tab && tabs[e.tab] ? tabs[e.tab] : ts;
+        tt.marks.push({t: e.t, d: e.d, range: e.range, color: e.color ?? '#1e9e6a', fill: e.fill, chip: e.chip, chipAt: e.chipAt, from: e.from, move: e.move, w: e.w});
+        break;
+      }
+      case 'sheet.colfilter':
+        // popover filter kolom di bawah sel kepala `ref`: semua tercentang -> Clear (clearAt) -> centang `pick` (pickAt) -> OK (okAt)
+        if (f < e.t + e.d) {
+          const values: string[] = e.values ?? [];
+          const clearAt = e.clearAt ?? Math.round(e.d * 0.3);
+          const pickAt = e.pickAt ?? Math.round(e.d * 0.6);
+          const okAt = e.okAt ?? Math.round(e.d * 0.85);
+          const on = f >= e.t + pickAt ? [e.pick] : f >= e.t + clearAt ? [] : values;
+          st.colFilter = {ref: e.ref, values, on, hover: f >= e.t + clearAt && f < e.t + okAt ? e.pick : null, ok: f >= e.t + okAt, p: prog(f, e.t, 5)};
+        }
         break;
       // ---- pivot table (episode Pivot) ----
       case 'sheet.pvpanel':

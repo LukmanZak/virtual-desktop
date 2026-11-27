@@ -20,7 +20,7 @@ const BLOBS: Record<string, string[]> = {
   butter: ['#ffe9a8', '#c8efdc', '#ffd3bf', '#d9d2fa'],
 };
 
-export const Illus = ({e, f}: {e: Ev; f: number}) => {
+export const Illus = ({e, f, P = false}: {e: Ev; f: number; P?: boolean}) => {
   const inP = out(prog(f, e.t, 14));
   const outP = prog(f, e.t + e.d - 10, 10);
   const a = 1 - outP;
@@ -30,6 +30,7 @@ export const Illus = ({e, f}: {e: Ev; f: number}) => {
   const bob = Math.sin((f - e.t) / 14) * 8;
   const bp = backOut(clamp(prog(f, e.t + 8, 16)));
   const cp = out(prog(f, e.t + 14, 14));
+  if (P) return <IllusP e={e} f={f} a={a} r={r} bob={bob} bp={bp} cp={cp} blobs={blobs} />;
   const hasText = !!(e.bubble || e.caption);
   const lx = hasText ? 600 : 960;
   return (
@@ -67,6 +68,53 @@ export const Illus = ({e, f}: {e: Ev; f: number}) => {
       {e.caption && !e.bubble && (
         <div style={{position: 'absolute', left: 1040, top: 400, width: 760, opacity: clamp(bp * 3), transform: `translateY(${(1 - clamp(bp)) * 40}px) scale(${0.85 + 0.15 * bp})`, transformOrigin: '0% 50%'}}>
           <div style={{display: 'inline-block', background: blobs[0], borderRadius: 40, padding: '30px 44px', fontFamily: F.ui, fontWeight: 900, fontSize: 64, lineHeight: 1.1, letterSpacing: -1.8, color: INK, boxShadow: '0 22px 50px rgba(47,42,69,0.20)'}}>{e.caption}</div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/**
+ * Tata letak portrait 1080×1920 (mulai episode Pivot): karakter di tengah atas, label `who` + balon ucapan di bawahnya
+ * (ekor balon menunjuk ke atas), keterangan di bawah balon. Semua teks selesai di atas pita subtitle (y 1480).
+ */
+const IllusP = ({e, f, a, r, bob, bp, cp, blobs}: {e: Ev; f: number; a: number; r: number; bob: number; bp: number; cp: number; blobs: string[]}) => {
+  const hasText = !!(e.bubble || e.caption);
+  const cy = hasText ? 620 : 860;
+  // kotak Lottie 920×850: gambar karakter ilus-* mengisi ±9%..94% tinggi kotak, jadi kaki karakter berakhir di ±y 1000
+  const W = 920;
+  const H = 850;
+  const top = cy - 440;
+  return (
+    <div style={{position: 'absolute', inset: 0, opacity: a, clipPath: `circle(${r}% at 50% ${(cy / 1920) * 100}%)`, background: '#fff8ef', overflow: 'hidden'}}>
+      {blobs.map((c, i) => {
+        const pos = [
+          [10, 14, 620],
+          [92, 30, 560],
+          [14, 78, 600],
+          [90, 90, 540],
+        ][i];
+        return <div key={i} style={{position: 'absolute', left: `${pos[0]}%`, top: `${pos[1]}%`, width: pos[2], height: pos[2], marginLeft: -pos[2] / 2 + Math.sin((f + i * 40) * 0.02) * 30, marginTop: -pos[2] / 2 + Math.cos((f + i * 70) * 0.017) * 30, borderRadius: '50%', background: c, filter: 'blur(80px)', opacity: 0.75}} />;
+      })}
+      <div style={{position: 'absolute', left: 540 - 330, top: top + H * 0.92, width: 660, height: 70, borderRadius: '50%', background: 'rgba(47,42,69,0.10)', filter: 'blur(6px)'}} />
+      <div style={{position: 'absolute', left: 540 - W / 2, top: top + bob, width: W, height: H}}>
+        <LottieAt name={e.name} from={e.t} dur={e.d} w={W} h={H} loop />
+      </div>
+      {(e.bubble || e.caption) && (
+        <div style={{position: 'absolute', left: 70, right: 70, top: 1060, whiteSpace: 'pre-line', display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: clamp(bp * 3), transform: `translateY(${(1 - clamp(bp)) * 40}px) scale(${0.85 + 0.15 * bp})`, transformOrigin: '50% 0%'}}>
+          {e.who && <div style={{fontFamily: F.ui, fontWeight: 800, fontSize: 36, letterSpacing: 2, textTransform: 'uppercase', color: '#7a5fd3', marginBottom: 16}}>{e.who}</div>}
+          {e.bubble ? (
+            <div style={{position: 'relative', background: '#fff', borderRadius: 48, padding: '40px 52px', boxShadow: '0 24px 60px rgba(47,42,69,0.20)', fontFamily: F.ui, fontWeight: 850, fontSize: 70, lineHeight: 1.1, letterSpacing: -1.8, color: INK, textAlign: 'center'}}>
+              {/* ekor balon ke arah karakter (atas) */}
+              <div style={{position: 'absolute', left: '50%', top: -30, marginLeft: -24, width: 0, height: 0, borderLeft: '24px solid transparent', borderRight: '24px solid transparent', borderBottom: '32px solid #fff'}} />
+              {e.bubble}
+            </div>
+          ) : (
+            <div style={{background: blobs[0], borderRadius: 44, padding: '34px 48px', fontFamily: F.ui, fontWeight: 900, fontSize: 70, lineHeight: 1.1, letterSpacing: -1.8, color: INK, textAlign: 'center', boxShadow: '0 22px 50px rgba(47,42,69,0.20)'}}>{e.caption}</div>
+          )}
+          {e.caption && e.bubble && (
+            <div style={{marginTop: 28, opacity: cp, transform: `translateY(${(1 - cp) * 20}px)`, background: blobs[0], borderRadius: 999, padding: '16px 38px', fontFamily: F.ui, fontWeight: 850, fontSize: 48, letterSpacing: -1, color: INK, boxShadow: '0 14px 34px rgba(47,42,69,0.18)'}}>{e.caption}</div>
+          )}
         </div>
       )}
     </div>

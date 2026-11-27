@@ -1,7 +1,7 @@
 import type {CSSProperties, ReactNode} from 'react';
 import {staticFile} from 'remotion';
 import {F, useRt} from '../../core/context';
-import {backOut, clamp, prog} from '../../core/ease';
+import {backOut, clamp, inOut, prog} from '../../core/ease';
 import type {AppDef} from '../../core/types';
 import {idxToCol, parseRange, parseRef, refStr} from '../../engine/a1';
 import {Calc, display, formatNumber, isErr} from '../../engine/formula';
@@ -198,7 +198,8 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
   const selRg = parseRange(`${st.sel.a}:${st.sel.b}`)!;
   const activeRef = st.editing ? st.editing.ref : st.sel.b;
   const selText = st.editing || (selRg.c0 === selRg.c1 && selRg.r0 === selRg.r1) ? activeRef : `${st.sel.a}:${st.sel.b}`;
-  const formulaText = st.editing ? st.editing.text + (st.editing.caret ? '|' : '') : st.cells[activeRef] ?? '';
+  const caretAt = st.editing ? st.editing.caretAt ?? st.editing.text.length : 0;
+  const formulaText = st.editing ? st.editing.text.slice(0, caretAt) + (st.editing.caret ? '|' : '') + st.editing.text.slice(caretAt) : st.cells[activeRef] ?? '';
 
   const bodyH = h - lay.tabsH - lay.bodyY;
   const visRows = Math.floor(bodyH / lay.rowH);
@@ -249,7 +250,22 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
       // (bg '' = hapus warna, kembali ke pita)
       sty = p.r === tbl.r0 ? {...sty, ...base} : {...base, ...sty, bg: sty.bg || base.bg};
     }
-    const txt = typeof v === 'number' && sty.fmt ? formatNumber(v, sty.fmt, opts) : display(v, opts);
+    // angka bergulir (sheet.roll): tampil bergerak dari nilai lama ke nilai sekarang
+    let shown = v;
+    if (typeof v === 'number')
+      for (const rl of ts.rolls)
+        if (rl.from[ref] !== undefined && f < rl.t + rl.d) shown = f < rl.t ? rl.from[ref] : Math.round(rl.from[ref] + (v - rl.from[ref]) * inOut(prog(f, rl.t, rl.d)));
+    const txt = typeof shown === 'number' && sty.fmt ? formatNumber(shown, sty.fmt, opts) : display(shown, opts);
+    // baris bertukar tempat (sheet.rowswap): sel bergeser dari baris asalnya
+    let swapDy = 0;
+    for (const sw of ts.swaps) {
+      if (f >= sw.t + sw.d) continue;
+      const rg = parseRange(sw.range);
+      if (!rg || p.c < rg.c0 || p.c > rg.c1 || p.r < rg.r0 || p.r > rg.r1) continue;
+      const i = p.r - rg.r0;
+      const from = sw.perm[i] ?? i;
+      swapDy = (from - i) * lay.rowH * (1 - inOut(prog(f, sw.t, sw.d)));
+    }
     const isNum = typeof v === 'number';
     const align = sty.align ?? (isNum ? 'right' : typeof v === 'boolean' ? 'center' : 'left');
     const anchor = spillAnchor.get(ref);
@@ -307,7 +323,8 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
           overflow: 'visible',
           whiteSpace: 'nowrap',
           opacity: born,
-          transform: born < 1 ? `translateY(${(1 - born) * 6}px)` : undefined,
+          transform: born < 1 || swapDy ? `translateY(${(1 - born) * 6 + swapDy}px)` : undefined,
+          zIndex: swapDy ? 2 : undefined,
         }}
       >
         {chipCol ? (
@@ -351,8 +368,9 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
     const left = Math.min(r.x, Math.max(lay.rowHdrW, w - 8 - width));
     editNode = (
       <div style={{...abs(left, r.y, width, r.h), background: '#fff', border: `2px solid ${T.accent}`, boxSizing: 'border-box', fontFamily: T.font, fontSize: 13, lineHeight: `${r.h - 4}px`, padding: '0 4px', whiteSpace: 'pre', color: T.txt, zIndex: 6, boxShadow: '0 2px 6px rgba(0,0,0,0.18)'}}>
-        {st.editing.text}
+        {st.editing.text.slice(0, caretAt)}
         <span style={{display: 'inline-block', width: 1.5, height: 15, background: st.editing.caret ? '#000' : 'transparent', verticalAlign: 'middle', marginLeft: 1}} />
+        {st.editing.text.slice(caretAt)}
       </div>
     );
   }
@@ -466,6 +484,36 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
               <div style={abs(selRect.x + selRect.w - 5, selRect.y + selRect.h - 5, 9, 9, {background: T.accent, border: '1.5px solid #fff', boxSizing: 'border-box', zIndex: 7})} />
             </>
           )}
+          {/* sorotan SVG (sheet.mark): kotak yang digambar masuk, ikut baris yang bergeser, pil kecil di kanan */}
+          {ts.marks.map((m, i) => {
+            if (f < m.t || f >= m.t + m.d) return null;
+            const r = cellRectL(tc, m.range);
+            let y = r.y;
+            if (m.from) {
+              const rf = cellRectL(tc, m.from);
+              y = rf.y + (r.y - rf.y) * inOut(prog(f, m.t, Math.max(1, m.move ?? 1)));
+            }
+            const pad = 3;
+            const bw = r.w + pad * 2;
+            const bh = r.h + pad * 2;
+            const sw = m.w ?? 2.5;
+            const per = 2 * (bw + bh);
+            const draw = clamp(prog(f, m.t, 10));
+            const a = 1 - prog(f, m.t + m.d - 6, 6);
+            const chipP = m.chip && m.chipAt !== undefined ? backOut(clamp(prog(f, m.chipAt, 9))) : 0;
+            return (
+              <div key={`mk${i}`} style={{...abs(r.x - pad, y - pad, bw, bh), zIndex: 8, opacity: a, pointerEvents: 'none'}}>
+                <svg width={bw} height={bh} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
+                  <rect x={sw / 2} y={sw / 2} width={bw - sw} height={bh - sw} rx={6} fill={m.fill ?? 'none'} fillOpacity={draw} stroke={m.color} strokeWidth={sw} strokeDasharray={per} strokeDashoffset={per * (1 - draw)} strokeLinecap="round" />
+                </svg>
+                {m.chip && chipP > 0 && (
+                  <div style={{position: 'absolute', left: bw + 6, top: bh / 2 - 11, height: 22, padding: '0 9px', borderRadius: 11, background: m.color, color: '#fff', fontFamily: F.ui, fontWeight: 800, fontSize: 12.5, display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', transform: `scale(${clamp(chipP, 0, 1.08)})`, transformOrigin: '0% 50%', opacity: clamp(chipP * 2), boxShadow: '0 3px 8px rgba(0,0,0,0.18)'}}>
+                    {m.chip}
+                  </div>
+                )}
+              </div>
+            );
+          })}
           {editNode}
         </div>
       </div>
@@ -611,14 +659,14 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
         (() => {
           const r = cellRectL(tc, st.tip.ref);
           return (
-            <div style={{...abs(r.x + 8, r.y + r.h + 4 - st.scroll, 300, 64), background: '#fff', borderRadius: 8, borderLeft: '4px solid #d93025', boxShadow: '0 6px 22px rgba(0,0,0,0.25)', zIndex: 21, padding: '8px 12px', boxSizing: 'border-box', fontFamily: T.font, opacity: st.tip.p, transform: `translateY(${(1 - st.tip.p) * -4}px)`}}>
+            <div style={{...abs(r.x + 8, r.y + r.h + 4 - st.scroll, st.tip.text.length > 60 ? 360 : 300, 0), height: undefined, minHeight: 64, background: '#fff', borderRadius: 8, borderLeft: '4px solid #d93025', boxShadow: '0 6px 22px rgba(0,0,0,0.25)', zIndex: 21, padding: '8px 12px', boxSizing: 'border-box', fontFamily: T.font, opacity: st.tip.p, transform: `translateY(${(1 - st.tip.p) * -4}px)`}}>
               <div style={{fontSize: 13, fontWeight: 700, color: '#d93025', marginBottom: 3}}>{st.tip.title}</div>
               <div style={{fontSize: 12.5, color: T.txt, lineHeight: 1.3}}>{st.tip.text}</div>
             </div>
           );
         })()}
       {/* pivot table: panel editor, pemilih field, filter, dialog Create, menu klik kanan */}
-      {(st.pv || st.pvPick || st.pvFilter || st.pvDialog || st.ctx) && <PivotLayer cfg={cfg} st={st} tc={tc} w={w} h={h} f={f} />}
+      {(st.pv || st.pvPick || st.pvFilter || st.pvDialog || st.ctx || st.colFilter) && <PivotLayer cfg={cfg} st={st} tc={tc} w={w} h={h} f={f} />}
       {st.dialog && (
         <div style={{...abs(0, 0, w, h), background: `rgba(0,0,0,${0.32 * st.dialog.p})`, zIndex: 30}}>
           {(() => {

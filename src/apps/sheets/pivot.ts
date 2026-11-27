@@ -7,6 +7,7 @@
 //  - Dialog "Create pivot table" (kejadian sheet.pvdialog).
 //  - Menu klik kanan sel + submenu (kejadian sheet.ctx), mis. Create pivot date group > Year-Month.
 import type {Rect} from '../../core/types';
+import {cellRectL, type SheetCfg} from './layout';
 
 export const PV_SECS = ['Rows', 'Columns', 'Values', 'Filters'] as const;
 export type PvSec = (typeof PV_SECS)[number];
@@ -71,6 +72,12 @@ export const pvPickItemRect = (add: Rect, options: string[], opt: string, bottom
 
 /** popover Filter by values di bawah kartu filter; dibalik ke atas kartu bila melewati `bottom` */
 export const FP = {head: 40, links: 30, search: 44, item: 32, foot: 52, w: 290};
+/** jangkar popover filter kolom: sel kepala (kiri popover = kiri sel) */
+export const colFilterAnchor = (tc: SheetCfg, ref: string, scroll: number): Rect => {
+  const c = cellRectL(tc, ref);
+  return {x: c.x, y: c.y - scroll, w: FP.w, h: c.h};
+};
+
 export const pvFilterRect = (card: Rect, n: number, bottom = Infinity): Rect => {
   const h = FP.head + FP.links + FP.search + n * FP.item + FP.foot;
   const below = card.y + card.h + 4;

@@ -14,7 +14,9 @@ import cari from '../../public/lottie/cari.json';
 import ikonCari from '../../public/lottie/ikon-cari.json';
 import ikonPerisai from '../../public/lottie/ikon-perisai.json';
 import ikonTabel from '../../public/lottie/ikon-tabel.json';
+import jam from '../../public/lottie/jam.json';
 import lingkar from '../../public/lottie/lingkar.json';
+import lonceng from '../../public/lottie/lonceng.json';
 import panah from '../../public/lottie/panah.json';
 import panahLengkung from '../../public/lottie/panah-lengkung.json';
 import panahLoop from '../../public/lottie/panah-loop.json';
@@ -35,6 +37,8 @@ export const LOTTIE: Record<string, LottieAnimationData> = {
   'panah-lengkung': asLottie(panahLengkung),
   'panah-loop': asLottie(panahLoop),
   lingkar: asLottie(lingkar),
+  jam: asLottie(jam),
+  lonceng: asLottie(lonceng),
   'ikon-tabel': asLottie(ikonTabel),
   'ikon-perisai': asLottie(ikonPerisai),
   'ikon-cari': asLottie(ikonCari),

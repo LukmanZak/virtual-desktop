@@ -8,6 +8,7 @@ import {dataRapi} from './datarapi/script';
 import {validasi} from './validasi/script';
 import {xlookup} from './xlookup/script';
 import {antisalah} from './antisalah/script';
+import {pivot} from './pivot/script';
 
 /** Daftar episode. Episode baru: buat folder src/episodes/<nama>/script.ts lalu tambahkan di sini. */
 export const EPISODES: {slug: string; ep: Episode}[] = [
@@ -20,4 +21,5 @@ export const EPISODES: {slug: string; ep: Episode}[] = [
   {slug: 'Validasi', ep: validasi},
   {slug: 'Xlookup', ep: xlookup},
   {slug: 'Antisalah', ep: antisalah},
+  {slug: 'Pivot', ep: pivot},
 ];

@@ -4,6 +4,7 @@ import {F, useRt} from '../core/context';
 import {backOut, clamp, out, prog} from '../core/ease';
 import type {Ev} from '../core/types';
 import {ChapterCard} from './Chapter';
+import {Face} from './Face';
 import {CodeCard, Illus, SessionBadge} from './Illus';
 import {Lotties} from './Lotties';
 import {Titles} from './TitleStyles';
@@ -318,6 +319,8 @@ export const Overlay = () => {
 
       {active(evs, 'roadmap', f).map((e, i) => <Roadmap key={`rm${i}`} e={e} f={f} />)}
       {active(evs, 'kin', f).map((e, i) => <KineticPhrase key={`kp${i}`} e={e} f={f} P={P} />)}
+      {/* wajah di bawah Lottie: aksen Lottie boleh menempel di tepi lingkaran wajah */}
+      {active(evs, 'face', f).map((e, i) => <Face key={`fc${i}`} e={e} f={f} />)}
       <Lotties />
       {active(evs, 'illus', f).map((e, i) => <Illus key={`il${i}`} e={e} f={f} />)}
       {active(evs, 'badge', f).map((e, i) => <SessionBadge key={`bd${i}`} e={e} f={f} />)}

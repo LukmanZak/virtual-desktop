@@ -19,6 +19,7 @@ import {
   type SheetCfg,
 } from './layout';
 import {sheetState} from './state';
+import {ctxItemRect, ctxSubItemRect, pvDialogCreateRect, pvDialogRect, pvFilterItemRect, pvFilterOkRect, pvLayout, pvPanelRect, pvPickItemRect, type PvSec} from './pivot';
 
 export interface ResolveCtx {
   evs: Ev[];
@@ -104,6 +105,59 @@ export const sheetsResolve = (ref: string, app: AppDef, ctx: ResolveCtx): Rect |
       const options = tc.tab?.dropdowns?.[a];
       return options ? up(cellPopupItemRect(tc, a, options, b), st.scroll) : null;
     }
+    // ---- pivot table (episode Pivot) ----
+    case 'pvpanel':
+      return pvPanelRect(ctx.w, ctx.h, lay.formulaY, lay.tabsH);
+    case 'pvhead': {
+      // bagian atas panel (judul, Range, Rows, Columns): teks terbaca saat kamera dekat
+      const r = pvPanelRect(ctx.w, ctx.h, lay.formulaY, lay.tabsH);
+      return {...r, h: Number(a) || 420};
+    }
+    case 'pvsec': {
+      // pvsec:<Rows|Columns|Values|Filters> = judul bagian + kartunya
+      const s = pvLayout(pvPanelRect(ctx.w, ctx.h, lay.formulaY, lay.tabsH), st.pvFields).secs.find((x) => x.sec === a);
+      if (!s) return null;
+      const last = s.cards[s.cards.length - 1];
+      return {...s.head, h: (last ? last.y + last.h : s.head.y + s.head.h) - s.head.y};
+    }
+    case 'pvadd':
+      return pvLayout(pvPanelRect(ctx.w, ctx.h, lay.formulaY, lay.tabsH), st.pvFields).secs.find((x) => x.sec === a)?.add ?? null;
+    case 'pvopt': {
+      // pvopt:<sec>:<field> = pilihan di popup Add (daftar dari kejadian sheet.pvadd terdekat)
+      const ev = ctx.evs.filter((e) => e.k === 'sheet.pvadd' && e.app === app.id && e.sec === a && e.t <= ctx.f + 30).pop();
+      const panel = pvPanelRect(ctx.w, ctx.h, lay.formulaY, lay.tabsH);
+      const add = pvLayout(panel, st.pvFields).secs.find((x) => x.sec === a)?.add;
+      return add && ev ? pvPickItemRect(add, ev.options ?? [], b, panel.y + panel.h) : null;
+    }
+    case 'pvcard': {
+      const L = pvLayout(pvPanelRect(ctx.w, ctx.h, lay.formulaY, lay.tabsH), st.pvFields);
+      const s = L.secs.find((x) => x.sec === a);
+      const i = st.pvFields[a as PvSec]?.findIndex((c) => c.field === b) ?? -1;
+      return s && i >= 0 ? s.cards[i] : null;
+    }
+    case 'pvfopt':
+    case 'pvfok': {
+      // pvfopt:<sec>:<field>:<nilai> / pvfok:<sec>:<field> = popover Filter by values di bawah kartu filter
+      const ev = ctx.evs.filter((e) => e.k === 'sheet.pvfilter' && e.app === app.id && e.field === b && e.t <= ctx.f + 30).pop();
+      const panel = pvPanelRect(ctx.w, ctx.h, lay.formulaY, lay.tabsH);
+      const L = pvLayout(panel, st.pvFields);
+      const s = L.secs.find((x) => x.sec === a);
+      const i = st.pvFields[a as PvSec]?.findIndex((x) => x.field === b) ?? -1;
+      if (!s || i < 0 || !ev) return null;
+      const values: string[] = ev.values ?? [];
+      const bottom = panel.y + panel.h;
+      return what === 'pvfok' ? pvFilterOkRect(s.cards[i], values.length, bottom) : pvFilterItemRect(s.cards[i], values, c, bottom);
+    }
+    case 'pvdialog':
+      return pvDialogRect(ctx.w, ctx.h);
+    case 'pvcreate':
+      return pvDialogCreateRect(ctx.w, ctx.h);
+    case 'ctx':
+      // ctx:<sel>:<item> = item menu klik kanan di sel itu
+      return ctxItemRect(up(cellRectL(tc, a), st.scroll), b);
+    case 'ctxsub':
+      // ctxsub:<sel>:<item induk>:<anak>
+      return ctxSubItemRect(up(cellRectL(tc, a), st.scroll), b, c);
   }
   return null;
 };

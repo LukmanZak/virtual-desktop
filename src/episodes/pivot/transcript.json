@@ -1,0 +1,1096 @@
+{
+ "model": "gemini-3.5-transcribe",
+ "source": "public/audio/pivot/rekaman-rapi.wav",
+ "text": "Data kalian ada 5.000 baris, tapi atasan kalian minta direkapin per bulan, kemudian ada bercabang, padahal rapatnya tinggal 10 menit lagi. Sebelumnya bos itu cuma pengin tahu bulan apa sama cabang mana yang paling sepi. Nah, biasanya kan kalian pakai rumus SUMIFS. Nah, kalau misalnya seperti ini, maka 11 bulan ada tiga cabang, maka jadi 33 rumus. Ya keburu kelar rapatnya. Padahal enggak usah pakai rumus kayak gitu, cukup satu kali klik aja. Kalian klik Insert, kemudian Pivot table, nanti muncul tab baru lengkap sama panel-panelnya. Sisanya tinggal nyusun aja, taruh di baris, kemudian cabang ada di kolom, omset dinilai, dijumlahin, selesai, beres. Eh, bentar, tapi kok panjang banget ya? Kok sampai 3.100 baris? Nah, kalau misalnya seperti ini, berarti ini rekapnya per hari bukan per bulan. Caranya klik kanan aja, kemudian kalian kelompokin per bulan. Nah, dari 300 tadi sekarang sudah jadi 11 deh. Eh, tapi bos nambah lagi. Ya enggak perlu emoh aja, gampang kasih filter di kolomnya. Kalian tinggal centang, kemudian angkanya langsung ikut berubah. Nah, ketahuan kan Jakarta yang bulan Februari itu yang paling sepi, enggak pakai rumus sama sekali. Jadi kalau mau ngerekap, enggak usah nulis rumus satu-satu, cukup sekalian susun pivot-nya biar sheet-nya langsung ngitungin. Oke, next-nya adalah satu rumus yang bisa gantiin filter, sort, sampai rekap. Follow biar enggak ketinggalan.",
+ "words": [
+  {
+   "w": "Data",
+   "t0": 0.8,
+   "t1": 1
+  },
+  {
+   "w": "kalian",
+   "t0": 1,
+   "t1": 1.2
+  },
+  {
+   "w": "ada",
+   "t0": 1.2,
+   "t1": 1.4
+  },
+  {
+   "w": "5.000",
+   "t0": 1.4,
+   "t1": 1.8
+  },
+  {
+   "w": "baris,",
+   "t0": 1.8,
+   "t1": 2.2
+  },
+  {
+   "w": "tapi",
+   "t0": 2.2,
+   "t1": 2.5
+  },
+  {
+   "w": "atasan",
+   "t0": 2.5,
+   "t1": 3
+  },
+  {
+   "w": "kalian",
+   "t0": 3,
+   "t1": 3.4
+  },
+  {
+   "w": "minta",
+   "t0": 3.4,
+   "t1": 3.8
+  },
+  {
+   "w": "direkapin",
+   "t0": 3.8,
+   "t1": 4.4
+  },
+  {
+   "w": "per",
+   "t0": 4.4,
+   "t1": 4.5
+  },
+  {
+   "w": "bulan,",
+   "t0": 4.5,
+   "t1": 5.2
+  },
+  {
+   "w": "kemudian",
+   "t0": 5.4,
+   "t1": 5.8
+  },
+  {
+   "w": "ada",
+   "t0": 5.8,
+   "t1": 6
+  },
+  {
+   "w": "bercabang,",
+   "t0": 6,
+   "t1": 6.8
+  },
+  {
+   "w": "padahal",
+   "t0": 6.8,
+   "t1": 7.1
+  },
+  {
+   "w": "rapatnya",
+   "t0": 7.1,
+   "t1": 7.5
+  },
+  {
+   "w": "tinggal",
+   "t0": 7.5,
+   "t1": 7.7
+  },
+  {
+   "w": "10",
+   "t0": 7.7,
+   "t1": 7.9
+  },
+  {
+   "w": "menit",
+   "t0": 7.9,
+   "t1": 8.1
+  },
+  {
+   "w": "lagi.",
+   "t0": 8.1,
+   "t1": 8.5
+  },
+  {
+   "w": "Sebenarnya",
+   "t0": 9,
+   "t1": 9.4
+  },
+  {
+   "w": "bos",
+   "t0": 9.4,
+   "t1": 9.6
+  },
+  {
+   "w": "itu",
+   "t0": 9.6,
+   "t1": 9.8
+  },
+  {
+   "w": "cuma",
+   "t0": 9.8,
+   "t1": 10
+  },
+  {
+   "w": "pengin",
+   "t0": 10,
+   "t1": 10.3
+  },
+  {
+   "w": "tahu",
+   "t0": 10.3,
+   "t1": 10.5
+  },
+  {
+   "w": "bulan",
+   "t0": 10.5,
+   "t1": 10.8
+  },
+  {
+   "w": "apa",
+   "t0": 10.8,
+   "t1": 11.1
+  },
+  {
+   "w": "sama",
+   "t0": 11.1,
+   "t1": 11.3
+  },
+  {
+   "w": "cabang",
+   "t0": 11.3,
+   "t1": 11.6
+  },
+  {
+   "w": "mana",
+   "t0": 11.6,
+   "t1": 11.8
+  },
+  {
+   "w": "yang",
+   "t0": 11.8,
+   "t1": 11.8
+  },
+  {
+   "w": "paling",
+   "t0": 11.8,
+   "t1": 12.1
+  },
+  {
+   "w": "sepi.",
+   "t0": 12.1,
+   "t1": 12.5
+  },
+  {
+   "w": "Nah,",
+   "t0": 12.8,
+   "t1": 12.9
+  },
+  {
+   "w": "biasanya",
+   "t0": 12.9,
+   "t1": 13.3
+  },
+  {
+   "w": "kan",
+   "t0": 13.3,
+   "t1": 13.4
+  },
+  {
+   "w": "kalian",
+   "t0": 13.4,
+   "t1": 13.6
+  },
+  {
+   "w": "pakai",
+   "t0": 13.6,
+   "t1": 13.9
+  },
+  {
+   "w": "rumus",
+   "t0": 13.9,
+   "t1": 14.1
+  },
+  {
+   "w": "SUMIFS.",
+   "t0": 14.14,
+   "t1": 14.96,
+   "sisip": true
+  },
+  {
+   "w": "Nah,",
+   "t0": 15,
+   "t1": 15.3
+  },
+  {
+   "w": "kalau",
+   "t0": 15.3,
+   "t1": 15.5
+  },
+  {
+   "w": "misalnya",
+   "t0": 15.5,
+   "t1": 15.9
+  },
+  {
+   "w": "seperti",
+   "t0": 15.9,
+   "t1": 16.2
+  },
+  {
+   "w": "ini,",
+   "t0": 16.2,
+   "t1": 16.5
+  },
+  {
+   "w": "maka",
+   "t0": 16.5,
+   "t1": 16.9
+  },
+  {
+   "w": "11",
+   "t0": 16.9,
+   "t1": 17.2
+  },
+  {
+   "w": "bulan",
+   "t0": 17.2,
+   "t1": 17.6
+  },
+  {
+   "w": "ada",
+   "t0": 17.6,
+   "t1": 17.8
+  },
+  {
+   "w": "tiga",
+   "t0": 17.8,
+   "t1": 18
+  },
+  {
+   "w": "cabang,",
+   "t0": 18,
+   "t1": 18.5
+  },
+  {
+   "w": "maka",
+   "t0": 18.6,
+   "t1": 18.8
+  },
+  {
+   "w": "jadi",
+   "t0": 18.8,
+   "t1": 19.2
+  },
+  {
+   "w": "33",
+   "t0": 19.4,
+   "t1": 19.9
+  },
+  {
+   "w": "rumus.",
+   "t0": 19.9,
+   "t1": 20.4
+  },
+  {
+   "w": "Ya",
+   "t0": 20.7,
+   "t1": 20.8
+  },
+  {
+   "w": "keburu",
+   "t0": 20.8,
+   "t1": 21.1
+  },
+  {
+   "w": "kelar",
+   "t0": 21.1,
+   "t1": 21.5
+  },
+  {
+   "w": "rapatnya.",
+   "t0": 21.5,
+   "t1": 22
+  },
+  {
+   "w": "Padahal",
+   "t0": 22.4,
+   "t1": 22.7
+  },
+  {
+   "w": "enggak",
+   "t0": 22.7,
+   "t1": 22.9
+  },
+  {
+   "w": "usah",
+   "t0": 22.9,
+   "t1": 23.1
+  },
+  {
+   "w": "pakai",
+   "t0": 23.1,
+   "t1": 23.4
+  },
+  {
+   "w": "rumus",
+   "t0": 23.4,
+   "t1": 23.7
+  },
+  {
+   "w": "kayak",
+   "t0": 23.7,
+   "t1": 23.8
+  },
+  {
+   "w": "gitu,",
+   "t0": 23.8,
+   "t1": 24.2
+  },
+  {
+   "w": "cukup",
+   "t0": 24.3,
+   "t1": 24.6
+  },
+  {
+   "w": "satu",
+   "t0": 24.6,
+   "t1": 24.8
+  },
+  {
+   "w": "kali",
+   "t0": 24.8,
+   "t1": 25
+  },
+  {
+   "w": "klik",
+   "t0": 25,
+   "t1": 25.2
+  },
+  {
+   "w": "aja.",
+   "t0": 25.2,
+   "t1": 25.5
+  },
+  {
+   "w": "Kalian",
+   "t0": 26,
+   "t1": 26.2
+  },
+  {
+   "w": "klik",
+   "t0": 26.2,
+   "t1": 26.4
+  },
+  {
+   "w": "Insert,",
+   "t0": 26.44,
+   "t1": 26.96,
+   "sisip": true
+  },
+  {
+   "w": "kemudian",
+   "t0": 27,
+   "t1": 27.4
+  },
+  {
+   "w": "Pivot",
+   "t0": 27.44,
+   "t1": 27.75,
+   "sisip": true
+  },
+  {
+   "w": "table,",
+   "t0": 27.75,
+   "t1": 28.06,
+   "sisip": true
+  },
+  {
+   "w": "nanti",
+   "t0": 28.1,
+   "t1": 28.5
+  },
+  {
+   "w": "muncul",
+   "t0": 28.5,
+   "t1": 28.9
+  },
+  {
+   "w": "tab",
+   "t0": 28.94,
+   "t1": 29.36,
+   "sisip": true
+  },
+  {
+   "w": "baru",
+   "t0": 29.4,
+   "t1": 29.6
+  },
+  {
+   "w": "lengkap",
+   "t0": 29.6,
+   "t1": 30
+  },
+  {
+   "w": "sama",
+   "t0": 30,
+   "t1": 30.3
+  },
+  {
+   "w": "panel-panelnya.",
+   "t0": 30.3,
+   "t1": 31.1
+  },
+  {
+   "w": "Sisanya",
+   "t0": 31.5,
+   "t1": 32.1
+  },
+  {
+   "w": "tinggal",
+   "t0": 32.3,
+   "t1": 32.5
+  },
+  {
+   "w": "nyusun",
+   "t0": 32.5,
+   "t1": 32.8
+  },
+  {
+   "w": "aja,",
+   "t0": 32.8,
+   "t1": 33.2
+  },
+  {
+   "w": "taruh",
+   "t0": 33.6,
+   "t1": 34
+  },
+  {
+   "w": "di",
+   "t0": 34,
+   "t1": 34.2
+  },
+  {
+   "w": "baris,",
+   "t0": 34.2,
+   "t1": 34.6
+  },
+  {
+   "w": "kemudian",
+   "t0": 34.6,
+   "t1": 35
+  },
+  {
+   "w": "cabang",
+   "t0": 35,
+   "t1": 35.4
+  },
+  {
+   "w": "ada",
+   "t0": 35.4,
+   "t1": 35.6
+  },
+  {
+   "w": "di",
+   "t0": 35.6,
+   "t1": 35.7
+  },
+  {
+   "w": "kolom,",
+   "t0": 35.7,
+   "t1": 36.2
+  },
+  {
+   "w": "omzet",
+   "t0": 36.3,
+   "t1": 36.6
+  },
+  {
+   "w": "dinilai,",
+   "t0": 36.6,
+   "t1": 37.3
+  },
+  {
+   "w": "dijumlahin,",
+   "t0": 37.4,
+   "t1": 38.1
+  },
+  {
+   "w": "selesai,",
+   "t0": 38.4,
+   "t1": 38.9
+  },
+  {
+   "w": "beres.",
+   "t0": 38.9,
+   "t1": 39.4
+  },
+  {
+   "w": "Eh,",
+   "t0": 40.1,
+   "t1": 40.3
+  },
+  {
+   "w": "bentar,",
+   "t0": 40.4,
+   "t1": 40.7
+  },
+  {
+   "w": "tapi",
+   "t0": 41.1,
+   "t1": 41.3
+  },
+  {
+   "w": "kok",
+   "t0": 41.3,
+   "t1": 41.4
+  },
+  {
+   "w": "panjang",
+   "t0": 41.4,
+   "t1": 41.7
+  },
+  {
+   "w": "banget",
+   "t0": 41.7,
+   "t1": 41.9
+  },
+  {
+   "w": "ya?",
+   "t0": 41.9,
+   "t1": 42.1
+  },
+  {
+   "w": "Kok",
+   "t0": 42.7,
+   "t1": 42.8
+  },
+  {
+   "w": "sampai",
+   "t0": 42.8,
+   "t1": 43
+  },
+  {
+   "w": "3.100",
+   "t0": 43,
+   "t1": 43.7
+  },
+  {
+   "w": "baris?",
+   "t0": 43.7,
+   "t1": 44.2
+  },
+  {
+   "w": "Nah,",
+   "t0": 44.3,
+   "t1": 44.5
+  },
+  {
+   "w": "kalau",
+   "t0": 44.8,
+   "t1": 45
+  },
+  {
+   "w": "misalnya",
+   "t0": 45,
+   "t1": 45.4
+  },
+  {
+   "w": "seperti",
+   "t0": 45.4,
+   "t1": 45.7
+  },
+  {
+   "w": "ini,",
+   "t0": 45.7,
+   "t1": 45.9
+  },
+  {
+   "w": "berarti",
+   "t0": 45.9,
+   "t1": 46.3
+  },
+  {
+   "w": "ini",
+   "t0": 46.3,
+   "t1": 46.6
+  },
+  {
+   "w": "rekapnya",
+   "t0": 46.6,
+   "t1": 47
+  },
+  {
+   "w": "per",
+   "t0": 47,
+   "t1": 47.1
+  },
+  {
+   "w": "hari",
+   "t0": 47.1,
+   "t1": 47.3
+  },
+  {
+   "w": "bukan",
+   "t0": 47.3,
+   "t1": 47.5
+  },
+  {
+   "w": "per",
+   "t0": 47.5,
+   "t1": 47.6
+  },
+  {
+   "w": "bulan.",
+   "t0": 47.6,
+   "t1": 48
+  },
+  {
+   "w": "Caranya",
+   "t0": 48.3,
+   "t1": 48.9
+  },
+  {
+   "w": "klik",
+   "t0": 48.9,
+   "t1": 49.1
+  },
+  {
+   "w": "kanan",
+   "t0": 49.1,
+   "t1": 49.4
+  },
+  {
+   "w": "aja,",
+   "t0": 49.4,
+   "t1": 49.8
+  },
+  {
+   "w": "kemudian",
+   "t0": 49.8,
+   "t1": 50.2
+  },
+  {
+   "w": "kalian",
+   "t0": 50.6,
+   "t1": 50.9
+  },
+  {
+   "w": "kelompokin",
+   "t0": 50.9,
+   "t1": 51.5
+  },
+  {
+   "w": "per",
+   "t0": 51.5,
+   "t1": 51.7
+  },
+  {
+   "w": "bulan.",
+   "t0": 51.7,
+   "t1": 52.1
+  },
+  {
+   "w": "Nah,",
+   "t0": 52.5,
+   "t1": 52.7
+  },
+  {
+   "w": "dari",
+   "t0": 52.8,
+   "t1": 53
+  },
+  {
+   "w": "300",
+   "t0": 53,
+   "t1": 53.4
+  },
+  {
+   "w": "tadi",
+   "t0": 53.4,
+   "t1": 53.7
+  },
+  {
+   "w": "sekarang",
+   "t0": 53.7,
+   "t1": 54
+  },
+  {
+   "w": "sudah",
+   "t0": 54,
+   "t1": 54.3
+  },
+  {
+   "w": "jadi",
+   "t0": 54.3,
+   "t1": 54.5
+  },
+  {
+   "w": "11",
+   "t0": 54.5,
+   "t1": 54.9
+  },
+  {
+   "w": "deh.",
+   "t0": 54.9,
+   "t1": 55.1
+  },
+  {
+   "w": "Eh,",
+   "t0": 55.8,
+   "t1": 55.9
+  },
+  {
+   "w": "tapi",
+   "t0": 55.9,
+   "t1": 56.1
+  },
+  {
+   "w": "bos",
+   "t0": 56.1,
+   "t1": 56.3
+  },
+  {
+   "w": "nambah",
+   "t0": 56.3,
+   "t1": 56.6
+  },
+  {
+   "w": "lagi.",
+   "t0": 56.6,
+   "t1": 56.9
+  },
+  {
+   "w": "Yang",
+   "t0": 57.5,
+   "t1": 57.6
+  },
+  {
+   "w": "enggak",
+   "t0": 57.6,
+   "t1": 57.8
+  },
+  {
+   "w": "promo",
+   "t0": 57.8,
+   "t1": 58.2
+  },
+  {
+   "w": "aja,",
+   "t0": 58.2,
+   "t1": 58.6
+  },
+  {
+   "w": "gampang",
+   "t0": 58.9,
+   "t1": 59.4
+  },
+  {
+   "w": "kasih",
+   "t0": 59.4,
+   "t1": 59.8
+  },
+  {
+   "w": "filter",
+   "t0": 59.8,
+   "t1": 60.1
+  },
+  {
+   "w": "di",
+   "t0": 60.1,
+   "t1": 60.3
+  },
+  {
+   "w": "kolomnya.",
+   "t0": 60.3,
+   "t1": 60.8
+  },
+  {
+   "w": "Kalian",
+   "t0": 61.2,
+   "t1": 61.6
+  },
+  {
+   "w": "tinggal",
+   "t0": 61.6,
+   "t1": 61.9
+  },
+  {
+   "w": "centang,",
+   "t0": 61.9,
+   "t1": 62.4
+  },
+  {
+   "w": "kemudian",
+   "t0": 62.4,
+   "t1": 63.1
+  },
+  {
+   "w": "angkanya",
+   "t0": 63.1,
+   "t1": 63.5
+  },
+  {
+   "w": "langsung",
+   "t0": 63.5,
+   "t1": 64
+  },
+  {
+   "w": "ikut",
+   "t0": 64,
+   "t1": 64.2
+  },
+  {
+   "w": "berubah.",
+   "t0": 64.2,
+   "t1": 64.7
+  },
+  {
+   "w": "Nah,",
+   "t0": 65.1,
+   "t1": 65.2
+  },
+  {
+   "w": "ketahuan",
+   "t0": 65.2,
+   "t1": 65.6
+  },
+  {
+   "w": "kan",
+   "t0": 65.6,
+   "t1": 65.9
+  },
+  {
+   "w": "Jakarta",
+   "t0": 66,
+   "t1": 66.6
+  },
+  {
+   "w": "yang",
+   "t0": 66.6,
+   "t1": 66.7
+  },
+  {
+   "w": "bulan",
+   "t0": 66.7,
+   "t1": 67
+  },
+  {
+   "w": "Februari",
+   "t0": 67,
+   "t1": 67.5
+  },
+  {
+   "w": "itu",
+   "t0": 67.5,
+   "t1": 67.7
+  },
+  {
+   "w": "yang",
+   "t0": 67.7,
+   "t1": 67.8
+  },
+  {
+   "w": "paling",
+   "t0": 67.8,
+   "t1": 68
+  },
+  {
+   "w": "sepi,",
+   "t0": 68,
+   "t1": 68.5
+  },
+  {
+   "w": "enggak",
+   "t0": 68.8,
+   "t1": 69.1
+  },
+  {
+   "w": "pakai",
+   "t0": 69.1,
+   "t1": 69.4
+  },
+  {
+   "w": "rumus",
+   "t0": 69.4,
+   "t1": 69.9
+  },
+  {
+   "w": "sama",
+   "t0": 69.9,
+   "t1": 70.1
+  },
+  {
+   "w": "sekali.",
+   "t0": 70.1,
+   "t1": 70.5
+  },
+  {
+   "w": "Jadi",
+   "t0": 70.7,
+   "t1": 70.9
+  },
+  {
+   "w": "kalau",
+   "t0": 70.9,
+   "t1": 71.2
+  },
+  {
+   "w": "mau",
+   "t0": 71.2,
+   "t1": 71.4
+  },
+  {
+   "w": "ngerekap,",
+   "t0": 71.4,
+   "t1": 72.1
+  },
+  {
+   "w": "enggak",
+   "t0": 72.3,
+   "t1": 72.6
+  },
+  {
+   "w": "usah",
+   "t0": 72.6,
+   "t1": 73
+  },
+  {
+   "w": "nulis",
+   "t0": 73,
+   "t1": 73.3
+  },
+  {
+   "w": "rumus",
+   "t0": 73.3,
+   "t1": 73.6
+  },
+  {
+   "w": "satu-satu,",
+   "t0": 73.6,
+   "t1": 74.1
+  },
+  {
+   "w": "cukup",
+   "t0": 74.1,
+   "t1": 74.7
+  },
+  {
+   "w": "sekalian",
+   "t0": 74.7,
+   "t1": 75.2
+  },
+  {
+   "w": "susun",
+   "t0": 75.4,
+   "t1": 75.9
+  },
+  {
+   "w": "pivot-nya",
+   "t0": 75.94,
+   "t1": 76.36,
+   "sisip": true
+  },
+  {
+   "w": "biar",
+   "t0": 76.4,
+   "t1": 76.7
+  },
+  {
+   "w": "sheet-nya",
+   "t0": 76.74,
+   "t1": 77.86,
+   "sisip": true
+  },
+  {
+   "w": "langsung",
+   "t0": 77.9,
+   "t1": 78.1
+  },
+  {
+   "w": "ngitungin.",
+   "t0": 78.1,
+   "t1": 78.6
+  },
+  {
+   "w": "Oke,",
+   "t0": 78.9,
+   "t1": 79.3
+  },
+  {
+   "w": "next-nya",
+   "t0": 79.7,
+   "t1": 79.8
+  },
+  {
+   "w": "adalah",
+   "t0": 79.8,
+   "t1": 80.2
+  },
+  {
+   "w": "satu",
+   "t0": 80.2,
+   "t1": 80.5
+  },
+  {
+   "w": "rumus",
+   "t0": 80.5,
+   "t1": 81
+  },
+  {
+   "w": "yang",
+   "t0": 81,
+   "t1": 81.2
+  },
+  {
+   "w": "bisa",
+   "t0": 81.2,
+   "t1": 81.4
+  },
+  {
+   "w": "gantiin",
+   "t0": 81.4,
+   "t1": 81.8
+  },
+  {
+   "w": "filter,",
+   "t0": 81.8,
+   "t1": 82.4
+  },
+  {
+   "w": "sort,",
+   "t0": 82.44,
+   "t1": 83.06,
+   "sisip": true
+  },
+  {
+   "w": "sampai",
+   "t0": 83.1,
+   "t1": 83.5
+  },
+  {
+   "w": "rekap.",
+   "t0": 83.5,
+   "t1": 84.1
+  },
+  {
+   "w": "Follow",
+   "t0": 84.14,
+   "t1": 84.76,
+   "sisip": true
+  },
+  {
+   "w": "biar",
+   "t0": 84.8,
+   "t1": 85
+  },
+  {
+   "w": "enggak",
+   "t0": 85,
+   "t1": 85.2
+  },
+  {
+   "w": "ketinggalan.",
+   "t0": 85.2,
+   "t1": 85.6
+  }
+ ]
+}

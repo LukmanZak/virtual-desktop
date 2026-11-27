@@ -3,6 +3,7 @@ import type {Ev} from '../../core/types';
 import {parseRange, parseRef, refStr} from '../../engine/a1';
 import {shiftFormula} from '../../engine/fill';
 import {tabCfg, tabNames, type CellStyle, type SheetCfg, type SheetObj} from './layout';
+import {emptyFields, type PvFields, type PvSec} from './pivot';
 
 export interface TabState {
   cells: Record<string, string>;
@@ -87,6 +88,18 @@ export interface SheetState {
   datepick: null | {ref: string; month: string; first: number; days: number; hover: number | null; on: number | null; p: number};
   /** sorotan bagian teks di bilah rumus (sheet.fxmark) */
   fxmarks: {s: string; bg: string}[];
+  /** panel Pivot table editor (sheet.pvpanel) */
+  pv: null | {p: number; range: string};
+  /** kartu field pivot yang sudah ditambahkan (sheet.pvadd), tetap ada walau panel ditutup */
+  pvFields: PvFields;
+  /** popup pemilih field di bawah tombol Add */
+  pvPick: null | {sec: PvSec; options: string[]; hover: string | null; p: number};
+  /** popover Filter by values */
+  pvFilter: null | {sec: PvSec; field: string; values: string[]; off: string[]; hover: string | null; ok: boolean; p: number};
+  /** dialog Create pivot table */
+  pvDialog: null | {range: string; p: number; hover: boolean};
+  /** menu klik kanan sel (sheet.ctx) */
+  ctx: null | {ref: string; hover: string | null; sub: string | null; subHover: string | null; p: number};
 }
 
 const shiftRef = (ref: string, dRow: number, dCol = 0) => {
@@ -140,6 +153,12 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
     tip: null,
     datepick: null,
     fxmarks: [],
+    pv: null,
+    pvFields: emptyFields(),
+    pvPick: null,
+    pvFilter: null,
+    pvDialog: null,
+    ctx: null,
   };
   const cur = () => tabs[tab];
   for (const e of evs) {
@@ -184,7 +203,10 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
         break;
       case 'sheet.type': {
         const end = e.t + e.d;
-        if (f >= end) {
+        if (f >= end && e.cancel) {
+          // diketik lalu dibatalkan (Esc): sel tidak berubah, rumus tidak pernah dimasukkan
+          st.editing = null;
+        } else if (f >= end) {
           ts.cells[e.ref] = e.text;
           ts.commitAt[e.ref] = end;
           const next = e.enter === false ? e.ref : shiftRef(e.ref, 1);
@@ -320,6 +342,58 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
       case 'sheet.tip':
         // keterangan saat kursor di atas sel (mis. pesan error #N/A)
         if (f < e.t + e.d) st.tip = {ref: e.ref, title: e.title ?? 'Error', text: e.text, p: prog(f, e.t, 6) * (1 - prog(f, e.t + e.d - 6, 6))};
+        break;
+      // ---- pivot table (episode Pivot) ----
+      case 'sheet.pvpanel':
+        // panel Pivot table editor terbuka selama e.d
+        if (f < e.t + e.d) st.pv = {p: prog(f, e.t, 10) * (1 - prog(f, e.t + e.d - 8, 8)), range: e.range ?? ''};
+        break;
+      case 'sheet.pvadd': {
+        // tombol Add di bagian `sec`: popup daftar field, kursor menyorot `field`, kartu muncul di akhir kejadian
+        if (f >= e.t + e.d) st.pvFields[e.sec as PvSec].push({field: e.field, sub: e.sub ?? '', t: e.t + e.d});
+        else st.pvPick = {sec: e.sec, options: e.options ?? [], hover: f >= e.t + (e.hoverAt ?? Math.round(e.d * 0.5)) ? e.field : null, p: prog(f, e.t, 6)};
+        break;
+      }
+      case 'sheet.pvsub': {
+        // ganti teks kecil kartu field (mis. filter: "Showing 1 item")
+        const list = st.pvFields[e.sec as PvSec];
+        const i = list.findIndex((c) => c.field === e.field);
+        if (i >= 0) list[i] = {...list[i], sub: e.sub};
+        break;
+      }
+      case 'sheet.pvfilter':
+        // popover Filter by values: nilai `off` dilepas centangnya pada uncheckAt, lalu OK
+        if (f < e.t + e.d) {
+          const unAt = e.uncheckAt ?? Math.round(e.d * 0.45);
+          const okAt = e.okAt ?? Math.round(e.d * 0.8);
+          st.pvFilter = {
+            sec: e.sec ?? 'Filters',
+            field: e.field,
+            values: e.values ?? [],
+            off: f >= e.t + unAt ? e.off ?? [] : [],
+            hover: f >= e.t + unAt - 8 && f < e.t + okAt ? e.off?.[0] ?? null : null,
+            ok: f >= e.t + okAt,
+            p: prog(f, e.t, 6),
+          };
+        }
+        break;
+      case 'sheet.pvdialog':
+        if (f < e.t + e.d) st.pvDialog = {range: e.range ?? '', p: prog(f, e.t, 8), hover: f >= e.t + (e.hoverAt ?? Math.round(e.d * 0.7))};
+        break;
+      case 'sheet.ctx':
+        // menu klik kanan di sel `ref`: sorot `item`, buka submenu, sorot `sub`
+        if (f < e.t + e.d) {
+          const hoverAt = e.hoverAt ?? Math.round(e.d * 0.3);
+          const subAt = e.subAt ?? hoverAt + 8;
+          const subHoverAt = e.subHoverAt ?? subAt + 10;
+          st.ctx = {
+            ref: e.ref,
+            hover: e.item && f >= e.t + hoverAt ? e.item : null,
+            sub: e.sub && f >= e.t + subAt ? e.item : null,
+            subHover: e.sub && f >= e.t + subHoverAt ? e.sub : null,
+            p: prog(f, e.t, 5),
+          };
+        }
         break;
     }
   }

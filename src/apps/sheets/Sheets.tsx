@@ -30,6 +30,7 @@ import {
   type SheetCfg,
 } from './layout';
 import {ColumnChart, Clutter, INK, LineChart, Scorecard} from './Objects';
+import {PivotLayer} from './PivotUI';
 import {declutterProgress, invalidFor, objProgress, sheetState, styleFor, type SheetState, type ValidationRule} from './state';
 
 /** Aturan validasi terakhir yang mencakup sel (c, r). */
@@ -392,10 +393,10 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
       {/* area sel: bergulir di dalam jendela terpotong */}
       <div style={abs(0, lay.bodyY, bodyW, bodyH, {overflow: 'hidden', background: tab?.bg ?? '#fff'})}>
         <div style={{position: 'absolute', left: 0, top: -lay.bodyY - st.scroll, width: bodyW, height: lay.bodyY + (lastRow + 2) * lay.rowH}}>
-          {/* header baris */}
-          <div style={abs(0, lay.bodyY, lay.rowHdrW, (lastRow + 1) * lay.rowH, {background: T.hdrBg, borderRight: `1px solid ${T.grid}`, boxSizing: 'border-box'})} />
-          {Array.from({length: lastRow + 1}, (_, r) => {
-            if (r < firstRow) return null;
+          {/* header baris (hanya baris terlihat: tab ribuan baris tidak membuat elemen setinggi ratusan ribu piksel) */}
+          <div style={abs(0, lay.bodyY + firstRow * lay.rowH, lay.rowHdrW, (lastRow + 1 - firstRow) * lay.rowH, {background: T.hdrBg, borderRight: `1px solid ${T.grid}`, boxSizing: 'border-box'})} />
+          {Array.from({length: lastRow + 1 - firstRow}, (_, k) => {
+            const r = firstRow + k;
             const inSel = r >= selRg.r0 && r <= selRg.r1;
             return (
               <div
@@ -409,9 +410,9 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
           {/* garis kisi (bisa dimatikan per tab) */}
           {ts.gridlines && (
             <>
-              <div style={abs(lay.rowHdrW, lay.bodyY, w - lay.rowHdrW, (lastRow + 1) * lay.rowH, {backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${lay.rowH - 1}px, ${T.grid} ${lay.rowH - 1}px, ${T.grid} ${lay.rowH}px)`})} />
+              <div style={abs(lay.rowHdrW, lay.bodyY + firstRow * lay.rowH, w - lay.rowHdrW, (lastRow + 1 - firstRow) * lay.rowH, {backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${lay.rowH - 1}px, ${T.grid} ${lay.rowH - 1}px, ${T.grid} ${lay.rowH}px)`})} />
               {cols.map((c) => (
-                <div key={c} style={abs(colX(tc, c) + colW(tc, c) - 1, lay.bodyY, 1, (lastRow + 1) * lay.rowH, {background: T.grid})} />
+                <div key={c} style={abs(colX(tc, c) + colW(tc, c) - 1, lay.bodyY + firstRow * lay.rowH, 1, (lastRow + 1 - firstRow) * lay.rowH, {background: T.grid})} />
               ))}
             </>
           )}
@@ -616,6 +617,8 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
             </div>
           );
         })()}
+      {/* pivot table: panel editor, pemilih field, filter, dialog Create, menu klik kanan */}
+      {(st.pv || st.pvPick || st.pvFilter || st.pvDialog || st.ctx) && <PivotLayer cfg={cfg} st={st} tc={tc} w={w} h={h} f={f} />}
       {st.dialog && (
         <div style={{...abs(0, 0, w, h), background: `rgba(0,0,0,${0.32 * st.dialog.p})`, zIndex: 30}}>
           {(() => {

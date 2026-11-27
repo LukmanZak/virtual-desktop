@@ -1062,7 +1062,7 @@ export const display = (v: V, opts: Opts): string => {
   return v;
 };
 
-export type NumFmt = 'int' | 'dec1' | 'pct0' | 'pct1' | 'k1' | 'delta0';
+export type NumFmt = 'int' | 'dec1' | 'pct0' | 'pct1' | 'k1' | 'jt1' | 'delta0';
 
 /**
  * Format angka untuk dashboard (murni, tergantung locale):
@@ -1090,6 +1090,10 @@ export const formatNumber = (v: number, fmt: NumFmt, o: {decimalComma: boolean})
     case 'k1':
       if (Math.abs(v) < 1000) return display(v, {decimalComma: o.decimalComma});
       return `${fixed(v / 1000, 1)}${o.decimalComma ? ' rb' : ' K'}`;
+    case 'jt1':
+      // juta, satu desimal (format angka kustom tampilan; nilai sel tetap angka penuh)
+      if (Math.abs(v) < 1e5) return fixed(v, 0, true);
+      return `${fixed(v / 1e6, 1)}${o.decimalComma ? ' jt' : ' M'}`;
     case 'delta0': {
       const p = roundTo(v * 100, 0);
       if (p > 0) return `▲ ${p}%`;

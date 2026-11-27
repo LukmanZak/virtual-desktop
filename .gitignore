@@ -7,3 +7,7 @@ public/audio/music*
 
 # suara narasi hasil TTS (besar, dibuat ulang dengan `node scripts/tts.mjs <episode>`); vo.json di src/episodes ikut Git
 public/audio/*/vo/
+
+# hasil olahan rekaman user (dibuat ulang dari naskah/klip/*.mp4 dengan scripts/rekaman.mjs dan scripts/face-track.py)
+public/audio/*/rekaman-rapi.wav
+public/video/

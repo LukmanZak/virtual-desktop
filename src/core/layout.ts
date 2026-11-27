@@ -23,6 +23,26 @@ export const ZONE_P: Record<TitlePos, {y: number; h: number}> = {
   bawah: {y: 120, h: 1010},
 };
 
+// ---------- wajah (kejadian `face`, mulai episode Pivot) ----------
+/** posisi lingkaran wajah portrait: besar (hook, CTA) di bawah tengah, kecil (rehook) */
+export const FACE_P = {
+  besar: {x: 540, y: 1130, size: 560},
+  kecil: {x: 540, y: 1268, size: 300},
+} as const;
+/**
+ * Zona data saat wajah tampil (judul di ATAS, satu baris 236..±372):
+ * wajah besar (850..1410) -> data di 390..830; wajah kecil (1118..1418) -> data di 390..1100.
+ */
+export const ZONE_FACE = {
+  besar: {y: 390, h: 440},
+  kecil: {y: 390, h: 710},
+} as const;
+/** kotak layar lingkaran wajah */
+export const faceBox = (e: Ev): Rect => {
+  const s: number = e.size ?? 560;
+  return {x: e.x - s / 2, y: e.y - s / 2, w: s, h: s};
+};
+
 /** kotak layar judul ttl (selebar layar, karena Label pastel hampir selebar layar portrait) */
 export const titleBox = (e: Ev): Rect => {
   const lines = (e.lines as string[] | undefined)?.length ?? 1;

@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compile} from '../src/core/compile';
-import {BADGE_L, SUB_BAND, SUB_BAND_L, ZONE_L, ZONE_P, cardBox, lottieCenter, titleBox} from '../src/core/layout';
+import {BADGE_L, SUB_BAND, SUB_BAND_L, ZONE_L, ZONE_P, cardBox, faceBox, lottieCenter, titleBox} from '../src/core/layout';
 import type {Ev, FormatId, Rect, Runtime} from '../src/core/types';
 import {EPISODES} from '../src/episodes';
 
@@ -39,6 +39,7 @@ const covers = (evs: Ev[], f: number, fid: FormatId): {name: string; r: Rect}[] 
     if (e.k === 'sub' && f >= e.t && f < e.t + e.d) out.push({name: 'subtitle', r: fid === '9x16' ? SUB_BAND : SUB_BAND_L});
     if (e.k === 'badge' && f >= e.t + 6 && f < e.t + e.d - 8) out.push({name: `badge "${e.title}"`, r: BADGE_L});
     if (e.k === 'cap' && e.style === 'code' && f >= e.t && f < e.t + e.d) out.push({name: 'kartu rumus', r: {x: 0, y: e.top ?? 320, w: 1920, h: 140}});
+    if (e.k === 'face' && f >= e.t + 6 && f < e.t + e.d - 8) out.push({name: 'wajah', r: faceBox(e)});
   }
   return out.map((c) => ({...c, r: shrink(c.r)}));
 };

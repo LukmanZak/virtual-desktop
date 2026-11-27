@@ -31,9 +31,9 @@ Centang (`- [x]`) bila **video episode sudah dirender**. Tahap terakhir ditulis 
 - [x] **Long 1 (YouTube): Sheet input anti-salah** (L1-1 → L1-3): produksi, render pertama tanpa musik (episode Antisalah, `out/antisalah-16x9.mp4`, 9:47, revisi 1; [naskah](long-1-sheet-input-anti-salah.md))
 - [x] L1-4 Pivot table: produksi dari rekaman user (suara + wajah), render pertama tanpa musik (episode `Pivot`, `out/pivot-9x16.mp4`, 1:31, [l1-4-pivot.md](l1-4-pivot.md))
 - [x] L1-5 QUERY: suara Achird + 4 meme, tanpa musik (episode `Query`, `out/query-9x16.mp4`, 1:47, [l1-5-query.md](l1-5-query.md))
-- [ ] L1-6 Format bersyarat
+- [ ] L1-6 Format bersyarat: naskah draf ([l1-6-format-bersyarat.md](l1-6-format-bersyarat.md))
 - [ ] **Long 2 (YouTube): Dari data ke laporan** (L1-4 → L1-6)
-- [ ] L1-7 Tanggal dan hari kerja
+- [ ] L1-7 Tanggal dan hari kerja: naskah draf ([l1-7-hari-kerja.md](l1-7-hari-kerja.md))
 - [ ] L1-8 Teks, berbagi, dan proteksi
 - [ ] *Long 3 (opsional): Tanggal, teks, dan kerja tim* (L1-7 → L1-8)
 

@@ -122,10 +122,12 @@ export const CTX_ITEM = 32;
 export const CTX_W = 256;
 export const CTX_SUB_W = 196;
 /** menu muncul di titik klik kanan (sedikit ke kanan-bawah dari tengah sel) */
-export const ctxRect = (cell: Rect): Rect => ({x: cell.x + cell.w * 0.5, y: cell.y + cell.h * 0.6, w: CTX_W, h: CTX_ITEMS.length * CTX_ITEM + 16});
-export const ctxItemRect = (cell: Rect, label: string): Rect => {
-  const m = ctxRect(cell);
-  const i = CTX_ITEMS.findIndex((x) => x.label === label);
+export const ctxRect = (cell: Rect, items = CTX_ITEMS): Rect => ({x: cell.x + cell.w * 0.5, y: cell.y + cell.h * 0.6, w: CTX_W, h: items.length * CTX_ITEM + 16});
+/** daftar item menu klik kanan: bawaan CTX_ITEMS, atau label pengganti (kejadian sheet.ctx {items}) */
+export const ctxItemsOf = (labels?: string[]) => (labels ? labels.map((label, i) => ({label, sub: false, sep: i > 0 && /^(Insert|Show edit|View more)/.test(label)})) : CTX_ITEMS);
+export const ctxItemRect = (cell: Rect, label: string, items = CTX_ITEMS): Rect => {
+  const m = ctxRect(cell, items);
+  const i = items.findIndex((x) => x.label === label);
   if (i < 0) throw new Error(`item menu klik kanan tidak ada: ${label}`);
   return {x: m.x + 6, y: m.y + 8 + i * CTX_ITEM, w: m.w - 12, h: CTX_ITEM};
 };

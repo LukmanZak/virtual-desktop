@@ -1,0 +1,73 @@
+{
+  "voice": "Achird",
+  "tempo": 1,
+  "temperature": 1.0,
+  "style": "casual, warm and playful young Indonesian creator chatting with a friend about a spreadsheet tip; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja), smiling voice, lively pitch, natural medium pace, short dramatic pauses before reveals",
+  "scenes": [
+    {
+      "key": "hook",
+      "delivery": "Relaxed and confident, like the job is done. Light stress on 'lima hari kerja'. Stop right after 'dua puluh empat'.",
+      "narration": "Pelanggan pesan hari ini. Kamu janji: lima hari kerja, sampai tanggal dua puluh empat."
+    },
+    {
+      "key": "hook2",
+      "delivery": "Slow and heavy on 'Masalahnya...', a beat of silence before 'Gudang tutup.' which lands flat and final.",
+      "narration": "Masalahnya, dua puluh empat itu cuti bersama. Dua puluh lima, Natal. Gudang tutup."
+    },
+    {
+      "key": "tanya",
+      "delivery": "Getting more tired and slower on each 'lompatin', trailing off at the end.",
+      "narration": "Pesanan sebulan ada puluhan. Ngitung satu-satu di kalender, lompatin Sabtu Minggu, lompatin tanggal merah..."
+    },
+    {
+      "key": "tanya2",
+      "delivery": "Curious and teasing, lifting the pitch at the end of the question.",
+      "narration": "Gimana kalau sheet yang ngitung, tanggal merahnya sekalian?"
+    },
+    {
+      "key": "libur",
+      "delivery": "Sure and practical. Say 'SKB' as 'es-ka-be'.",
+      "narration": "Bikin dulu tab Libur. Isi tanggal merah dan cuti bersama dua ribu dua puluh enam, dari SKB tiga menteri."
+    },
+    {
+      "key": "workday",
+      "delivery": "Like dictating, one beat per argument; stress on 'dolar'. Say 'WORKDAY' as 'werk-dei'.",
+      "narration": "Di kolom Kirim, tulis WORKDAY: tanggal pesan, jumlah hari kerja, terus daftar libur, dikunci pakai dolar. Tarik ke bawah."
+    },
+    {
+      "key": "hasil",
+      "delivery": "Satisfied on 'dua puluh delapan', then a small surprised 'ternyata juga salah'.",
+      "narration": "Kafe Teras: dua puluh delapan. Warung Lima ternyata juga salah, janjinya pas hari Natal."
+    },
+    {
+      "key": "rehook",
+      "delivery": "Light question first, then read the code slowly and a bit unsure, evenly spaced. Say 'WORKDAY titik INTL' as 'werk-dei titik in-tel'.",
+      "narration": "Kalau kantormu masuk Sabtu? Pakai WORKDAY titik INTL, terus tulis nol nol nol nol nol nol satu."
+    },
+    {
+      "key": "kode",
+      "delivery": "Calm and explaining, like counting on fingers.",
+      "narration": "Tujuh angka itu Senin sampai Minggu. Angka satu artinya libur. Jadi yang libur cuma Minggu."
+    },
+    {
+      "key": "sisa",
+      "delivery": "Quick, a little urgent on 'kirim hari ini'. Say 'NETWORKDAYS' as 'net-werk-deis'.",
+      "narration": "Sisa waktunya? NETWORKDAYS, dari hari ini sampai tanggal kirim. Rumah Seduh tinggal satu: kirim hari ini."
+    },
+    {
+      "key": "bonus",
+      "delivery": "Fast like a shopping list. Say 'EOMONTH' as 'i-o-mans', 'EDATE' as 'i-deit', 'DATEDIF' as 'deit-dif'.",
+      "narration": "Bonus: akhir bulan pakai EOMONTH, tambah bulan pakai EDATE, masa kerja pakai DATEDIF."
+    },
+    {
+      "key": "pelajaran",
+      "delivery": "Calm and pleased.",
+      "narration": "Tanggal merah cukup diketik sekali. Sisanya, sheet yang ngitung."
+    },
+    {
+      "key": "cta",
+      "delivery": "Upbeat and inviting. Say 'next' and 'follow' in English the way an Indonesian creator does.",
+      "narration": "Next: rapiin teks hasil copy-paste yang berantakan. Follow biar nggak ketinggalan!"
+    }
+  ]
+}

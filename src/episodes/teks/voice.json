@@ -1,0 +1,73 @@
+{
+  "voice": "Achird",
+  "tempo": 1,
+  "temperature": 1.0,
+  "style": "casual, warm and playful young Indonesian creator chatting with a friend about a spreadsheet tip; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja), smiling voice, lively pitch, natural medium pace, short dramatic pauses before reveals",
+  "scenes": [
+    {
+      "key": "hook",
+      "delivery": "Relaxed storytelling on 'Bos nge-chat', a small beat of silence after 'Dibuka...', then a resigned, flat 'datanya begini.' Say 'WA' as 'we-a'.",
+      "narration": "Bos nge-chat: kirim promo ke semua member lewat WA. Dibuka... datanya begini."
+    },
+    {
+      "key": "hook2",
+      "delivery": "Quick, like listing problems, getting more annoyed until 'nol depannya ilang'.",
+      "narration": "Spasinya nyasar, hurufnya campur aduk. Nomornya ada strip, titik, kurung... ada yang nol depannya ilang."
+    },
+    {
+      "key": "tanya",
+      "delivery": "Relaxed first, then a small panic on 'tiga ratus?'.",
+      "narration": "Delapan baris sih masih bisa diketik ulang. Kalo member-nya tiga ratus?"
+    },
+    {
+      "key": "tanya2",
+      "delivery": "Curious and teasing, lifting the pitch at the end of the question.",
+      "narration": "Gimana kalo rumus yang ngerapiin, semuanya seragam, dan nomornya tinggal diklik buat chat?"
+    },
+    {
+      "key": "nama",
+      "delivery": "Inviting on 'Kita mulai dari namanya', practical in the middle, a short pleased 'rapi.' Say 'TRIM' as 'trim', 'PROPER' as 'pro-per'.",
+      "narration": "Kita mulai dari namanya. TRIM buang spasi yang kelebihan, PROPER benerin huruf besar-kecilnya. Tarik ke bawah... rapi."
+    },
+    {
+      "key": "nomor",
+      "delivery": "A small sigh on 'yang paling ribet', then confident. Say 'REGEXREPLACE' as 're-jeks ri-pleis'.",
+      "narration": "Sekarang bagian yang paling ribet, nomornya. REGEXREPLACE buang semua yang bukan angka. Tarik ke bawah..."
+    },
+    {
+      "key": "rehook",
+      "delivery": "Short and surprised, a bit confused.",
+      "narration": "Lho, dua baris error?"
+    },
+    {
+      "key": "nol",
+      "delivery": "Calm and explaining, slightly pleased on 'beres'. Read 'dan kutip kutip' slowly so it sounds like a symbol. Say 'REGEX' as 're-jeks'.",
+      "narration": "Dua nomor ini diketik tanpa strip, jadi Sheets nganggep angka, nol depannya dibuang. REGEX cuma mau teks. Tambahin dan kutip kutip di belakangnya, beres."
+    },
+    {
+      "key": "awalan",
+      "delivery": "Quick, satisfied on 'seragam'.",
+      "narration": "Terakhir awalannya. Nol di depan, enam dua, atau kosong, semuanya jadi enam dua. Sekarang seragam."
+    },
+    {
+      "key": "jawab",
+      "delivery": "Slow on 'Klik...', then excited. Say 'HYPERLINK' as 'hai-per-link' and 'wa titik me' as 'we-a titik mi'.",
+      "narration": "Tinggal HYPERLINK ke wa titik me plus nomornya. Klik... chat-nya langsung kebuka."
+    },
+    {
+      "key": "bonus",
+      "delivery": "Fast, a small surprise on 'ternyata tujuh'. Say 'UNIQUE' as 'yu-nik'.",
+      "narration": "Bonus: UNIQUE. Sebelum dirapiin, nomor Budi kehitung dua. Sesudah rapi, ketauan dobel. Delapan member, ternyata tujuh."
+    },
+    {
+      "key": "pelajaran",
+      "delivery": "Calm and pleased.",
+      "narration": "Jadi data berantakan ngga usah diketik ulang. Biar rumus yang ngerapiin."
+    },
+    {
+      "key": "cta",
+      "delivery": "Cheerful and proud on 'Level satu tamat!'. Read the list rhythmically with a small pause at each comma. Friendly and inviting on 'Komen mau yang mana'. Say 'next' in English the way an Indonesian creator does; 'HR' as 'ha-er'.",
+      "narration": "Level satu tamat! Next, pilih jalur kerjanya: HR, keuangan, sales, gudang, guru, atau data analyst? Komen mau yang mana. Yang paling banyak, dibikin duluan!"
+    }
+  ]
+}

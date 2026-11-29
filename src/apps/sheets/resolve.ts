@@ -8,6 +8,8 @@ import {
   dialogRect,
   dropdownItemRect,
   formulaInputRect,
+  linkPopRect,
+  linkPopUrlRect,
   layoutFor,
   menuItems,
   nameBoxRect,
@@ -18,8 +20,10 @@ import {
   tabRect,
   type SheetCfg,
 } from './layout';
+import {cfDropItemRect, cfLayout, cfPanelRect, cfSwatchRect, cfTabRect} from './cf';
 import {sheetState} from './state';
-import {FP, colFilterAnchor, ctxItemRect, ctxSubItemRect, pvDialogCreateRect, pvDialogRect, pvFilterItemRect, pvFilterOkRect, pvFilterRect, pvLayout, pvPanelRect, pvPickItemRect, type PvSec} from './pivot';
+import {SHARE_GENERAL, SHARE_ROLES, editHistRect, menuItemRect, permParts, protParts, shareParts, verParts} from './team';
+import {FP, colFilterAnchor, ctxItemRect, ctxItemsOf, ctxSubItemRect, pvDialogCreateRect, pvDialogRect, pvFilterItemRect, pvFilterOkRect, pvFilterRect, pvLayout, pvPanelRect, pvPickItemRect, type PvSec} from './pivot';
 
 export interface ResolveCtx {
   evs: Ev[];
@@ -86,6 +90,11 @@ export const sheetsResolve = (ref: string, app: AppDef, ctx: ResolveCtx): Rect |
       const r = up(cellRectL(tc, a), st.scroll);
       return {x: r.x + r.w - 6, y: r.y + r.h - 6, w: 10, h: 10};
     }
+    case 'linkpop':
+      // linkpop:<ref> = kotak pratinjau tautan; linkurl:<ref> = baris URL di dalamnya (episode Teks)
+      return up(linkPopRect(tc, a), st.scroll);
+    case 'linkurl':
+      return up(linkPopUrlRect(tc, a), st.scroll);
     case 'obj': {
       const o = tc.tab?.objects?.find((x) => x.id === a);
       return o ? up(objectRectL(tc, o), st.scroll) : null;
@@ -129,6 +138,24 @@ export const sheetsResolve = (ref: string, app: AppDef, ctx: ResolveCtx): Rect |
       const add = pvLayout(panel, st.pvFields).secs.find((x) => x.sec === a)?.add;
       return add && ev ? pvPickItemRect(add, ev.options ?? [], b, panel.y + panel.h) : null;
     }
+    case 'pvcopt': {
+      // pvcopt:<sec>:<field>:<pilihan> = pilihan di popup kartu field (kejadian sheet.pvcard terdekat)
+      const ev = ctx.evs.filter((e) => e.k === 'sheet.pvcard' && e.app === app.id && e.sec === a && e.field === b && e.t <= ctx.f + 30).pop();
+      const panel = pvPanelRect(ctx.w, ctx.h, lay.formulaY, lay.tabsH);
+      const L = pvLayout(panel, st.pvFields);
+      const s = L.secs.find((x) => x.sec === a);
+      const i = st.pvFields[a as PvSec]?.findIndex((x) => x.field === b) ?? -1;
+      return s && i >= 0 && ev ? pvPickItemRect(s.cards[i], ev.options ?? [], c, panel.y + panel.h) : null;
+    }
+    case 'pvcardsub': {
+      // baris kecil kartu (tempat klik membuka popup kartu)
+      const L = pvLayout(pvPanelRect(ctx.w, ctx.h, lay.formulaY, lay.tabsH), st.pvFields);
+      const s = L.secs.find((x) => x.sec === a);
+      const i = st.pvFields[a as PvSec]?.findIndex((x) => x.field === b) ?? -1;
+      if (!s || i < 0) return null;
+      const r = s.cards[i];
+      return {x: r.x + 14, y: r.y + 28, w: r.w - 28, h: 20};
+    }
     case 'pvcard': {
       const L = pvLayout(pvPanelRect(ctx.w, ctx.h, lay.formulaY, lay.tabsH), st.pvFields);
       const s = L.secs.find((x) => x.sec === a);
@@ -161,13 +188,66 @@ export const sheetsResolve = (ref: string, app: AppDef, ctx: ResolveCtx): Rect |
       const p = pvFilterRect(card, values.length);
       return {x: p.x + 104, y: p.y + FP.head - 4, w: 44, h: 26};
     }
+    // ---- conditional formatting (episode Warna) ----
+    case 'cfpanel':
+      return cfPanelRect(ctx.w, ctx.h, lay.formulaY, lay.tabsH);
+    case 'cfhead': {
+      // bagian panel (cfhead:<tinggi>[:<geser y>]): teks terbaca saat kamera dekat; bawaan dari judul sampai Done
+      const r = cfPanelRect(ctx.w, ctx.h, lay.formulaY, lay.tabsH);
+      return {...r, y: r.y + (Number(b) || 0), h: Number(a) || 520};
+    }
+    case 'cfrange':
+    case 'cfcond':
+    case 'cfvalue':
+    case 'cffill':
+    case 'cfdone':
+    case 'cfadd': {
+      const L = cfLayout(cfPanelRect(ctx.w, ctx.h, lay.formulaY, lay.tabsH));
+      const key = ({cfrange: 'range', cfcond: 'cond', cfvalue: 'value', cffill: 'fill', cfdone: 'done', cfadd: 'add'} as const)[what];
+      return L[key];
+    }
+    case 'cftab':
+      // cftab:<Single color|Color scale>
+      return cfTabRect(cfLayout(cfPanelRect(ctx.w, ctx.h, lay.formulaY, lay.tabsH)), a);
+    case 'cfitem':
+      // cfitem:<kondisi> = pilihan di popup Format cells if…
+      return cfDropItemRect(cfLayout(cfPanelRect(ctx.w, ctx.h, lay.formulaY, lay.tabsH)), a);
+    case 'cfsw':
+      // cfsw:<#warna> = kotak warna di palet Fill color
+      return cfSwatchRect(cfLayout(cfPanelRect(ctx.w, ctx.h, lay.formulaY, lay.tabsH)), a);
     case 'pvdialog':
       return pvDialogRect(ctx.w, ctx.h);
     case 'pvcreate':
       return pvDialogCreateRect(ctx.w, ctx.h);
     case 'ctx':
       // ctx:<sel>:<item> = item menu klik kanan di sel itu
-      return ctxItemRect(up(cellRectL(tc, a), st.scroll), b);
+      return ctxItemRect(up(cellRectL(tc, a), st.scroll), b, ctxItemsOf(st.ctx?.items));
+    // ---- kerja tim (episode ManualVsRumus) ----
+    case 'sharebtn':
+      // tombol Share di kanan atas Sheets
+      return {x: ctx.w - 214, y: 12, w: 112, h: 36};
+    case 'share': {
+      // share:box|input|general|role|copy|done, share:roleopt:<peran>, share:genopt:<pilihan>
+      const S = shareParts(ctx.w, ctx.h);
+      if (a === 'roleopt') return menuItemRect(S.role, SHARE_ROLES.length, SHARE_ROLES.indexOf(b), 170);
+      if (a === 'genopt') return menuItemRect(S.general, SHARE_GENERAL.length, SHARE_GENERAL.indexOf(b));
+      if (a === 'person') return S.person(Number(b));
+      const r = (S as unknown as Record<string, Rect>)[a];
+      return r ?? null;
+    }
+    case 'ver': {
+      // ver:panel|head|restore, ver:item:<i>
+      const V = verParts(cfg, ctx.w, ctx.h);
+      if (a === 'item') return V.item(Number(b));
+      return (V as unknown as Record<string, Rect>)[a] ?? null;
+    }
+    case 'prot': {
+      // prot:panel|head|desc|range|setperm, prot:perm:box|warn|restrict|who|done
+      if (a === 'perm') return (permParts(ctx.w, ctx.h) as unknown as Record<string, Rect>)[b] ?? null;
+      return (protParts(cfg, ctx.w, ctx.h) as unknown as Record<string, Rect>)[a] ?? null;
+    }
+    case 'edithist':
+      return editHistRect(tc, a, st.scroll);
     case 'ctxsub':
       // ctxsub:<sel>:<item induk>:<anak>
       return ctxSubItemRect(up(cellRectL(tc, a), st.scroll), b, c);

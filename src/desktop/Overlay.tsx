@@ -3,9 +3,13 @@ import {staticFile} from 'remotion';
 import {F, useRt} from '../core/context';
 import {backOut, clamp, out, prog} from '../core/ease';
 import type {Ev} from '../core/types';
+import {CfLesson, MiniCal} from './CfLesson';
 import {ChapterCard} from './Chapter';
 import {Face} from './Face';
 import {CodeCard, Illus, SessionBadge} from './Illus';
+import {VsBoard, VsTag} from './Versus';
+import {BonusCards, FxParts, HkCal, Messy, WkCode} from './HariKerja';
+import {Jalur, TeksBA} from './Teks';
 import {Meme} from './Meme';
 import {QueryCard} from './QueryCard';
 import {Lotties} from './Lotties';
@@ -148,6 +152,16 @@ const RoadIcon = ({name}: {name: string}) => {
       <svg width="132" height="132" viewBox="0 0 132 132">
         <circle cx="56" cy="56" r="36" fill="#fff" stroke="#f29b7b" strokeWidth="9" />
         <path d="M82 82 L114 114" stroke="#2f2a45" strokeWidth="12" strokeLinecap="round" />
+      </svg>
+    );
+  if (name === 'colors')
+    // tabel dengan baris berwarna (conditional formatting, episode Laporan)
+    return (
+      <svg width="132" height="132" viewBox="0 0 132 132">
+        <rect x="14" y="20" width="104" height="92" rx="12" fill="#fff" stroke="#e58a6a" strokeWidth="8" />
+        <rect x="18" y="50" width="96" height="24" fill="#ffd6cc" />
+        <rect x="18" y="78" width="96" height="26" rx="4" fill="#cdeedd" />
+        <path d="M14 48 H118 M14 76 H118 M50 20 V112" stroke="#e58a6a" strokeWidth="6" />
       </svg>
     );
   if (name === 'clock')
@@ -321,11 +335,22 @@ export const Overlay = () => {
 
       {active(evs, 'roadmap', f).map((e, i) => <Roadmap key={`rm${i}`} e={e} f={f} />)}
       {active(evs, 'kin', f).map((e, i) => <KineticPhrase key={`kp${i}`} e={e} f={f} P={P} />)}
+      {active(evs, 'cflesson', f).map((e, i) => <CfLesson key={`cl${i}`} e={e} f={f} />)}
+      {active(evs, 'minical', f).map((e, i) => <MiniCal key={`mc${i}`} e={e} f={f} />)}
+      {active(evs, 'hkcal', f).map((e, i) => <HkCal key={`hc${i}`} e={e} f={f} />)}
+      {active(evs, 'fxparts', f).map((e, i) => <FxParts key={`fp${i}`} e={e} f={f} />)}
+      {active(evs, 'wkcode', f).map((e, i) => <WkCode key={`wk${i}`} e={e} f={f} />)}
+      {active(evs, 'bonus', f).map((e, i) => <BonusCards key={`bn${i}`} e={e} f={f} />)}
+      {active(evs, 'messy', f).map((e, i) => <Messy key={`ms${i}`} e={e} f={f} />)}
+      {active(evs, 'teksba', f).map((e, i) => <TeksBA key={`tb${i}`} e={e} f={f} />)}
+      {active(evs, 'jalur', f).map((e, i) => <Jalur key={`jl${i}`} e={e} f={f} />)}
       {/* wajah di bawah Lottie: aksen Lottie boleh menempel di tepi lingkaran wajah */}
       {active(evs, 'face', f).map((e, i) => <Face key={`fc${i}`} e={e} f={f} />)}
       <Lotties />
       {active(evs, 'illus', f).map((e, i) => <Illus key={`il${i}`} e={e} f={f} P={P} />)}
       {active(evs, 'badge', f).map((e, i) => <SessionBadge key={`bd${i}`} e={e} f={f} />)}
+      {active(evs, 'vsboard', f).map((e, i) => <VsBoard key={`vb${i}`} e={e} f={f} />)}
+      {active(evs, 'vstag', f).map((e, i) => <VsTag key={`vt${i}`} e={e} f={f} />)}
       {active(evs, 'chapter', f).map((e, i) => <ChapterCard key={`ch${i}`} e={e} f={f} />)}
       {active(evs, 'meme', f).map((e, i) => <Meme key={`mm${i}`} e={e} f={f} />)}
       {active(evs, 'qcard', f).map((e, i) => <QueryCard key={`qc${i}`} e={e} f={f} />)}

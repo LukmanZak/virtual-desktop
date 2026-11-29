@@ -4,6 +4,7 @@ import {compile} from '../src/core/compile';
 import {FORMATS, WORLD} from '../src/core/format';
 import {EPISODES} from '../src/episodes';
 import type {FormatId} from '../src/core/types';
+import {notifRect} from '../src/desktop/layout';
 
 for (const {slug, ep} of EPISODES) {
   for (const fid of (ep.formats ?? ['16x9', '9x16']) as FormatId[]) {
@@ -30,7 +31,12 @@ for (const {slug, ep} of EPISODES) {
     const rt = compile(ep, fid);
     const fmt = FORMATS[fid];
     for (const k of rt.clicks) {
-      assert.ok(ep.windows.some((w) => k.x >= w.rect.x && k.x <= w.rect.x + w.rect.w && k.y >= w.rect.y && k.y <= w.rect.y + w.rect.h) || ep.apps.length === 0, `klik di luar jendela: ${k.x},${k.y} @${k.t}`);
+      // klik di kartu notifikasi desktop yang sedang tampil juga sah (episode Teks: chat bos diklik untuk membuka sheet)
+      const onNotif = rt.evs.some((e) => e.k === 'notif' && k.t >= e.t && k.t < e.t + e.d && (() => {
+        const r = notifRect(e.slot ?? 0);
+        return k.x >= r.x && k.x <= r.x + r.w && k.y >= r.y && k.y <= r.y + r.h;
+      })());
+      assert.ok(onNotif || ep.windows.some((w) => k.x >= w.rect.x && k.x <= w.rect.x + w.rect.w && k.y >= w.rect.y && k.y <= w.rect.y + w.rect.h) || ep.apps.length === 0, `klik di luar jendela: ${k.x},${k.y} @${k.t}`);
       const c = rt.camAt(k.t + 1);
       const vw = fmt.w / c.z;
       const vh = fmt.h / c.z;

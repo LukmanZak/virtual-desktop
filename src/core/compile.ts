@@ -1,6 +1,6 @@
 import {appModules} from '../apps/registry';
 import {chromeResolve, CHROME_H, NATIVE_TITLE_H} from '../apps/chrome/layout';
-import {dockRect} from '../desktop/layout';
+import {deskIconRect, dockRect, notifRect} from '../desktop/layout';
 import {clamp, inOut, lerp, move} from './ease';
 import {FORMATS, WORLD} from './format';
 import type {CamState, Episode, FormatId, Fmt, Rect, Runtime, WindowDef} from './types';
@@ -93,6 +93,13 @@ export const compile = (ep: Episode, fid: FormatId): Runtime => {
       return w.rect;
     }
     if (head === 'dock') return dockRect(parts[1], ep);
+    // notif:<slot> = kartu notifikasi macOS (kejadian `notif`, kanan atas)
+    if (head === 'notif') return notifRect(Number(parts[1] ?? 0));
+    if (head === 'desk') {
+      // desk:<i> = ikon file ke-i di desktop (bagian gambar, tanpa label)
+      const r = deskIconRect(Number(parts[1]));
+      return {x: r.x + 24, y: r.y + 4, w: r.w - 48, h: 78};
+    }
     const w = winMap.get(head);
     if (w && w.kind === 'chrome') return chromeResolve(parts.slice(1).join(':'), w);
     const app = appMap.get(head);

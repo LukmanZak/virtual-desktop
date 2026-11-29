@@ -1,0 +1,68 @@
+{
+  "voice": "Achird",
+  "tempo": 1,
+  "temperature": 1.0,
+  "style": "casual, warm and playful young Indonesian creator chatting with a friend about a spreadsheet tip; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja), smiling voice, lively pitch, natural medium pace, short dramatic pauses before reveals",
+  "scenes": [
+    {
+      "key": "hook",
+      "delivery": "Imitate the boss flatly and a little demanding on the question, at a lively normal pitch. Short; stop right after the question mark.",
+      "narration": "Bos cuma nanya: yang belum tembus target mana?"
+    },
+    {
+      "key": "hook2",
+      "delivery": "Hurried and slightly panicky, getting faster on 'satu-satu pakai jari', a tiny nervous laugh in 'sambil berdoa'.",
+      "narration": "Lima belas baris, semua angkanya hitam. Kamu cek satu-satu pakai jari, sambil berdoa nggak ada yang kelewat."
+    },
+    {
+      "key": "tanya",
+      "delivery": "Curious and teasing, rhythmic on the three 'sendiri', lifting the pitch at the end of the question.",
+      "narration": "Gimana kalau yang belum tembus merah sendiri, yang udah tembus hijau sendiri, dan warnanya ganti sendiri tiap angkanya berubah?"
+    },
+    {
+      "key": "cf",
+      "delivery": "Confident, like revealing a trick; each menu step like ticking a checklist. Say 'conditional formatting' and 'less than' in English the way an Indonesian creator does ('kon-di-syo-nal for-me-ting', 'les den').",
+      "narration": "Namanya conditional formatting. Blok kolom Capaian, klik Format, Conditional formatting. Pilih less than, seratus persen, warna merah."
+    },
+    {
+      "key": "baris",
+      "delivery": "Relaxed, a little complaining while imitating what the boss wants.",
+      "narration": "Tapi bos maunya satu baris penuh, bukan cuma angkanya."
+    },
+    {
+      "key": "rehook",
+      "delivery": "Confident while dictating the formula ('custom formula' in English, 'E dua' as 'i dua'), then a genuinely surprised 'Lho, kok merah semua?' with a rising pitch. Stop on the question mark.",
+      "narration": "Blok seluruh tabel, ganti ke custom formula: sama dengan E dua kurang dari seratus persen. Lho, kok merah semua?"
+    },
+    {
+      "key": "kunci",
+      "delivery": "Calm and explaining, stress on 'geser' and on 'dolar'. Say 'E dua' as 'i dua'.",
+      "narration": "Rumusnya ikut geser ke kanan. Kolom B ngecek kolom F, yang kosong. Kunci kolomnya pakai dolar: dolar E dua."
+    },
+    {
+      "key": "hijau",
+      "delivery": "Quick and light.",
+      "narration": "Tambah satu aturan lagi: lebih dari sama dengan seratus persen, warna hijau."
+    },
+    {
+      "key": "sore",
+      "delivery": "Storytelling, slower on 'Sorenya...', then excited on 'Barisnya hijau sendiri!'.",
+      "narration": "Sorenya, penjualan hari ini masuk. Matcha Latte Jakarta tembus target. Barisnya hijau sendiri!"
+    },
+    {
+      "key": "bos",
+      "delivery": "Pleased and relaxed, a smug little beat before 'Satu detik.'",
+      "narration": "Bos tinggal lihat warnanya. Satu detik."
+    },
+    {
+      "key": "pelajaran",
+      "delivery": "Warm, clear and brisk, a short pause at the question mark. Say 'custom formula' in English.",
+      "narration": "Jadi, aturan biasa buat satu sel. Mau satu baris penuh? Custom formula, kolomnya dikunci pakai dolar."
+    },
+    {
+      "key": "cta",
+      "delivery": "Upbeat and inviting. Say 'next' and 'follow' in English the way an Indonesian creator does. Quick and friendly at the end.",
+      "narration": "Next: ngitung hari kerja tanpa buka kalender, libur Natal ikut dihitung. Follow biar nggak ketinggalan!"
+    }
+  ]
+}

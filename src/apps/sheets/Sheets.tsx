@@ -4,7 +4,7 @@ import {F, useRt} from '../../core/context';
 import {backOut, clamp, inOut, prog} from '../../core/ease';
 import type {AppDef} from '../../core/types';
 import {idxToCol, parseRange, parseRef, refStr} from '../../engine/a1';
-import {Calc, display, formatNumber, isErr} from '../../engine/formula';
+import {Calc, display, formatNumber, isErr, parseDmy} from '../../engine/formula';
 import {
   DD_ITEM_H,
   colW,
@@ -19,6 +19,7 @@ import {
   dropdownItems,
   dropdownRect,
   layoutFor,
+  linkPopRect,
   menuItems,
   objectRectL,
   panelRect,
@@ -30,6 +31,9 @@ import {
   type SheetCfg,
 } from './layout';
 import {ColumnChart, Clutter, INK, LineChart, Scorecard} from './Objects';
+import {cfColor, mixHex} from './cf';
+import {TeamLayer} from './TeamUI';
+import {CfLayer} from './CfUI';
 import {PivotLayer} from './PivotUI';
 import {declutterProgress, invalidFor, objProgress, sheetState, styleFor, type SheetState, type ValidationRule} from './state';
 
@@ -186,7 +190,7 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
   const cfg = app.cfg as SheetCfg;
   const T = THEME[cfg.skin];
   const lay = layoutFor(cfg.skin);
-  const opts = {decimalComma: rt.ep.locale === 'id'};
+  const opts = {decimalComma: rt.ep.locale === 'id', ...(cfg.dates ? {dates: true, today: parseDmy(cfg.dates.today) ?? undefined} : {})};
   const st = sheetState(cfg, rt.evs, app.id, f);
   const tc = tabCfg(cfg, st.tab);
   const tab = tc.tab;
@@ -236,6 +240,42 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
   const tbl = ts.table ? parseRange(ts.table.range) : null;
   const tblP = ts.table ? prog(f, ts.table.t, 14) : 0;
 
+  // conditional formatting: warna aturan terbaru; sesaat setelah aturan berubah warna sel beralih dari cuplikan
+  // sebelumnya (bergiliran per baris); cfhold menahan warna lama sampai `until` (nilai berubah di tab lain)
+  const evalAt = (raw: string) => calc.evalLoose(raw);
+  const cfNow = ts.cfHist[ts.cfHist.length - 1];
+  const cfPrev = ts.cfHist.length > 1 ? ts.cfHist[ts.cfHist.length - 2] : null;
+  const cfBgAt = (c: number, r: number, v: unknown): string | undefined => {
+    if (!cfNow) return undefined;
+    const now = cfColor(cfNow.rules, c, r, v as never, evalAt);
+    let col = now;
+    const p = prog(f, cfNow.t + Math.max(0, r - 1) * 0.8, 8);
+    if (p < 1) {
+      const before = cfPrev ? cfColor(cfPrev.rules, c, r, v as never, evalAt) : undefined;
+      if (before !== now) col = mixHex(before ?? '#ffffff', now ?? '#ffffff', p);
+    }
+    for (const hd of ts.cfHolds) {
+      if (f < hd.t || f >= hd.until + hd.d) continue;
+      const rg = parseRange(hd.range);
+      if (!rg || c < rg.c0 || c > rg.c1 || r < rg.r0 || r > rg.r1) continue;
+      col = f < hd.until ? hd.color : mixHex(hd.color, now ?? '#ffffff', prog(f, hd.until, hd.d));
+    }
+    return col;
+  };
+
+  const raw0 = (ref: string): string | undefined => st.cells[ref];
+  /** spasi ditandai titik koral (lebar spasi tetap), p = 0..1 muncul */
+  const spaceDots = (txt: string, p: number): ReactNode =>
+    txt.split('').map((ch, i) =>
+      ch === ' ' ? (
+        <span key={i} style={{position: 'relative', whiteSpace: 'pre'}}>
+          {' '}
+          <span style={{position: 'absolute', left: '50%', top: '50%', width: 6, height: 6, marginLeft: -3, marginTop: -2, borderRadius: 3, background: '#f0785a', transform: `scale(${p})`}} />
+        </span>
+      ) : (
+        ch
+      ),
+    );
   const cellNodes: ReactNode[] = [];
   const bgNodes: ReactNode[] = [];
   for (const ref of refs) {
@@ -250,11 +290,18 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
       // (bg '' = hapus warna, kembali ke pita)
       sty = p.r === tbl.r0 ? {...sty, ...base} : {...base, ...sty, bg: sty.bg || base.bg};
     }
+    // conditional formatting menang atas format biasa (seperti Sheets)
+    const cfBg = cfBgAt(p.c, p.r, v);
+    if (cfBg) sty = {...sty, bg: cfBg};
     // angka bergulir (sheet.roll): tampil bergerak dari nilai lama ke nilai sekarang
     let shown = v;
     if (typeof v === 'number')
       for (const rl of ts.rolls)
-        if (rl.from[ref] !== undefined && f < rl.t + rl.d) shown = f < rl.t ? rl.from[ref] : Math.round(rl.from[ref] + (v - rl.from[ref]) * inOut(prog(f, rl.t, rl.d)));
+        if (rl.from[ref] !== undefined && f < rl.t + rl.d) {
+          const x = f < rl.t ? rl.from[ref] : rl.from[ref] + (v - rl.from[ref]) * inOut(prog(f, rl.t, rl.d));
+          // bilangan bulat tetap bulat saat bergulir; pecahan (persen) bergulir halus
+          shown = Number.isInteger(v) && Number.isInteger(rl.from[ref]) ? Math.round(x) : x;
+        }
     const txt = typeof shown === 'number' && sty.fmt ? formatNumber(shown, sty.fmt, opts) : display(shown, opts);
     // baris bertukar tempat (sheet.rowswap): sel bergeser dari baris asalnya
     let swapDy = 0;
@@ -267,6 +314,9 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
       swapDy = (from - i) * lay.rowH * (1 - inOut(prog(f, sw.t, sw.d)));
     }
     const isNum = typeof v === 'number';
+    // sel HYPERLINK: teks biru bergaris bawah (episode Teks)
+    const isLink = !!raw0(ref)?.toUpperCase().startsWith('=HYPERLINK(');
+    if (isLink) sty = {...sty, color: '#1155cc'};
     const align = sty.align ?? (isNum ? 'right' : typeof v === 'boolean' ? 'center' : 'left');
     const anchor = spillAnchor.get(ref);
     const born = anchor && ts.commitAt[anchor] !== undefined ? prog(f, ts.commitAt[anchor] + (spillRows.get(ref) ?? 0) * 5, 10) : 1;
@@ -321,7 +371,9 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
           padding: '0 6px',
           boxSizing: 'border-box',
           overflow: 'visible',
-          whiteSpace: 'nowrap',
+          // teks berspasi ganda/di ujung (hasil copy-paste) tampil apa adanya
+          whiteSpace: typeof shown === 'string' && /^ | $| {2}/.test(shown) ? 'pre' : 'nowrap',
+          textDecoration: isLink ? 'underline' : undefined,
           opacity: born,
           transform: born < 1 || swapDy ? `translateY(${(1 - born) * 6 + swapDy}px)` : undefined,
           zIndex: swapDy ? 2 : undefined,
@@ -335,13 +387,17 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
               <span style={{fontSize: 10, opacity: 0.7}}>▾</span>
             </div>
           </>
+        ) : st.spaces[ref] !== undefined && typeof shown === 'string' && f >= st.spaces[ref] ? (
+          spaceDots(txt, clamp(prog(f, st.spaces[ref], 8)))
         ) : (
           txt
         )}
       </div>,
     );
   }
-  // sel kosong yang punya latar (mis. header)
+  // sel kosong yang punya latar (mis. header). Warna = gaya efektif sel (gaya terakhir menang), jadi `bg: ''` yang
+  // menyusul benar-benar menghapus latar lama (episode Laporan: Grand Total pivot berpindah baris)
+  const bgDone = new Set<string>();
   for (const s of st.styles) {
     const rg = parseRange(s.range);
     if (!rg || !s.style.bg) continue;
@@ -350,8 +406,10 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
     for (let r = rg.r0; r <= rg.r1; r++)
       for (let c = rg.c0; c <= rg.c1; c++) {
         const ref = refStr(c, r);
-        if (st.cells[ref] !== undefined || spillRows.has(ref) || r > lastRow || r < firstRow || colX(tc, c) >= w) continue;
-        bgNodes.push(<div key={`bg-${ref}`} style={abs(colX(tc, c), lay.bodyY + r * lay.rowH, colW(tc, c), lay.rowH, {background: s.style.bg})} />);
+        if (bgDone.has(ref) || st.cells[ref] !== undefined || spillRows.has(ref) || r > lastRow || r < firstRow || colX(tc, c) >= w) continue;
+        bgDone.add(ref);
+        const bg = styleFor(st, ref).bg;
+        if (bg) bgNodes.push(<div key={`bg-${ref}`} style={abs(colX(tc, c), lay.bodyY + r * lay.rowH, colW(tc, c), lay.rowH, {background: bg})} />);
       }
   }
 
@@ -487,12 +545,15 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
           {/* sorotan SVG (sheet.mark): kotak yang digambar masuk, ikut baris yang bergeser, pil kecil di kanan */}
           {ts.marks.map((m, i) => {
             if (f < m.t || f >= m.t + m.d) return null;
-            const r = cellRectL(tc, m.range);
-            let y = r.y;
+            const r0 = cellRectL(tc, m.range);
+            let r = r0;
             if (m.from) {
+              // sorotan bergerak/melebar dari rentang asal ke rentang tujuan
               const rf = cellRectL(tc, m.from);
-              y = rf.y + (r.y - rf.y) * inOut(prog(f, m.t, Math.max(1, m.move ?? 1)));
+              const q = inOut(prog(f, m.t, Math.max(1, m.move ?? 1)));
+              r = {x: rf.x + (r0.x - rf.x) * q, y: rf.y + (r0.y - rf.y) * q, w: rf.w + (r0.w - rf.w) * q, h: rf.h + (r0.h - rf.h) * q};
             }
+            const y = r.y;
             const pad = 3;
             const bw = r.w + pad * 2;
             const bh = r.h + pad * 2;
@@ -665,8 +726,28 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
             </div>
           );
         })()}
+      {/* pratinjau tautan (sheet.linkpop, episode Teks) */}
+      {st.linkpop &&
+        (() => {
+          const L = st.linkpop;
+          const r = linkPopRect(tc, L.ref);
+          return (
+            <div style={{...abs(r.x, r.y - st.scroll, r.w, r.h), background: '#fff', borderRadius: 10, boxShadow: '0 4px 18px rgba(0,0,0,0.26)', zIndex: 21, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', boxSizing: 'border-box', fontFamily: F.roboto, opacity: L.p, transform: `translateY(${(1 - L.p) * -4}px)`}}>
+              <div style={{width: 24, height: 24, borderRadius: 12, background: '#e8f0fe', color: '#1a73e8', fontSize: 15, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>⊕</div>
+              <div style={{flex: 1, minWidth: 0}}>
+                <div style={{fontSize: 13.5, color: '#1155cc', textDecoration: L.hover ? 'underline' : 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', background: L.hover ? '#e8f0fe' : 'transparent', borderRadius: 4, padding: '1px 3px'}}>{L.url.replace(/^https:\/\//, '')}</div>
+                <div style={{fontSize: 11.5, color: '#5f6368', marginTop: 2, paddingLeft: 3}}>{L.url.split('/')[2]}</div>
+              </div>
+              <div style={{color: '#5f6368', fontSize: 14, letterSpacing: 8, flexShrink: 0}}>⧉✎</div>
+            </div>
+          );
+        })()}
       {/* pivot table: panel editor, pemilih field, filter, dialog Create, menu klik kanan */}
       {(st.pv || st.pvPick || st.pvFilter || st.pvDialog || st.ctx || st.colFilter) && <PivotLayer cfg={cfg} st={st} tc={tc} w={w} h={h} f={f} />}
+      {/* kerja tim (episode ManualVsRumus): Share, Version history, proteksi, riwayat edit, kolaborator */}
+      {(st.share || st.versions || st.protect || st.edithist || st.collabs.length > 0) && <TeamLayer cfg={cfg} st={st} tc={tc} w={w} h={h} />}
+      {/* panel Conditional format rules (episode Warna) */}
+      {st.cfp && <CfLayer cfg={cfg} st={st} w={w} h={h} />}
       {st.dialog && (
         <div style={{...abs(0, 0, w, h), background: `rgba(0,0,0,${0.32 * st.dialog.p})`, zIndex: 30}}>
           {(() => {

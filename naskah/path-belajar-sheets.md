@@ -31,11 +31,11 @@ Centang (`- [x]`) bila **video episode sudah dirender**. Tahap terakhir ditulis 
 - [x] **Long 1 (YouTube): Sheet input anti-salah** (L1-1 → L1-3): produksi, render pertama tanpa musik (episode Antisalah, `out/antisalah-16x9.mp4`, 9:47, revisi 1; [naskah](long-1-sheet-input-anti-salah.md))
 - [x] L1-4 Pivot table: produksi dari rekaman user (suara + wajah), render pertama tanpa musik (episode `Pivot`, `out/pivot-9x16.mp4`, 1:31, [l1-4-pivot.md](l1-4-pivot.md))
 - [x] L1-5 QUERY: suara Achird + 4 meme, tanpa musik (episode `Query`, `out/query-9x16.mp4`, 1:47, [l1-5-query.md](l1-5-query.md))
-- [ ] L1-6 Format bersyarat: naskah draf ([l1-6-format-bersyarat.md](l1-6-format-bersyarat.md))
-- [ ] **Long 2 (YouTube): Dari data ke laporan** (L1-4 → L1-6)
-- [ ] L1-7 Tanggal dan hari kerja: naskah draf ([l1-7-hari-kerja.md](l1-7-hari-kerja.md))
-- [ ] L1-8 Teks, berbagi, dan proteksi
-- [ ] *Long 3 (opsional): Tanggal, teks, dan kerja tim* (L1-7 → L1-8)
+- [x] L1-6 Format bersyarat: suara Achird + 3 meme, tanpa musik, sudah diunggah (episode `Warna`, `out/warna-9x16.mp4`, 1:41, [l1-6-format-bersyarat.md](l1-6-format-bersyarat.md))
+- [x] **Long 2 (YouTube): Dari data ke laporan** (L1-4 → L1-6): episode `Laporan`, dirender 28 Nov 2026 (`out/laporan-16x9.mp4`, 15:26; bab di `out/laporan-chapters.txt`) ([long-2-dari-data-ke-laporan.md](long-2-dari-data-ke-laporan.md))
+- [x] L1-7 Tanggal dan hari kerja: suara Achird + 4 meme, tanpa musik, sudah diunggah (episode `HariKerja`, `out/harikerja-9x16.mp4`, 1:51, [l1-7-hari-kerja.md](l1-7-hari-kerja.md))
+- [x] L1-8 Teks rapi (TRIM, PROPER, REGEXREPLACE, HYPERLINK wa.me, UNIQUE): suara Achird + 3 meme, tanpa musik (episode `Teks`, `out/teks-9x16.mp4`, ±2:08, [l1-8-teks-berantakan.md](l1-8-teks-berantakan.md)); berbagi & proteksi belum dibuat
+- [x] **Long 3 (YouTube): Manual vs Rumus** (L1-7 → L1-8 + berbagi & proteksi), tutorial to the point dengan pembanding cara manual: dirender 29 Nov 2026, 11:01 ([long-3-manual-vs-rumus.md](long-3-manual-vs-rumus.md), episode `ManualVsRumus`)
 
 **A. HR & Admin** (0/8)
 - [ ] A1 Database karyawan
@@ -178,6 +178,35 @@ Aturan membuat long:
 - **Satu dataset yang berkesinambungan.** Long 1 memakai dunia Kopi Senja dari L1-1 (penjualan per bulan) dan L1-2 (input harian tiga cabang). Long 2 melanjutkan data hasil long 1, supaya penonton melihat file yang sama terus tumbuh.
 - Rumus dan data tetap ditulis satu kali di `data.ts`. Data Reels yang cocok boleh diimpor ulang, tidak perlu disalin.
 - Di akhir setiap long, arahkan penonton ke langkah berikutnya: long 1 → long 2, long 2 → pilih satu jalur job.
+
+### Kriteria long YouTube yang berpeluang viral (berlaku mulai long berikutnya)
+
+Disusun 29 Nov 2026 dari riset format Long 3 (sumber di [long-3-manual-vs-rumus.md](long-3-manual-vs-rumus.md), bagian *Dasar riset format*) dan masukan user selama Long 1–3. Tutorial YouTube paling banyak ditonton orang yang datang dari **pencarian**. Mereka sudah tahu apa yang dicari, jadi long harus **to the point**, beda dengan Reels yang bercerita dulu. Sumber riset kebanyakan blog kreator, bukan data resmi YouTube, jadi kriteria ini dicek ulang dengan YouTube Studio setiap kali long tayang.
+
+**Wajib ada**
+- **Judul berisi kata yang dicari orang, ditambah hasil atau pertentangan.** Contoh: "Hitung hari kerja otomatis di Google Sheets (tanpa kalender)" atau "Manual vs Rumus". Thumbnail memperlihatkan hasil akhir dengan tulisan 2–4 kata yang besar. Judul dan thumbnail harus saling melengkapi, jangan sama persis.
+- **Hasil akhir tampil di 30 detik pertama.** Hook menunjukkan file jadinya dan 2–3 hal yang akan dibuat, lalu **materi mulai paling lambat detik ±30**. YouTube menilai intro dari penonton yang bertahan setelah 30 detik.
+- **Satu proyek, satu file yang terus tumbuh.** Penonton pulang membawa file yang bisa langsung dipakai. Angka yang sama muncul lagi di bab berikutnya, misalnya Kafe Teras 24 → 28 Des, lalu ketimpa, lalu dikunci.
+- **Bab yang judulnya kata pencarian.** Tiap bab ±2–4 menit dan bisa ditonton sendiri. Deskripsi berisi daftar bab berstempel waktu: mulai 0:00, minimal 3 bab, masing-masing ≥ 10 detik (dibuat dengan skrip `scripts/chapters-<ep>.ts`).
+- **Umpan bagian berikutnya tiap ±2–3 menit.** Satu kalimat atau satu visual yang menahan penonton, misalnya skor sementara, "tunggu dulu, file rumus paling sering rusak di sini", atau error yang belum dijawab.
+- **Penjelasan detail, tidak dipangkas:** kenapa caranya begitu, kesalahan umum (contoh: tanggal masih teks, lupa `$`, `#VALUE!`), dan cara mengecek hasilnya. Ini yang membuat video disimpan dan dibagikan.
+- **Layar selalu bergerak.** Tiap ±5–10 detik ada perubahan: kamera mendekat, sorotan sel, klik, atau kartu teks. Tidak ada layar diam lebih dari ±8 detik, dan subtitle maksimal 6 kata per baris.
+- **Ada pembuktian di akhir:** data baru masuk, lalu semuanya terisi atau terkunci sendiri. Setelah itu rangkuman 3 poin dan CTA berupa **satu pertanyaan** untuk komentar, ditambah arahan ke video berikutnya (end screen).
+
+**Tidak boleh ada**
+- **Meme.** Klip film dan serial berisiko kena Content ID (monetisasi dialihkan atau suara dibisukan), dan bagi penonton dari pencarian meme memutus alur. Ritme diganti dengan papan skor atau timer, sorotan "salah → benar", SFX kecil, perpindahan kamera, dan adegan ilustrasi (`illus`). Long 1–3 masih memakai meme; mulai long berikutnya tidak.
+- Intro panjang, logo atau bumper channel, "halo guys, balik lagi", cerita tokoh sebelum materi, dan peta jalan yang berdiri sendiri. Peta cukup diucapkan sekilas di hook.
+- Bagian penambal durasi. Panjang video mengikuti isi (±8–15 menit); bonus yang paling lemah dipangkas lebih dulu.
+- Layar hook yang penuh tulisan (user menolak). Hook harus visual.
+- Angka atau klaim tanpa dasar. Waktu "manual vs rumus" diberi label *ilustrasi*, data diberi label fiktif, dan klaim fitur dicek di bagian cek fakta naskah.
+
+**Cek setelah tayang (YouTube Studio, 7 dan 28 hari)**
+- CTR thumbnail dan sumber trafik (*YouTube search* vs *Browse/Suggested*).
+- Grafik retensi: berapa persen yang masih menonton setelah 30 detik, dan di menit berapa terjadi penurunan tajam. Bab yang bikin penonton pergi ditulis ulang atau dipangkas di long berikutnya.
+- Rata-rata durasi tonton, dibandingkan antar-long (Long 2 intro 1:04 vs Long 3 intro ±26 detik).
+- Komentar: pertanyaan penonton jadi bahan Reels atau long berikutnya.
+
+**Daftar periksa naskah long sebelum produksi:** judul + thumbnail berisi kata pencarian · hasil akhir < 30 dtk · materi mulai ≤ 30 dtk · bab 2–4 mnt dengan judul kata pencarian · umpan tiap 2–3 mnt · kesalahan umum + cara cek di tiap bab · tanpa meme · pembuktian dengan data baru · CTA satu pertanyaan + video berikutnya · daftar bab di deskripsi.
 
 ---
 

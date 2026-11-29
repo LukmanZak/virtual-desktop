@@ -7,12 +7,12 @@ Ini modul keenam Level 1 "Fondasi Kerja" di [path-belajar-sheets.md](path-belaja
 | | |
 |---|---|
 | Format | **9:16 portrait** (1080×1920). Kamera zoom ke bagian virtual desktop yang sedang dipakai |
-| Durasi | 168 kata. Dengan kecepatan Achird di L1-5 (±1,9 kata/dtk), narasinya ±88 dtk. Ditambah 3 meme (±5,8 dtk) dan jeda visual, totalnya **±1:40** |
+| Durasi | 168 kata. Dengan kecepatan Achird di L1-5 (±1,9 kata/dtk), narasinya ±88 dtk. Ditambah 3 meme (±6,9 dtk) dan jeda visual, totalnya **±1:40** |
 | Suara | **Achird** (TTS Gemini), tanpa wajah, gaya `voice.json` sama dengan `Query`. Bos tampil sebagai ilustrasi `ilus-bos` (tata letak portrait). Saat meme tampil, narasi **berhenti** dan yang terdengar suara asli meme |
-| Meme | **3 sisipan** dari `naskah/meme/`, dipilih dari suasana adegan: kewalahan (hook), panik karena merah semua (rehook), takjub karena baris berubah sendiri (jawaban). Meme pertama tayang di **detik ±3**. Detailnya di bagian *Meme* |
+| Meme | **3 sisipan** dari `naskah/meme/`, dipilih dari suasana adegan: kewalahan (hook), kena mental karena merah semua (rehook), takjub karena baris berubah sendiri (jawaban). Meme pertama tayang di **detik ±3**. Detailnya di bagian *Meme* |
 | Kasus | File Kopi Senja yang sama dengan L1-4 dan L1-5. Tab baru `Target`: target omzet **Oktober 2026** per cabang per menu (15 baris). Kolom omzet dihitung dari tab `Data`. Waktunya Sabtu 31 Okt 2026 pagi, saat data baru sampai 30 Okt. Bos bertanya **"yang belum tembus target mana?"**. Sore harinya penjualan 31 Okt ditempel (15 baris, sama dengan L1-5) |
 | Aplikasi di layar | Chrome + Google Sheets saja |
-| Struktur | Hook (+ meme *Explosion*) → Tanya/tunda → Bongkar (aturan nilai, satu sel) → Rehook (custom formula, merah semua, + meme *No, God, please no*) → Bongkar (kunci `$`) → Bongkar (aturan hijau) → Jawaban (data sore masuk, baris berubah hijau sendiri, + meme *Oh my God, wow*) → Pelajaran → CTA |
+| Struktur | Hook (+ meme *Explosion*) → Tanya/tunda → Bongkar (aturan nilai, satu sel) → Rehook (custom formula, merah semua, + meme *Emotional damage*) → Bongkar (kunci `$`) → Bongkar (aturan hijau) → Jawaban (data sore masuk, baris berubah hijau sendiri, + meme *Oh my God, wow*) → Pelajaran → CTA |
 | Beda dengan episode lain | L1-4 dan L1-5 **menghitung** laporan. Episode ini **menampilkan** laporan supaya jawabannya terlihat tanpa dibaca. Kesalahan yang paling sering terjadi, yaitu lupa `$` di custom formula, sengaja dijadikan rehook |
 
 **Ide besar:** conditional formatting = aturan warna yang ikut berubah saat angkanya berubah. Aturan biasa mewarnai **satu sel**. Untuk mewarnai **satu baris penuh** dipakai custom formula, dan kolom yang dicek dikunci dengan `$`. Benang merahnya adalah **warna tabel Target**:
@@ -86,7 +86,7 @@ Waktu perkiraan dari kecepatan Achird di L1-5 (±1,9 kata/dtk) ditambah jeda kec
 | 3 | 10 dtk | BONGKAR | Namanya conditional formatting. Blok kolom Capaian, klik Format, Conditional formatting. Pilih less than, seratus persen, warna merah. | Format → Conditional formatting (bawah) → less than 100% (bawah) | Seret E2:E16 → menu **Format** → **Conditional formatting** (label menu sudah ada di `Format`). Panel *Conditional format rules* terbuka di kanan: *Apply to range* `E2:E16`, dropdown *Format cells if…* → **Less than**, nilai `100%`, *Formatting style* isi koral. Kamera pindah ke tabel: **8 sel Capaian** menyala koral |
 | 3b | 3 dtk | BONGKAR | Tapi bos maunya satu baris penuh, bukan cuma angkanya. | Satu baris penuh (atas) | Tabel penuh; sel koral di kolom E diberi sorotan, lalu sorotan tipis melebar ke seluruh baris (petunjuk, bukan hasil) |
 | 4a | 7 dtk | REHOOK | Blok seluruh tabel, ganti ke custom formula: sama dengan E2 kurang dari seratus persen. Lho, kok merah semua? | Custom formula (bawah) → Lho? (atas) | Di panel: *Apply to range* diganti `A2:E16`, dropdown → **Custom formula is**, diketik `=E2<100%`. Kamera mundur ke tabel: **seluruh kolom B–E merah**, kolom A merah hanya di 8 baris yang memang belum tembus |
-| M2 | 2,2 dtk | MEME (panik) | — *(suara meme: "No, God, please no… NOOO!")* | — | **The Office, *No, God, please no*** (`office.mp4` yang sudah dipotong untuk episode Query, 2,2 dtk). Panik melihat seluruh laporan merah |
+| M2 | 3,3 dtk | MEME (kena mental) | — *(suara meme: "Emotional damage!")* | — | **Steven He, *Emotional damage*** (`vlipsy-steven-he-emotional-damage`), klip utuh 3,3 dtk. Kena mental melihat seluruh laporan merah |
 | 4b | 8 dtk | BONGKAR | Rumusnya ikut geser ke kanan. Kolom B ngecek kolom F, yang kosong. Kunci kolomnya pakai dolar: dolar E2. | Rumus ikut geser (atas) → $ = kunci kolom (bawah) | Kartu rumus kecil (cap style `code`) di atas sel B2: `=E2<100%` berubah menjadi `=F2<100%` dengan panah geser ke kolom F yang kosong (kolom F disorot lavender). Kembali ke panel: kursor menyisipkan `$`, jadi `=$E2<100%`. Tabel: hanya **8 baris** merah penuh |
 | 5 | 6 dtk | BONGKAR | Tambah satu aturan lagi: lebih dari sama dengan seratus persen, warna hijau. | + aturan hijau (bawah) | Panel: **Add another rule**, `=$E2>=100%`, isi mint. Kamera mundur ke tabel: **7 baris mint, 8 koral**, berselang-seling di ketiga cabang |
 | 6a | 6 dtk | JAWABAN | Sorenya, penjualan hari ini masuk. Matcha Latte Jakarta tembus target. Barisnya hijau sendiri! | +15 baris (atas) → Hijau sendiri! (atas) | Jam bilah menu *Sab 17.30* (`clock`). Tab `Data` digulir ke bawah, 15 baris 31/10/2026 ditempel (`sheet.paste`, sama dengan L1-5). Kembali ke `Target` (`goTab`): angka Omzet bergulir naik, Capaian Matcha Latte Jakarta 96,8% → **100,6%**, baris berganti koral → mint. Sorotan hijau di baris itu. Kursor diam di luar tabel |
@@ -95,7 +95,7 @@ Waktu perkiraan dari kecepatan Achird di L1-5 (±1,9 kata/dtk) ditambah jeda kec
 | 7 | 7 dtk | PELAJARAN | Jadi, aturan biasa buat satu sel. Mau satu baris penuh? Custom formula, kolomnya dikunci pakai dolar. | Satu sel vs satu baris (atas) | Latar krem (`kinbg`). Dua kartu berdampingan: *Less than 100%* → satu sel koral; `=$E2<100%` → satu baris koral, dengan `$` disorot butter |
 | 8 | 7 dtk | CTA | Next: ngitung hari kerja tanpa buka kalender, libur Natal ikut dihitung. Follow biar nggak ketinggalan! | Next: hari kerja (atas) → Follow (atas) | Kalender kecil Desember 2026 muncul di atas tabel, tanggal 24 dan 25 bertanda merah (pengantar L1-7, belum dijelaskan caranya). Lalu latar krem, judul *Follow*, Lottie `lonceng` |
 
-**Hitungan kata:** 8 + 17 + 19 + 17 + 9 + 18 + 18 + 12 + 13 + 6 + 16 + 15 = **168 kata**, ditambah ±5,8 dtk meme.
+**Hitungan kata:** 8 + 17 + 19 + 17 + 9 + 18 + 18 + 12 + 13 + 6 + 16 + 15 = **168 kata**, ditambah ±6,9 dtk meme.
 
 Jika durasinya lewat ±1:45 setelah TTS, pangkas dengan urutan ini:
 1. Adegan 1b: buang "sambil berdoa nggak ada yang kelewat". Hemat 5 kata.
@@ -111,19 +111,19 @@ Ada tiga sisipan, kira-kira satu tiap 30 detik. Pilihannya mengikuti suasana ade
 | Suasana | Meme |
 |---|---|
 | kewalahan, kepala mau meledak | *Explosion* |
-| panik / ngeri | The Office *No, God, please no* |
+| kena mental | Steven He *Emotional damage* |
 | takjub | Azonto *Oh my God, wow* |
 | (cadangan) konyol, salah sendiri | Naked Gun tepuk jidat |
 
 | # | Saat | Klip (`naskah/meme/`) | Durasi dipakai | Suasana |
 |---|---|---|---|---|
 | M1 | Hook, detik ±3,0–4,6, setelah pertanyaan bos | `vlipsy-jos-bantes-explosion-meme-9K8CxpwL.mp4` | 1,6 dtk (utuh) | Kewalahan: 15 baris angka dan bos menunggu |
-| M2 | Rehook, setelah "Lho, kok merah semua?" | `vlipsy-the-office-no-god-please-no-6FjfMTG8.mp4` | ±2,2 dtk (potongan teriakan yang sama dengan Query) | Panik: seluruh laporan merah |
+| M2 | Rehook, setelah "Lho, kok merah semua?" | `vlipsy-steven-he-emotional-damage-rpR7jb3L.mp4` | 3,3 dtk (utuh) | Kena mental: seluruh laporan merah |
 | M3 | Adegan 6, setelah "Barisnya hijau sendiri!" | `vlipsy-azonto-ghost-oh-my-god-wow-tLKt74zE.mp4` | ±2,0 dtk (potongan "wow" yang sama dengan Query) | Takjub: baris berganti warna tanpa disentuh |
 
-**Catatan pengulangan:** M2 dan M3 sudah dipakai di L1-5. Bila ingin semuanya baru, M2 bisa diganti **Naked Gun tepuk jidat** (suasananya jadi "konyol, salah sendiri" karena lupa `$`), dan M3 bisa diganti ***A Few Moments Later*** di peralihan pagi ke sore (suasananya jadi "lompat waktu", bukan takjub).
+**Catatan pengulangan:** M3 sudah dipakai di L1-5. Bila ingin semuanya baru, M3 bisa diganti ***A Few Moments Later*** di peralihan pagi ke sore (suasananya jadi "lompat waktu", bukan takjub).
 
-Tampilan meme sama dengan episode Query: latar hitam, klip landscape 1080×541 di tengah, tanpa tulisan, tanpa subtitle, tanpa transisi dan SFX, watermark Vlipsy dipangkas, dan suaranya 1 dB di bawah narasi lalu ikut masterisasi −14 LUFS. *Explosion* belum punya potongan di `public/video/meme/`, jadi perlu ditambahkan ke `scripts/meme.mjs` (utuh, 1,65 dtk).
+Tampilan meme sama dengan episode Query: latar hitam, klip landscape 1080×541 di tengah, tanpa tulisan, tanpa subtitle, tanpa transisi dan SFX, watermark Vlipsy dipangkas, dan suaranya 1 dB di bawah narasi lalu ikut masterisasi −14 LUFS. *Explosion* dan *Emotional damage* belum punya potongan di `public/video/meme/`, jadi perlu ditambahkan ke `scripts/meme.mjs` (keduanya utuh: 1,65 dtk dan 3,28 dtk; *Emotional damage* berukuran 854×480, jadi diskalakan ke lebar 1080 seperti klip lain).
 
 ## Sorotan dan ilustrasi
 
@@ -159,7 +159,7 @@ Perilaku di bawah ditulis dari pengetahuan dan bantuan Google; **belum diuji di 
 - **Mesin rumus:** literal persen (`100%`), `DATE` atau kriteria tanggal untuk SUMIFS bulan Oktober (`DATE` juga dibutuhkan L1-7).
 - **Uji (`test/format-bersyarat.test.ts`):** Omzet = SUMIFS per baris; tepat 8 merah/7 hijau pagi dan 7/8 sore; hanya Matcha Latte Jakarta yang berganti; `=E2<100%` tanpa `$` mewarnai seluruh B–E; tidak ada capaian 100,0%. Uji tata letak seperti episode Query (panel kanan, judul bawah).
 - **Data:** pakai ulang `SALES` dan `pastes` 31 Okt dari episode Query; tab `Target` ditulis sekali di `src/episodes/<slug>/data.ts`.
-- **Meme:** tambah *Explosion* ke `scripts/meme.mjs`; pakai ulang `office.mp4` dan `wow.mp4`.
+- **Meme:** tambah *Explosion* dan *Emotional damage* ke `scripts/meme.mjs`; pakai ulang `wow.mp4`.
 - **Slug episode:** usul `Warna`, portrait saja, `layoutCheck: true`, `hideDock: true`, `clock: 'Sab 08.10'`.
 
 ## Catatan suara (Achird)
@@ -198,7 +198,7 @@ Laporan kamu paling butuh warna di kolom apa? Tulis di komen 👇
 Simpan biar nggak nyari lagi.
 
 Seri Fondasi Kerja Google Sheets, eps 6 · data fiktif
-Meme: Jos Bantes, The Office (NBC), Azonto Ghost · via Vlipsy
+Meme: Jos Bantes, Steven He, Azonto Ghost · via Vlipsy
 
 #googlesheets #spreadsheet #tipskerja #conditionalformatting #adminkantor
 ```
@@ -211,7 +211,7 @@ Meme: Jos Bantes, The Office (NBC), Azonto Ghost · via Vlipsy
 ## Yang perlu Anda putuskan saat review
 
 1. **Skala warna (color scale)** ada di path belajar, tetapi tidak masuk naskah ini supaya alurnya tetap satu benang (satu sel → satu baris). Usul saya: pindahkan ke **Long 2** sebagai heatmap pivot cabang × bulan, karena di sana sel Jakarta Februari dari L1-4 langsung terlihat paling pucat. Bila tetap ingin di Reels ini, sisipkan adegan 5b (±5 dtk): "Mau gradasi? Pilih color scale: makin hijau, makin dekat target." di kolom Capaian.
-2. **Meme:** *Explosion* di hook, lalu *No, God, please no* dan *Oh my God, wow* yang sudah tampil di L1-5. Tetap begini, atau M2/M3 diganti tepuk jidat dan *A Few Moments Later* supaya tidak berulang?
+2. **Meme:** *Explosion* di hook, *Emotional damage* di rehook, lalu *Oh my God, wow* yang sudah tampil di L1-5. Tetap begini, atau M3 diganti *A Few Moments Later* supaya tidak berulang?
 3. **Rehook "merah semua"** bergantung pada perilaku sel kosong (🟡). Bila uji menunjukkan gejalanya "cuma kolom pertama", rehook-nya tetap jalan dengan kalimat lain. Setuju diuji dulu sebelum produksi?
 4. **Payoff data sore** mengulang pola L1-5 (data 31 Okt ditempel, laporan ikut berubah). Pola ini sengaja dipakai sebagai benang file yang sama. Atau payoff-nya diganti bos yang langsung menunjuk baris merah tanpa menunggu sore?
 5. **CTA** mengarah ke L1-7 ("hitung hari kerja, libur Natal ikut dihitung"). Setuju?

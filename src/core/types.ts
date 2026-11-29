@@ -22,7 +22,7 @@ export interface Ev {
   [key: string]: any;
 }
 
-export type AppType = 'sheets' | 'docs' | 'script' | 'drive' | 'excel' | 'gmail';
+export type AppType = 'sheets' | 'docs' | 'script' | 'drive' | 'excel' | 'gmail' | 'web';
 
 export interface AppDef {
   id: string;

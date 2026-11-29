@@ -13,6 +13,12 @@ Atas pilihan pemilik proyek (25 Nov 2026), video memakai **logo resmi**. Berkas 
 | `chrome.svg` | File:Google_Chrome_icon_(February_2022).svg |
 | `excel.svg` | File:Microsoft_Office_Excel_(2019–present).svg |
 | `gmail.svg` | File:Gmail_icon_(2020).svg (diunduh 25 Nov 2026 untuk episode Senin; logo juga merek dagang Google) |
+| `chat.svg` | gambar sendiri (balon obrolan generik, episode Laporan); bukan logo aplikasi chat mana pun |
+| `wa-web.svg` | gambar sendiri (balon obrolan hijau generik, ikon tab WhatsApp Web episode Teks); **bukan** logo resmi WhatsApp |
+
+Tampilan WhatsApp Web di episode Teks (`src/apps/web/WaWeb.tsx`) adalah **tiruan kode** atas permintaan pemilik proyek (28 Nov 2026): tata letak dan warna menyerupai WhatsApp Web tema terang (rail ikon, daftar chat, panel chat bermotif, pemberitahuan enkripsi, kolom ketik), ikon digambar sendiri, tanpa logo resmi; nama "WhatsApp" hanya di judul tab. WhatsApp adalah merek dagang Meta. Nomor dan kontak fiktif.
+
+Ikon file di desktop (episode Laporan: lembar Sheets, PDF, gambar) digambar sendiri di `src/desktop/Desktop.tsx` (`FileGlyph`), bukan logo resmi.
 
 Tidak dipakai sama sekali: logo Apple dan ikon Finder (menu bar memakai kotak putih polos; dock memakai ikon Folder/Terminal/Pengaturan gambar sendiri di `src/desktop/icons.tsx`).
 
@@ -59,6 +65,13 @@ Diunduh pemilik proyek dari [Vlipsy](https://vlipsy.com) ke `naskah/meme/`, dipo
 | `facepalm.mp4` | `vlipsy-naked-gun-33-13-forehead-slap-aI8nvyjk.mp4` | *The Naked Gun 33⅓* (Paramount), tepuk jidat | utuh (2,0 dtk) |
 | `moments.mp4` | `vlipsy-spongebob-squarepants-a-few-moments-later-YvbfprNp.mp4` | *SpongeBob SquarePants* (Nickelodeon), "A Few Moments Later" | utuh (1,86 dtk) |
 | `wow.mp4` | `vlipsy-azonto-ghost-oh-my-god-wow-tLKt74zE.mp4` | Azonto Ghost, "Oh my God, wow" | 0,40–3,95 dtk |
+| `explosion.mp4` (episode Warna) | `vlipsy-jos-bantes-explosion-meme-9K8CxpwL.mp4` | Jos Bantes, *Explosion* | utuh (1,65 dtk) |
+| `damage.mp4` (episode Warna) | `vlipsy-steven-he-emotional-damage-rpR7jb3L.mp4` | Steven He, "Emotional damage" | utuh (3,28 dtk) |
+| `hehe.mp4` (episode Hari Kerja) | `vlipsy-he-he-boy-meme-ysoXCR1t.mp4` | Ainsley Harriott (BBC), "He he boy" | utuh (1,02 dtk) |
+| `cheer.mp4` (episode Hari Kerja) | `vlipsy-despicable-me-minions-cheer-Ox7XRguT.mp4` | *Despicable Me* (Illumination), minion bersorak | 0–2,5 dtk |
+| `ron.mp4` (episode Teks) | `vlipsy-parks-and-recreation-ron-throws-computer-in-the-trash-HQ8wdfjM.mp4` | *Parks and Recreation* (NBC), Ron membuang komputer | 1,4–4,4 dtk |
+| `whoru.mp4` (episode Teks) | `vlipsy-you-on-kazoo-who-are-you-kPRpOFg5.mp4` | *You on Kazoo!* (Kazoo Kid), "Wait a minute... who are you?" | 1,6–5,5 dtk |
+| `panda.mp4` (episode Teks) | `vlipsy-kung-fu-panda-3-think-i-just-peed-a-little-csmzBG9Z.mp4` | *Kung Fu Panda 3* (DreamWorks), "I think I just peed a little" | utuh (4,12 dtk) |
 
 ## Wallpaper
 

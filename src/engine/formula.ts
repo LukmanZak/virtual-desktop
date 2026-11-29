@@ -23,7 +23,84 @@ export interface Opts {
   sheet?: string;
   /** tabel bernama (Format → Convert to table): nama -> sheet dan rentang termasuk baris kepala. `Nama[Kolom]` = isi kolom itu tanpa kepala. */
   tables?: Record<string, {sheet: string; range: string}>;
+  /** teks `dd/mm/yyyy` di sel dibaca sebagai tanggal (angka seri seperti Sheets: 1 = 31/12/1899). Bawaan: mati. */
+  dates?: boolean;
+  /** nilai TODAY() (angka seri), dibekukan per episode supaya animasi tetap fungsi dari frame */
+  today?: number;
 }
+
+// ---- tanggal sebagai angka seri (0 = 30/12/1899, seperti Sheets); aritmetika murni, tanpa objek Date
+const civil = (y: number, m: number, d: number): number => {
+  // jumlah hari sejak 1970-01-01 (algoritma days_from_civil, kalender Gregorian proleptik)
+  const yy = m <= 2 ? y - 1 : y;
+  const era = Math.floor(yy / 400);
+  const yoe = yy - era * 400;
+  const doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+  const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+  return era * 146097 + doe - 719468;
+};
+const EPOCH = civil(1899, 12, 30);
+/** angka seri tanggal; bulan/hari di luar rentang digulirkan seperti DATE() Sheets (bulan 13 = Januari tahun depan) */
+export const dateSerial = (y: number, m: number, d: number): number => {
+  const mm = m - 1;
+  const y2 = y + Math.floor(mm / 12);
+  const m2 = (((mm % 12) + 12) % 12) + 1;
+  return civil(y2, m2, 1) - EPOCH + d - 1;
+};
+/** tahun, bulan (1-12), tanggal dari angka seri */
+export const serialYmd = (n: number): {y: number; m: number; d: number} => {
+  const z = Math.floor(n) + EPOCH + 719468;
+  const era = Math.floor(z / 146097);
+  const doe = z - era * 146097;
+  const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+  const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+  const mp = Math.floor((5 * doy + 2) / 153);
+  const d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+  const m = mp + (mp < 10 ? 3 : -9);
+  return {y: era * 400 + yoe + (m <= 2 ? 1 : 0), m, d};
+};
+/** hari dalam minggu: 0 = Minggu ... 6 = Sabtu */
+export const weekday = (n: number): number => (((Math.floor(n) + 6) % 7) + 7) % 7;
+const daysIn = (y: number, m: number) => dateSerial(y, m + 1, 1) - dateSerial(y, m, 1);
+/** `dd/mm/yyyy` -> angka seri; null bila bukan tanggal yang sah */
+export const parseDmy = (s: string): number | null => {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s.trim());
+  if (!m) return null;
+  const d = +m[1];
+  const mo = +m[2];
+  const y = +m[3];
+  if (mo < 1 || mo > 12 || d < 1 || d > daysIn(y, mo)) return null;
+  return dateSerial(y, mo, d);
+};
+export const fmtDmy = (n: number): string => {
+  const {y, m, d} = serialYmd(n);
+  return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+};
+/** kode akhir pekan WORKDAY.INTL / NETWORKDAYS.INTL -> libur per hari (indeks 0 = Minggu); null bila tidak sah */
+const weekendMask = (w: V): boolean[] | null => {
+  const mask = [false, false, false, false, false, false, false];
+  if (w === undefined) w = 1;
+  if (typeof w === 'string') {
+    if (!/^[01]{7}$/.test(w) || w === '1111111') return null;
+    // urutan teks: Senin .. Minggu
+    for (let i = 0; i < 7; i++) if (w[i] === '1') mask[(i + 1) % 7] = true;
+    return mask;
+  }
+  if (typeof w !== 'number') return null;
+  if (w >= 1 && w <= 7) {
+    // 1 = Sabtu+Minggu, 2 = Minggu+Senin, ..., 7 = Jumat+Sabtu
+    const a = (w + 5) % 7;
+    mask[a] = true;
+    mask[(a + 1) % 7] = true;
+    return mask;
+  }
+  if (w >= 11 && w <= 17) {
+    // 11 = Minggu saja, 12 = Senin saja, ..., 17 = Sabtu saja
+    mask[(w - 11) % 7] = true;
+    return mask;
+  }
+  return null;
+};
 
 const TABLE_REF_RE = /([A-Za-z_][A-Za-z0-9_]*)\[([^\]]+)\]/g;
 
@@ -130,7 +207,7 @@ const tokenize = (src: string, opts: Opts): Tok[] => {
       i += 2;
       continue;
     }
-    if ('+-*/^&=<>'.includes(ch)) {
+    if ('+-*/^&=<>%'.includes(ch)) {
       out.push({k: 'op', s: ch});
       i++;
       continue;
@@ -200,12 +277,21 @@ const parse = (src: string, opts: Opts): Node => {
     }
     return bad();
   };
+  /** persen pascafiks: 100% = 1 (seperti Sheets) */
+  const postfix = (): Node => {
+    let x = primary();
+    while (peek().k === 'op' && peek().s === '%') {
+      eat();
+      x = {t: 'bin', op: '/', l: x, r: {t: 'num', v: 100}};
+    }
+    return x;
+  };
   const unary = (): Node => {
     if (peek().k === 'op' && (peek().s === '-' || peek().s === '+')) {
       const op = eat().s;
       return {t: 'un', op, x: unary()};
     }
-    return primary();
+    return postfix();
   };
   const pow = (): Node => {
     let l = unary();
@@ -264,7 +350,7 @@ const astOf = (raw: string, opts: Opts): Node => {
   return n;
 };
 
-const ARRAY_FNS = new Set(['FILTER', 'SORT', 'SORTN', 'QUERY']);
+const ARRAY_FNS = new Set(['FILTER', 'SORT', 'SORTN', 'QUERY', 'UNIQUE']);
 /** Rumus yang mungkin menghasilkan array (calon jangkar spill). */
 const mayArray = (n: Node, inFn = false): boolean => {
   switch (n.t) {
@@ -388,6 +474,15 @@ export class Calc {
   /** Nilai sel (sheet saat ini) setelah rumus dihitung; undefined = kosong. Sel bagian spill mengembalikan elemennya. */
   value(ref: string): V {
     return this.valueAt(this.curKey, ref);
+  }
+
+  /** Nilai rumus lepas yang tidak disimpan di sel (mis. aturan conditional formatting yang sudah digeser ke sel tujuan). */
+  evalLoose(raw: string): V {
+    try {
+      return this.ev(this.ast(raw), this.curKey);
+    } catch {
+      return E('#ERROR!');
+    }
   }
 
   /** Informasi blok spill yang mencakup ref (atau yang berjangkar di ref); null bila tidak ada. */
@@ -530,6 +625,10 @@ export class Calc {
 
   private constant(raw: string): V {
     const t = raw.trim();
+    if (this.opts.dates) {
+      const dt = parseDmy(t);
+      if (dt !== null) return dt;
+    }
     const re = this.opts.decimalComma ? /^-?\d+(?:[.,]\d+)?$/ : /^-?\d+(?:\.\d+)?$/;
     if (re.test(t)) return parseFloat(t.replace(',', '.'));
     if (t.toUpperCase() === 'TRUE') return true;
@@ -1069,9 +1168,179 @@ export class Calc {
         }
         return out;
       }
+      // ---- tanggal (episode Hari Kerja) ----
+      case 'DATE': {
+        const ys = [0, 1, 2].map((i) => (args[i] ? this.num(this.ev(args[i], ctx)) : E('#N/A')));
+        for (const x of ys) if (isErr(x)) return x;
+        const [y, m, d] = ys as number[];
+        return dateSerial(Math.trunc(y), Math.trunc(m), Math.trunc(d));
+      }
+      case 'TODAY':
+        return this.opts.today ?? E('#N/A');
+      case 'EOMONTH':
+      case 'EDATE': {
+        const st = this.dateArg(args[0], ctx);
+        const mo = args[1] ? this.num(this.ev(args[1], ctx)) : E('#N/A');
+        if (isErr(st)) return st;
+        if (isErr(mo)) return mo;
+        const {y, m, d} = serialYmd(st);
+        const tm = m + Math.trunc(mo);
+        if (name === 'EOMONTH') return dateSerial(y, tm + 1, 1) - 1;
+        const ty = y + Math.floor((tm - 1) / 12);
+        const tmm = ((((tm - 1) % 12) + 12) % 12) + 1;
+        return dateSerial(ty, tmm, Math.min(d, daysIn(ty, tmm)));
+      }
+      case 'WORKDAY':
+      case 'WORKDAY.INTL': {
+        const intl = name === 'WORKDAY.INTL';
+        const st = this.dateArg(args[0], ctx);
+        const n = args[1] ? this.num(this.ev(args[1], ctx)) : E('#N/A');
+        if (isErr(st)) return st;
+        if (isErr(n)) return n;
+        const mask = weekendMask(intl && args[2] ? this.ev(args[2], ctx) : 1);
+        if (!mask) return E('#NUM!');
+        const hol = this.holidays(intl ? args[3] : args[2], ctx);
+        if (isErr(hol)) return hol;
+        const step = n < 0 ? -1 : 1;
+        let left = Math.abs(Math.trunc(n));
+        let day = st;
+        while (left > 0) {
+          day += step;
+          if (!mask[weekday(day)] && !hol.has(day)) left--;
+        }
+        return day;
+      }
+      case 'NETWORKDAYS':
+      case 'NETWORKDAYS.INTL': {
+        const intl = name === 'NETWORKDAYS.INTL';
+        const a = this.dateArg(args[0], ctx);
+        const b = this.dateArg(args[1], ctx);
+        if (isErr(a)) return a;
+        if (isErr(b)) return b;
+        const mask = weekendMask(intl && args[2] ? this.ev(args[2], ctx) : 1);
+        if (!mask) return E('#NUM!');
+        const hol = this.holidays(intl ? args[3] : args[2], ctx);
+        if (isErr(hol)) return hol;
+        const lo = Math.min(a, b);
+        const hi = Math.max(a, b);
+        let cnt = 0;
+        for (let d = lo; d <= hi; d++) if (!mask[weekday(d)] && !hol.has(d)) cnt++;
+        return a <= b ? cnt : -cnt;
+      }
+      case 'DATEDIF': {
+        const a = this.dateArg(args[0], ctx);
+        const b = this.dateArg(args[1], ctx);
+        const u = args[2] ? this.ev(args[2], ctx) : undefined;
+        if (isErr(a)) return a;
+        if (isErr(b)) return b;
+        if (isErr(u)) return u;
+        if (a > b) return E('#NUM!');
+        const unit = String(u ?? '').toUpperCase();
+        const A = serialYmd(a);
+        const B = serialYmd(b);
+        let months = (B.y - A.y) * 12 + (B.m - A.m);
+        if (B.d < A.d) months--;
+        switch (unit) {
+          case 'D': return b - a;
+          case 'M': return months;
+          case 'Y': return Math.floor(months / 12);
+          case 'YM': return months % 12;
+          case 'MD': {
+            if (B.d >= A.d) return B.d - A.d;
+            const pm = B.m === 1 ? 12 : B.m - 1;
+            const py = B.m === 1 ? B.y - 1 : B.y;
+            return daysIn(py, pm) - A.d + B.d;
+          }
+          default: return E('#NUM!');
+        }
+      }
+      // ---- teks (episode Teks, L1-8) ----
+      case 'TRIM': {
+        // seperti Sheets: buang spasi di ujung dan spasi berulang (hanya spasi biasa, bukan CHAR(160))
+        const v = args[0] ? this.ev(args[0], ctx) : E('#N/A');
+        if (isErr(v)) return v;
+        return this.text(v).replace(/ {2,}/g, ' ').replace(/^ +| +$/g, '');
+      }
+      case 'PROPER': {
+        const v = args[0] ? this.ev(args[0], ctx) : E('#N/A');
+        if (isErr(v)) return v;
+        return this.text(v).toLowerCase().replace(/(^|[^\p{L}])(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase());
+      }
+      case 'REGEXREPLACE': {
+        if (args.length < 3) return E('#N/A');
+        const v = this.ev(args[0], ctx);
+        const pat = this.ev(args[1], ctx);
+        const rep = this.ev(args[2], ctx);
+        for (const x of [v, pat, rep]) if (isErr(x)) return x;
+        // Sheets: parameter 1 harus teks; angka (mis. nomor HP yang nol depannya hilang) -> #VALUE!
+        if (typeof v !== 'string' || typeof pat !== 'string') return E('#VALUE!');
+        let re: RegExp;
+        try {
+          re = new RegExp(pat, 'g');
+        } catch {
+          return E('#REF!');
+        }
+        // RE2 memakai $1 untuk grup, sama dengan JS
+        return v.replace(re, this.text(rep));
+      }
+      case 'HYPERLINK': {
+        // nilai sel = label (atau URL bila tanpa label); tautan digambar UI
+        const url = args[0] ? this.ev(args[0], ctx) : E('#N/A');
+        if (isErr(url)) return url;
+        if (!args[1]) return this.text(url);
+        const label = this.ev(args[1], ctx);
+        return isErr(label) ? label : label === undefined ? '' : (label as V);
+      }
+      case 'UNIQUE': {
+        // baris unik, urutan kemunculan pertama; peka huruf besar-kecil dan jenis isi (angka ≠ teks), seperti Sheets
+        const m = args[0] ? this.argMat(args[0], ctx) : E('#N/A');
+        if (isErr(m)) return m;
+        const key = (row: V[]) => row.map((v) => (v === undefined ? 'e:' : isErr(v) ? `x:${v.err}` : `${typeof v}:${String(v)}`)).join('\u0001');
+        const seen = new Set<string>();
+        const out: Mat = [];
+        for (const row of m) {
+          const k = key(row);
+          if (seen.has(k)) continue;
+          seen.add(k);
+          out.push(row);
+        }
+        return out.length ? out : E('#N/A');
+      }
+      case 'COUNTA':
+        return this.flat(args, ctx).filter((v) => v !== undefined).length;
       default:
         return E('#NAME?');
     }
+  }
+
+  /** nilai sebagai teks (TRIM/PROPER menerima angka juga) */
+  private text(v: V): string {
+    if (v === undefined) return '';
+    if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE';
+    return String(v);
+  }
+
+  /** argumen tanggal: angka seri (dibulatkan ke bawah) atau teks dd/mm/yyyy */
+  private dateArg(n: Node | undefined, ctx: string): number | ErrV {
+    if (!n) return E('#N/A');
+    const v = this.ev(n, ctx);
+    if (typeof v === 'string') {
+      const dt = parseDmy(v);
+      return dt === null ? E('#VALUE!') : dt;
+    }
+    const x = this.num(v);
+    return isErr(x) ? x : Math.floor(x);
+  }
+
+  /** daftar libur (rentang/angka): himpunan angka seri; sel kosong dan teks diabaikan */
+  private holidays(n: Node | undefined, ctx: string): Set<number> | ErrV {
+    const out = new Set<number>();
+    if (!n) return out;
+    for (const v of this.flat([n], ctx)) {
+      if (isErr(v)) return v;
+      if (typeof v === 'number') out.add(Math.floor(v));
+    }
+    return out;
   }
 }
 
@@ -1087,7 +1356,7 @@ export const display = (v: V, opts: Opts): string => {
   return v;
 };
 
-export type NumFmt = 'int' | 'dec1' | 'pct0' | 'pct1' | 'k1' | 'jt1' | 'delta0';
+export type NumFmt = 'int' | 'dec1' | 'pct0' | 'pct1' | 'k1' | 'jt1' | 'delta0' | 'date';
 
 /**
  * Format angka untuk dashboard (murni, tergantung locale):
@@ -1119,6 +1388,8 @@ export const formatNumber = (v: number, fmt: NumFmt, o: {decimalComma: boolean})
       // juta, satu desimal (format angka kustom tampilan; nilai sel tetap angka penuh)
       if (Math.abs(v) < 1e5) return fixed(v, 0, true);
       return `${fixed(v / 1e6, 1)}${o.decimalComma ? ' jt' : ' M'}`;
+    case 'date':
+      return fmtDmy(v);
     case 'delta0': {
       const p = roundTo(v * 100, 0);
       if (p > 0) return `▲ ${p}%`;

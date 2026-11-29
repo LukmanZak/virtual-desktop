@@ -68,6 +68,8 @@ export const qcardBox = (e: Ev): Rect => {
 // ---------- meme (kejadian `meme`, episode Query) ----------
 /** klip meme landscape (854×428 setelah pita watermark dipangkas) selebar layar portrait, di tengah layar */
 export const MEME_BOX: Rect = {x: 0, y: 690, w: 1080, h: 541};
+/** kotak meme landscape (1920×1080): 1440×722, tengah */
+export const MEME_BOX_L: Rect = {x: 240, y: 179, w: 1440, h: 722};
 
 // ---------- landscape (YouTube, mulai episode Antisalah) ----------
 // Teks layar = kartu pastel (cap style 'card') di ATAS atau di BAWAH; subtitle di pita bawah.

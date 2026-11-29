@@ -1,7 +1,7 @@
 import {parseRange} from '../../engine/a1';
 import type {Rect} from '../../core/types';
 
-export type NumFmt = 'int' | 'dec1' | 'pct0' | 'pct1' | 'k1' | 'jt1' | 'delta0';
+export type NumFmt = 'int' | 'dec1' | 'pct0' | 'pct1' | 'k1' | 'jt1' | 'delta0' | 'date';
 
 export interface CellStyle {
   bold?: boolean;
@@ -92,6 +92,8 @@ export interface SheetCfg {
   /** beberapa sheet (tab). Bila ada, base/cols/styles di atas tidak dipakai kecuali sebagai bawaan. */
   sheets?: SheetTab[];
   rowCount?: number;
+  /** tanggal aktif (episode Hari Kerja): teks dd/mm/yyyy dibaca sebagai tanggal dan TODAY() = `today` (dd/mm/yyyy) */
+  dates?: {today: string};
 }
 
 export interface Lay {
@@ -219,6 +221,16 @@ export const cellPopupItemRect = (cfg: SheetCfg, ref: string, options: string[],
   const i = options.indexOf(opt);
   if (i < 0) throw new Error(`pilihan dropdown tidak ada: ${ref} > ${opt}`);
   return {x: p.x + 6, y: p.y + 6 + i * 30, w: p.w - 12, h: 30};
+};
+
+/** Pratinjau tautan (sel HYPERLINK diklik, episode Teks) di bawah sel, dan baris URL-nya; posisi lokal (tanpa gulir). */
+export const linkPopRect = (cfg: SheetCfg, ref: string): Rect => {
+  const c = cellRectL(cfg, ref);
+  return {x: c.x - 4, y: c.y + c.h + 6, w: 300, h: 58};
+};
+export const linkPopUrlRect = (cfg: SheetCfg, ref: string): Rect => {
+  const p = linkPopRect(cfg, ref);
+  return {x: p.x + 46, y: p.y + 10, w: 200, h: 20};
 };
 
 export const formulaInputRect = (cfg: SheetCfg, w: number): Rect => {

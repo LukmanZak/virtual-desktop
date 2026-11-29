@@ -4,6 +4,7 @@
 // tetap landscape, tidak diperbesar/diregangkan); sumber klip dicantumkan di caption (lihat ASSETS.md).
 // Usage: node scripts/meme.mjs [targetLUFS]     (bawaan: loudness rata-rata narasi episode query, lihat --vo)
 //        node scripts/meme.mjs --vo public/audio/query/vo   (target = rata-rata loudness berkas wav di folder itu)
+//        --only explosion,damage   hanya potong klip itu (potongan episode lain tidak disentuh)
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
@@ -22,6 +23,20 @@ export const MEMES = {
   facepalm: {file: 'vlipsy-naked-gun-33-13-forehead-slap-aI8nvyjk.mp4', from: 0, to: 2.0},
   moments: {file: 'vlipsy-spongebob-squarepants-a-few-moments-later-YvbfprNp.mp4', from: 0, to: 1.86},
   wow: {file: 'vlipsy-azonto-ghost-oh-my-god-wow-tLKt74zE.mp4', from: 0.4, to: 3.95},
+  // episode Warna (L1-6): klip utuh
+  explosion: {file: 'vlipsy-jos-bantes-explosion-meme-9K8CxpwL.mp4', from: 0, to: 1.65},
+  damage: {file: 'vlipsy-steven-he-emotional-damage-rpR7jb3L.mp4', from: 0, to: 3.28},
+  // episode Hari Kerja (L1-7): He-he boy utuh, Minions cheer 2,5 dtk pertama (sorak rata tanpa jeda)
+  hehe: {file: 'vlipsy-he-he-boy-meme-ysoXCR1t.mp4', from: 0, to: 1.02},
+  cheer: {file: 'vlipsy-despicable-me-minions-cheer-Ox7XRguT.mp4', from: 0, to: 2.5},
+  // episode Teks (L1-8): Ron mulai saat diam di meja berakhir (detik 1,4), Kazoo Kid mulai tepat sebelum "Wait a minute"
+  // (detik 1,6; pita hitam kiri-kanan klip 4:3 menyatu dengan latar hitam layar meme), Kung Fu Panda utuh
+  ron: {file: 'vlipsy-parks-and-recreation-ron-throws-computer-in-the-trash-HQ8wdfjM.mp4', from: 1.4, to: 4.4},
+  whoru: {file: 'vlipsy-you-on-kazoo-who-are-you-kPRpOFg5.mp4', from: 1.6, to: 5.5},
+  panda: {file: 'vlipsy-kung-fu-panda-3-think-i-just-peed-a-little-csmzBG9Z.mp4', from: 0, to: 4.12},
+  // episode ManualVsRumus (Long 3): SpongeBob 75 Years Later dan Minion "What?" utuh (cheer dipakai ulang)
+  years75: {file: 'vlipsy-spongebob-squarepants-75-years-later-832wlvF7.mp4', from: 0, to: 1.81},
+  what: {file: 'vlipsy-despicable-me-minion-what-YRACEXgM.mp4', from: 0, to: 1.02},
 };
 
 const loudness = (file, extra = []) => {
@@ -38,10 +53,13 @@ if (voIdx > 0) {
   const vals = fs.readdirSync(dir).filter((f) => f.endsWith('.wav') && !f.includes('.t1')).map((f) => loudness(path.join(dir, f)));
   target = vals.reduce((a, b) => a + b, 0) / vals.length;
   console.log(`target = loudness rata-rata narasi (${vals.length} berkas): ${target.toFixed(1)} LUFS`);
-} else if (process.argv[2]) target = parseFloat(process.argv[2]);
+} else if (process.argv[2] && !process.argv[2].startsWith('--')) target = parseFloat(process.argv[2]);
+const onlyIdx = process.argv.indexOf('--only');
+const ONLY = onlyIdx > 0 ? new Set(process.argv[onlyIdx + 1].split(',')) : null;
 
 fs.mkdirSync(OUT, {recursive: true});
 for (const [name, m] of Object.entries(MEMES)) {
+  if (ONLY && !ONLY.has(name)) continue;
   const src = path.join(SRC, m.file);
   const d = (m.to - m.from).toFixed(3);
   const now = loudness(src, ['-ss', String(m.from), '-t', d]);

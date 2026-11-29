@@ -3,7 +3,9 @@ import type {Ev} from '../../core/types';
 import {parseRange, parseRef, refStr} from '../../engine/a1';
 import {shiftFormula} from '../../engine/fill';
 import {tabCfg, tabNames, type CellStyle, type SheetCfg, type SheetObj} from './layout';
+import {CF_DEFAULT_BG, type CfDraft} from './cf';
 import {emptyFields, type PvFields, type PvSec} from './pivot';
+import {stepsAt} from './team';
 
 export interface TabState {
   cells: Record<string, string>;
@@ -29,6 +31,13 @@ export interface TabState {
   swaps: {t: number; d: number; range: string; perm: number[]}[];
   /** sorotan SVG di atas rentang sel (sheet.mark); `from` = rentang asal bila sorotan ikut baris yang bergeser */
   marks: MarkRec[];
+  /** aturan conditional formatting (urutan panel) */
+  cf: Record<string, CfDraft>;
+  cfOrder: string[];
+  /** riwayat aturan yang berlaku: tiap perubahan aturan = cuplikan baru (untuk peralihan warna sel) */
+  cfHist: {t: number; rules: CfDraft[]}[];
+  /** warna sel ditahan (nilai sudah berubah di balik layar) sampai `until`, lalu beralih ke warna aturan selama d */
+  cfHolds: {t: number; range: string; color: string; until: number; d: number}[];
 }
 
 export interface MarkRec {
@@ -111,20 +120,36 @@ export interface SheetState {
   datepick: null | {ref: string; month: string; first: number; days: number; hover: number | null; on: number | null; p: number};
   /** sorotan bagian teks di bilah rumus (sheet.fxmark) */
   fxmarks: {s: string; bg: string}[];
+  /** spasi di sel-sel ini ditandai titik koral (sheet.spaces, episode Teks): ref -> frame mulai tampil */
+  spaces: Record<string, number>;
+  /** kotak pratinjau tautan di bawah sel HYPERLINK (sheet.linkpop, episode Teks) */
+  linkpop: null | {ref: string; url: string; p: number; hover: boolean};
   /** panel Pivot table editor (sheet.pvpanel) */
   pv: null | {p: number; range: string};
   /** kartu field pivot yang sudah ditambahkan (sheet.pvadd), tetap ada walau panel ditutup */
   pvFields: PvFields;
   /** popup pemilih field di bawah tombol Add */
-  pvPick: null | {sec: PvSec; options: string[]; hover: string | null; p: number};
+  pvPick: null | {sec: PvSec; options: string[]; hover: string | null; p: number; /** popup dibuka dari kartu field ini (sheet.pvcard), bukan dari tombol Add */ card?: string};
   /** popover Filter by values */
   pvFilter: null | {sec: PvSec; field: string; values: string[]; off: string[]; hover: string | null; ok: boolean; p: number};
   /** dialog Create pivot table */
   pvDialog: null | {range: string; p: number; hover: boolean};
   /** menu klik kanan sel (sheet.ctx) */
-  ctx: null | {ref: string; hover: string | null; sub: string | null; subHover: string | null; p: number};
+  ctx: null | {ref: string; hover: string | null; sub: string | null; subHover: string | null; p: number; /** label item pengganti (bawaan CTX_ITEMS) */ items?: string[]};
   /** popover filter kolom di bawah sel kepala (sheet.colfilter, episode Query) */
   colFilter: null | {ref: string; values: string[]; on: string[]; hover: string | null; ok: boolean; p: number};
+  /** panel Conditional format rules (sheet.cfpanel): aturan yang disunting + kotak yang sedang diketik */
+  /** dialog Share (sheet.share, episode ManualVsRumus) */
+  share: null | {p: number; general: string; role: string; people: {name: string; email: string; role: string}[]; menu: null | 'role' | 'general'; hover: string | null; press: string | null; copied: boolean};
+  /** panel Version history (sheet.versions): versi terpilih + sel yang diubah tiap editor (warna editor) */
+  versions: null | {p: number; items: {when: string; who: string; color: string}[]; pick: number; hover: string | null; hl: {ref: string; color: string}[]};
+  /** panel Protected sheets & ranges + dialog izin (sheet.protect) */
+  protect: null | {p: number; range: string; desc: string; hover: string | null; perm: null | {p: number; pick: 'warn' | 'restrict' | null; hover: string | null}};
+  /** kotak Show edit history di samping sel (sheet.edithist) */
+  edithist: null | {ref: string; who: string; when: string; prev: string; now: string; color: string; p: number};
+  /** kursor kolaborator: bingkai sel berwarna + label nama (sheet.collab) */
+  collabs: {ref: string; name: string; color: string; p: number}[];
+  cfp: null | {id: string; p: number; typing: null | {field: 'range' | 'value'; text: string; caretAt: number; caret: boolean}; drop: null | {hover: string | null; p: number}; palette: null | {hover: string | null; p: number}; press: string | null; /** tab Color scale sedang diklik (sheet.cfscale) */ scaleTab?: boolean};
 }
 
 const shiftRef = (ref: string, dRow: number, dCol = 0) => {
@@ -150,6 +175,10 @@ const newTab = (cfg: SheetCfg, name?: string): TabState => {
     rolls: [],
     swaps: [],
     marks: [],
+    cf: {},
+    cfOrder: [],
+    cfHist: [],
+    cfHolds: [],
   };
 };
 
@@ -181,6 +210,8 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
     tip: null,
     datepick: null,
     fxmarks: [],
+    spaces: {},
+    linkpop: null,
     pv: null,
     pvFields: emptyFields(),
     pvPick: null,
@@ -188,8 +219,26 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
     pvDialog: null,
     ctx: null,
     colFilter: null,
+    share: null,
+    versions: null,
+    protect: null,
+    edithist: null,
+    collabs: [],
+    cfp: null,
   };
   const cur = () => tabs[tab];
+  /** simpan perubahan aturan conditional formatting sebagai cuplikan baru pada frame `at` */
+  const cfCommit = (ts: TabState, at: number) => ts.cfHist.push({t: at, rules: ts.cfOrder.map((id) => ({...ts.cf[id]})).filter((d) => d.bg !== CF_DEFAULT_BG)});
+  const cfDraft = (ts: TabState, id: string): CfDraft => {
+    if (!ts.cf[id]) {
+      // aturan pertama = seleksi; "Add another rule" memakai rentang aturan sebelumnya (seperti Sheets)
+      const prev = ts.cfOrder.length ? ts.cf[ts.cfOrder[ts.cfOrder.length - 1]].range : null;
+      const range = prev ?? (ts.sel.a === ts.sel.b ? ts.sel.a : `${ts.sel.a}:${ts.sel.b}`);
+      ts.cf[id] = {id, range, cond: 'Is not empty', value: '', bg: CF_DEFAULT_BG};
+      ts.cfOrder.push(id);
+    }
+    return ts.cf[id];
+  };
   for (const e of evs) {
     if (e.app !== appId || e.t > f) continue;
     const ts = cur();
@@ -385,6 +434,15 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
         // keterangan saat kursor di atas sel (mis. pesan error #N/A)
         if (f < e.t + e.d) st.tip = {ref: e.ref, title: e.title ?? 'Error', text: e.text, p: prog(f, e.t, 6) * (1 - prog(f, e.t + e.d - 6, 6))};
         break;
+      // ---- episode Teks (L1-8) ----
+      case 'sheet.spaces':
+        // titik koral di posisi spasi sel `refs` (muncul bergiliran: atAt[ref] = frame absolut, bawaan e.t)
+        if (f < e.t + e.d) for (const r of e.refs as string[]) st.spaces[r] = e.at?.[r] ?? e.t;
+        break;
+      case 'sheet.linkpop':
+        // pratinjau tautan Sheets di bawah sel: muncul, URL disorot kursor (hoverAt), hilang di akhir kejadian
+        if (f < e.t + e.d) st.linkpop = {ref: e.ref, url: e.url, p: prog(f, e.t, 6) * (1 - prog(f, e.t + e.d - 4, 4)), hover: f >= e.t + (e.hoverAt ?? Math.round(e.d * 0.6))};
+        break;
       // ---- episode Query ----
       case 'sheet.roll': {
         // angka di sel `from` bergulir dari nilai lama ke nilai sekarang selama e.d
@@ -414,6 +472,74 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
           st.colFilter = {ref: e.ref, values, on, hover: f >= e.t + clearAt && f < e.t + okAt ? e.pick : null, ok: f >= e.t + okAt, p: prog(f, e.t, 5)};
         }
         break;
+      // ---- conditional formatting (episode Warna) ----
+      case 'sheet.cfpanel':
+        // panel Conditional format rules terbuka selama e.d, menyunting aturan `id` (dibuat bila belum ada)
+        cfDraft(ts, e.id);
+        // noIn/noOut: panel tetap terbuka saat berganti aturan (Add another rule), tanpa animasi masuk/keluar
+        if (f < e.t + e.d) st.cfp = {id: e.id, p: (e.noIn ? 1 : prog(f, e.t, 10)) * (e.noOut ? 1 : 1 - prog(f, e.t + e.d - 8, 8)), typing: null, drop: null, palette: null, press: null};
+        break;
+      case 'sheet.cf': {
+        // ketik isi kotak `field` (range | value) aturan `id`: dari `from` (bawaan: isi lama) ke `text`; berlaku di akhir
+        const d = cfDraft(ts, e.id);
+        const field: 'range' | 'value' = e.field;
+        const end = e.t + e.d;
+        if (f >= end) {
+          d[field] = e.text;
+          cfCommit(ts, end);
+        } else if (st.cfp && st.cfp.id === e.id) {
+          const old: string = e.from ?? d[field];
+          const text: string = e.text;
+          let a = 0;
+          while (a < old.length && a < text.length && old[a] === text[a]) a++;
+          let b = 0;
+          while (b < old.length - a && b < text.length - a && old[old.length - 1 - b] === text[text.length - 1 - b]) b++;
+          // bagian lama yang diganti langsung terhapus (blok + ketik), sisipan diketik huruf demi huruf
+          const ins = text.slice(a, text.length - b);
+          const n = typedCount(ins.length, prog(f, e.t, e.typeD ?? e.d));
+          st.cfp.typing = {field, text: text.slice(0, a) + ins.slice(0, n) + text.slice(text.length - b), caretAt: a + n, caret: Math.floor(f / 15) % 2 === 0 || n < ins.length};
+        }
+        break;
+      }
+      case 'sheet.cfdrop': {
+        // daftar kondisi terbuka di bawah dropdown, kursor menyorot `pick`, terpilih di akhir kejadian
+        const d = cfDraft(ts, e.id);
+        if (f >= e.t + e.d) {
+          d.cond = e.pick;
+          if (e.value !== undefined) d.value = e.value;
+          cfCommit(ts, e.t + e.d);
+        } else if (st.cfp) st.cfp.drop = {hover: f >= e.t + (e.hoverAt ?? Math.round(e.d * 0.55)) ? e.pick : null, p: prog(f, e.t, 6)};
+        break;
+      }
+      case 'sheet.cfpalette': {
+        // palet warna isi di bawah ember, kursor menyorot `pick`, terpilih di akhir kejadian
+        const d = cfDraft(ts, e.id);
+        if (f >= e.t + e.d) {
+          d.bg = e.pick;
+          cfCommit(ts, e.t + e.d);
+        } else if (st.cfp) st.cfp.palette = {hover: f >= e.t + (e.hoverAt ?? Math.round(e.d * 0.55)) ? e.pick : null, p: prog(f, e.t, 6)};
+        break;
+      }
+      case 'sheet.cfscale': {
+        // klik tab Color scale: aturan `id` jadi gradasi putih -> `bg` (min -> maks) di akhir kejadian (episode Laporan)
+        const d = cfDraft(ts, e.id);
+        if (f >= e.t + e.d) {
+          d.cond = 'Color scale';
+          d.value = '';
+          d.bg = e.bg;
+          cfCommit(ts, e.t + e.d);
+        } else if (st.cfp) st.cfp.scaleTab = true;
+        break;
+      }
+      case 'sheet.cfpress':
+        // tombol panel ditekan (done | add | cancel): sorot sebentar
+        if (st.cfp && f < e.t + e.d) st.cfp.press = e.btn;
+        break;
+      case 'sheet.cfhold': {
+        const tt = e.tab && tabs[e.tab] ? tabs[e.tab] : ts;
+        tt.cfHolds.push({t: e.t, range: e.range, color: e.color, until: e.until, d: e.fade ?? 12});
+        break;
+      }
       // ---- pivot table (episode Pivot) ----
       case 'sheet.pvpanel':
         // panel Pivot table editor terbuka selama e.d
@@ -423,6 +549,28 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
         // tombol Add di bagian `sec`: popup daftar field, kursor menyorot `field`, kartu muncul di akhir kejadian
         if (f >= e.t + e.d) st.pvFields[e.sec as PvSec].push({field: e.field, sub: e.sub ?? '', t: e.t + e.d});
         else st.pvPick = {sec: e.sec, options: e.options ?? [], hover: f >= e.t + (e.hoverAt ?? Math.round(e.d * 0.5)) ? e.field : null, p: prog(f, e.t, 6)};
+        break;
+      }
+      case 'sheet.pvcard': {
+        // popup pilihan di bawah kartu field (mis. Summarize by: SUM -> COUNTA, Show as -> % of row total): kursor menyorot
+        // `pick`, lalu teks kecil kartu berganti `sub` di akhir kejadian (episode Laporan)
+        const list = st.pvFields[e.sec as PvSec];
+        const i = list.findIndex((c) => c.field === e.field);
+        if (f >= e.t + e.d) {
+          if (i >= 0) list[i] = {...list[i], sub: e.sub};
+        } else st.pvPick = {sec: e.sec, options: e.options ?? [], hover: f >= e.t + (e.hoverAt ?? Math.round(e.d * 0.5)) ? e.pick : null, p: prog(f, e.t, 6), card: e.field};
+        break;
+      }
+      case 'sheet.pvswap': {
+        // tukar isi dua bagian (Rows <-> Columns) di akhir kejadian; kartu muncul ulang di tempat barunya
+        const end = e.t + e.d;
+        if (f >= end) {
+          const a = e.a as PvSec;
+          const b = e.b as PvSec;
+          const A = st.pvFields[a].map((c) => ({...c, t: end}));
+          st.pvFields[a] = st.pvFields[b].map((c) => ({...c, t: end}));
+          st.pvFields[b] = A;
+        }
         break;
       }
       case 'sheet.pvsub': {
@@ -448,6 +596,38 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
           };
         }
         break;
+      // ---- episode ManualVsRumus (Long 3): kerja tim ----
+      case 'sheet.share':
+        if (f < e.t + e.d) {
+          const s = stepsAt<{general: string; role: string; people: {name: string; email: string; role: string}[]; menu: 'role' | 'general' | null; hover: string | null; press: string | null; copied: boolean}>(e.steps, f - e.t);
+          st.share = {p: prog(f, e.t, 8) * (1 - prog(f, e.t + e.d - 6, 6)), general: s.general ?? e.general ?? 'Restricted', role: s.role ?? e.role ?? 'Viewer', people: s.people ?? e.people ?? [], menu: s.menu ?? null, hover: s.hover ?? null, press: s.press ?? null, copied: s.copied ?? false};
+        }
+        break;
+      case 'sheet.versions':
+        if (f < e.t + e.d) {
+          const s = stepsAt<{pick: number; hover: string | null; hl: {ref: string; color: string}[]}>(e.steps, f - e.t);
+          st.versions = {p: prog(f, e.t, 10) * (1 - prog(f, e.t + e.d - 8, 8)), items: e.items ?? [], pick: s.pick ?? 0, hover: s.hover ?? null, hl: s.hl ?? e.hl ?? []};
+        }
+        break;
+      case 'sheet.protect':
+        if (f < e.t + e.d) {
+          const s = stepsAt<{permAt: number; pick: 'warn' | 'restrict' | null; hover: string | null; permOut: number}>(e.steps, f - e.t);
+          const permP = s.permAt !== undefined ? prog(f, e.t + s.permAt, 8) * (s.permOut !== undefined ? 1 - prog(f, e.t + s.permOut, 6) : 1) : 0;
+          st.protect = {
+            p: prog(f, e.t, 10) * (1 - prog(f, e.t + e.d - 8, 8)),
+            range: e.range ?? '',
+            desc: e.desc ?? '',
+            hover: permP > 0 ? null : s.hover ?? null,
+            perm: permP > 0 ? {p: permP, pick: s.pick ?? null, hover: s.hover ?? null} : null,
+          };
+        }
+        break;
+      case 'sheet.edithist':
+        if (f < e.t + e.d) st.edithist = {ref: e.ref, who: e.who, when: e.when, prev: e.prev, now: e.now, color: e.color ?? '#e37400', p: prog(f, e.t, 7) * (1 - prog(f, e.t + e.d - 5, 5))};
+        break;
+      case 'sheet.collab':
+        if (f < e.t + e.d) st.collabs.push({ref: e.ref, name: e.name, color: e.color ?? '#e37400', p: prog(f, e.t, 6) * (1 - prog(f, e.t + e.d - 6, 6))});
+        break;
       case 'sheet.pvdialog':
         if (f < e.t + e.d) st.pvDialog = {range: e.range ?? '', p: prog(f, e.t, 8), hover: f >= e.t + (e.hoverAt ?? Math.round(e.d * 0.7))};
         break;
@@ -463,6 +643,7 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
             sub: e.sub && f >= e.t + subAt ? e.item : null,
             subHover: e.sub && f >= e.t + subHoverAt ? e.sub : null,
             p: prog(f, e.t, 5),
+            items: e.items,
           };
         }
         break;

@@ -2,7 +2,7 @@ import {staticFile} from 'remotion';
 import {F, useRt} from '../core/context';
 import {WORLD} from '../core/format';
 import {backOut, clamp, prog} from '../core/ease';
-import {DOCK_ICON, DOCK_ITEMS, MENUBAR_H, dockBox, dockRect} from './layout';
+import {DOCK_ICON, DOCK_ITEMS, MENUBAR_H, deskIconRect, dockBox, dockRect} from './layout';
 import {DockIcon} from './icons';
 import {Win, winState} from './Window';
 
@@ -80,7 +80,7 @@ const Dock = () => {
   );
 };
 
-/** Bilah notifikasi macOS (kanan atas, di bawah menu bar): kejadian `notif {title, when, line1, line2, icon}`. */
+/** Bilah notifikasi macOS (kanan atas, di bawah menu bar): kejadian `notif {title, when, line1, line2, icon, slot?, pressAt?}` (pressAt = frame diklik: kartu sedikit gelap). */
 const Notifs = () => {
   const {rt, f} = useRt();
   return (
@@ -91,8 +91,9 @@ const Notifs = () => {
           const inP = backOut(clamp(prog(f, e.t, 14)));
           const outP = prog(f, e.t + e.d - 10, 10);
           const x = WORLD.w - 430 - 18 + (1 - clamp(inP, 0, 1.06)) * 470 + outP * 470;
+          // slot: notifikasi bertumpuk ke bawah (beberapa pesan beruntun)
           return (
-            <div key={i} style={{position: 'absolute', left: x, top: MENUBAR_H + 14, width: 430, zIndex: 950, boxSizing: 'border-box', background: 'rgba(250,250,253,0.95)', backdropFilter: 'blur(30px)', borderRadius: 24, padding: '16px 18px', display: 'flex', gap: 14, boxShadow: '0 18px 44px rgba(10,8,40,0.38)', fontFamily: F.ui}}>
+            <div key={i} style={{position: 'absolute', left: x, top: MENUBAR_H + 14 + (e.slot ?? 0) * 122, width: 430, zIndex: 950, boxSizing: 'border-box', background: e.pressAt !== undefined && f >= e.pressAt ? 'rgba(226,226,234,0.97)' : 'rgba(250,250,253,0.95)', backdropFilter: 'blur(30px)', borderRadius: 24, padding: '16px 18px', display: 'flex', gap: 14, boxShadow: '0 18px 44px rgba(10,8,40,0.38)', fontFamily: F.ui}}>
               <img src={staticFile(`logos/${e.icon ?? 'gmail.svg'}`)} style={{width: 46, height: 46, objectFit: 'contain', flexShrink: 0, marginTop: 2}} />
               <div style={{flex: 1, minWidth: 0}}>
                 <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline'}}>
@@ -105,6 +106,61 @@ const Notifs = () => {
             </div>
           );
         })}
+    </>
+  );
+};
+
+/** Gambar ikon file desktop: lembar Sheets (hijau, kisi), PDF (pita merah), gambar (pemandangan). */
+const FileGlyph = ({kind}: {kind: string}) => {
+  const fold = 'M14 4 H44 L58 18 V72 A4 4 0 0 1 54 76 H14 A4 4 0 0 1 10 72 V8 A4 4 0 0 1 14 4 Z';
+  const body = kind === 'sheets' ? '#1fa463' : '#fbfbfd';
+  return (
+    <svg width={68} height={80} viewBox="0 0 68 80" style={{filter: 'drop-shadow(0 3px 5px rgba(0,0,0,0.35))'}}>
+      <path d={fold} fill={body} />
+      <path d="M44 4 V14 A4 4 0 0 0 48 18 H58 Z" fill={kind === 'sheets' ? '#0d7a43' : '#d7d9de'} />
+      {kind === 'sheets' && (
+        <g>
+          <rect x="20" y="34" width="28" height="26" rx="2" fill="#fff" />
+          <path d="M20 43 H48 M20 51.5 H48 M30 34 V60" stroke="#1fa463" strokeWidth="2.4" />
+        </g>
+      )}
+      {kind === 'pdf' && (
+        <g>
+          <rect x="10" y="44" width="48" height="18" fill="#e5533d" />
+          <text x="34" y="57.5" textAnchor="middle" fontFamily="Inter, Arial" fontSize="12" fontWeight="800" fill="#fff">PDF</text>
+          <path d="M18 28 H48 M18 35 H40" stroke="#c4c7cc" strokeWidth="3" strokeLinecap="round" />
+        </g>
+      )}
+      {kind === 'image' && (
+        <g>
+          <rect x="16" y="26" width="36" height="34" rx="3" fill="#cfe6fb" />
+          <circle cx="42" cy="35" r="4.5" fill="#ffd36b" />
+          <path d="M16 56 L28 41 L37 51 L43 45 L52 56 V57 A3 3 0 0 1 49 60 H19 A3 3 0 0 1 16 57 Z" fill="#5fb37a" />
+        </g>
+      )}
+    </svg>
+  );
+};
+
+/** Ikon file di desktop: kejadian `desk {icons: [{name, kind}], sel?, selAt?}` selama d. */
+const DeskIcons = () => {
+  const {rt, f} = useRt();
+  const e = rt.evs.filter((x) => x.k === 'desk' && f >= x.t && f < x.t + x.d).pop();
+  if (!e) return null;
+  return (
+    <>
+      {(e.icons as {name: string; kind: string}[]).map((ic, i) => {
+        const r = deskIconRect(i);
+        const on = e.sel === i && e.selAt !== undefined && f >= e.selAt;
+        return (
+          <div key={ic.name} style={{position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
+            <div style={{width: 84, height: 84, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', background: on ? 'rgba(255,255,255,0.22)' : 'transparent', border: on ? '1px solid rgba(255,255,255,0.35)' : '1px solid transparent'}}>
+              <FileGlyph kind={ic.kind} />
+            </div>
+            <div style={{maxWidth: r.w, padding: '1px 7px', borderRadius: 5, background: on ? '#2d6ee0' : 'transparent', color: '#fff', fontFamily: F.ui, fontSize: 14.5, fontWeight: 600, lineHeight: 1.25, textAlign: 'center', textShadow: on ? 'none' : '0 1px 3px rgba(0,0,0,0.7)'}}>{ic.name}</div>
+          </div>
+        );
+      })}
     </>
   );
 };
@@ -141,6 +197,7 @@ export const Desktop = () => {
     <div style={{position: 'absolute', left: 0, top: 0, width: WORLD.w, height: WORLD.h, overflow: 'hidden'}}>
       <Wallpaper />
       <MenuBar />
+      <DeskIcons />
       {rt.ep.windows.map((w) => (
         <Win key={w.id} win={w} />
       ))}

@@ -6,11 +6,14 @@
 // Suara klip ikut terdengar (narasi berhenti selama meme, diatur naskah episode).
 // Frame video mengikuti nomor frame lewat Sequence, jadi deterministik.
 import {OffthreadVideo, Sequence, staticFile} from 'remotion';
-import {MEME_BOX} from '../core/layout';
+import {MEME_BOX, MEME_BOX_L} from '../core/layout';
+import {useRt} from '../core/context';
 import type {Ev} from '../core/types';
 
 export const Meme = ({e}: {e: Ev; f: number}) => {
-  const b = MEME_BOX;
+  const {rt} = useRt();
+  // landscape (Long YouTube, episode Laporan): klip 854×428 diperbesar 1440 lebar, tetap di tengah dengan latar hitam
+  const b = rt.fmt.portrait ? MEME_BOX : MEME_BOX_L;
   return (
     <div style={{position: 'absolute', inset: 0, background: '#000', overflow: 'hidden'}}>
       <div style={{position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, overflow: 'hidden'}}>

@@ -7,12 +7,12 @@ import type {Rect} from '../../core/types';
 import {cellRectL, layoutFor, type SheetCfg} from './layout';
 import {
   CTX_ITEM,
-  CTX_ITEMS,
   CTX_SUB,
   FP,
   PICK_ITEM,
   PV,
   PV_SECS,
+  ctxItemsOf,
   ctxRect,
   colFilterAnchor,
   ctxSubRect,
@@ -90,7 +90,7 @@ export const PivotLayer = ({cfg, st, tc, w, h, f}: {cfg: SheetCfg; st: SheetStat
           {L.secs.map((s) => (
             <div key={s.sec}>
               <div style={{...abs(s.head), display: 'flex', alignItems: 'center', fontFamily: F.roboto, fontSize: 14.5, fontWeight: 500, color: TXT, borderTop: '1px solid #e8eaed'}}>{s.sec}</div>
-              <div style={abs(s.add, {border: '1px solid #c4c7c5', borderRadius: 15, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.roboto, fontSize: 13.5, fontWeight: 500, color: BLUE, background: st.pvPick?.sec === s.sec ? '#e8f0fe' : '#fff'})}>Add</div>
+              <div style={abs(s.add, {border: '1px solid #c4c7c5', borderRadius: 15, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.roboto, fontSize: 13.5, fontWeight: 500, color: BLUE, background: st.pvPick?.sec === s.sec && !st.pvPick.card ? '#e8f0fe' : '#fff'})}>Add</div>
               {st.pvFields[s.sec].map((c, i) => {
                 const p = backOut(clamp(prog(f, c.t, 12)));
                 const r = s.cards[i];
@@ -112,9 +112,12 @@ export const PivotLayer = ({cfg, st, tc, w, h, f}: {cfg: SheetCfg; st: SheetStat
       {/* popup pemilih field */}
       {st.pvPick &&
         (() => {
-          const add = secOf(st.pvPick.sec).add;
-          const r = pvPickerRect(add, st.pvPick.options.length, panel.y + panel.h);
           const P = st.pvPick;
+          const sec = secOf(P.sec);
+          // popup kartu (sheet.pvcard) menempel di kartu field; popup Add di bawah tombol Add
+          const ci = P.card ? st.pvFields[P.sec].findIndex((c) => c.field === P.card) : -1;
+          const add = ci >= 0 ? sec.cards[ci] : sec.add;
+          const r = pvPickerRect(add, P.options.length, panel.y + panel.h);
           return (
             <div style={{...abs(r, {...POP, padding: 6, zIndex: 27}), opacity: P.p, transform: `translateY(${(1 - out(P.p)) * -6}px)`}}>
               {P.options.map((o) => (
@@ -182,12 +185,13 @@ export const PivotLayer = ({cfg, st, tc, w, h, f}: {cfg: SheetCfg; st: SheetStat
           const P = st.ctx;
           const c = cellRectL(tc, P.ref);
           const cell = {...c, y: c.y - st.scroll};
-          const m = ctxRect(cell);
+          const items = ctxItemsOf(P.items);
+          const m = ctxRect(cell, items);
           const sub = P.sub ? ctxSubRect(cell, P.sub) : null;
           return (
             <div style={{position: 'absolute', inset: 0, zIndex: 26, pointerEvents: 'none', opacity: P.p}}>
               <div style={abs(m, {...POP, padding: '8px 6px'})}>
-                {CTX_ITEMS.map((it) => (
+                {items.map((it) => (
                   <div key={it.label} style={{height: CTX_ITEM, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 14px', fontSize: 14, color: TXT, background: P.hover === it.label || P.sub === it.label ? '#e8eaed' : 'transparent', fontWeight: P.sub === it.label ? 500 : 400, borderTop: it.sep ? '1px solid #e8eaed' : 'none', boxSizing: 'border-box'}}>
                     <span>{it.label}</span>
                     {it.sub && <span style={{color: SUB}}>▸</span>}

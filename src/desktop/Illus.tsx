@@ -145,6 +145,14 @@ const BadgeIcon = ({name, color}: {name: string; color: string}) => {
         <path d="M17.6 17.6 L24 24" {...p} />
       </svg>
     );
+  if (name === 'paint')
+    // tetes cat (conditional formatting, episode Laporan)
+    return (
+      <svg width="28" height="28" viewBox="0 0 28 28">
+        <path d="M14 3.5 C14 3.5 6.5 12 6.5 17 A7.5 7.5 0 0 0 21.5 17 C21.5 12 14 3.5 14 3.5 Z" {...p} />
+        <path d="M10.5 17.5 A3.5 3.5 0 0 0 14 21" {...p} />
+      </svg>
+    );
   if (name === 'check')
     return (
       <svg width="28" height="28" viewBox="0 0 28 28">

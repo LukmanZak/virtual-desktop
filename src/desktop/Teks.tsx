@@ -58,7 +58,7 @@ export const TeksBA = ({e, f}: {e: Ev; f: number}) => {
 };
 
 // ---------- ikon garis jalur kerja (tanpa emoji) ----------
-const Icon = ({name, c}: {name: string; c: string}) => {
+export const Icon = ({name, c}: {name: string; c: string}) => {
   const s = {fill: 'none', stroke: c, strokeWidth: 5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const};
   return (
     <svg width={74} height={74} viewBox="0 0 64 64">

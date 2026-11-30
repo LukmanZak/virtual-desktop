@@ -492,6 +492,8 @@ export class Calc {
     const raw = sh.cells[key];
     if (raw !== undefined && raw !== '') {
       if (!raw.startsWith('=')) return null;
+      // rumus skalar (COUNTIF, XLOOKUP, ...) tidak pernah menumpahkan hasil: lewati, hemat hitung di tabel 1.000 baris
+      if (!mayArray(this.ast(raw))) return null;
       const res = this.formulaCell(this.curKey, key);
       if (res === BUSY || !res.mat) return null;
       return {anchor: key, rows: res.mat.length, cols: res.mat[0].length};
@@ -675,12 +677,12 @@ export class Calc {
     const rr = this.resolveRange(n, ctx);
     if (isErr(rr)) return rr;
     const meta = this.meta(rr.sk);
-    const cacheable = !meta.hasFormulas;
     const ck = `${rr.sk}|${rr.c0},${rr.r0},${rr.c1},${rr.r1}`;
-    if (cacheable) {
-      const h = this.rcache.get(ck);
-      if (h) return h;
-    }
+    // isi sel tidak berubah selama satu Calc hidup; rentang dari sheet berumus ikut di-cache bila tanpa galat
+    // (galat bisa berasal dari rujukan melingkar yang sedang dihitung)
+    const h = this.rcache.get(ck);
+    if (h) return h;
+    const cacheable = true;
     const cells = this.sheets.get(rr.sk)!.cells;
     const out: Mat = [];
     for (let r = rr.r0; r <= rr.r1; r++) {
@@ -691,7 +693,7 @@ export class Calc {
       }
       out.push(row);
     }
-    if (cacheable) this.rcache.set(ck, out);
+    if (cacheable && !out.some((row) => row.some((v) => isErr(v)))) this.rcache.set(ck, out);
     return out;
   }
 
@@ -857,7 +859,9 @@ export class Calc {
     if (isErr(crit)) return crit;
     if (typeof crit === 'number') return (v) => typeof v === 'number' && v === crit;
     if (typeof crit === 'boolean') return (v) => v === crit;
-    const s = crit === undefined ? '' : crit;
+    // sel kriteria kosong dibaca 0 (seperti Sheets): COUNTIF(rentang; sel_kosong) tidak menghitung sel kosong
+    if (crit === undefined) return (v) => typeof v === 'number' && v === 0;
+    const s = crit;
     const m = /^(<=|>=|<>|=|<|>)?([\s\S]*)$/.exec(s)!;
     const op = m[1] ?? '=';
     const operand = m[2];
@@ -883,6 +887,14 @@ export class Calc {
     }
     if (op === '=' || op === '<>') {
       const anyText = operand === '*';
+      if (!/[*?~]/.test(operand)) {
+        // tanpa wildcard: cocokkan teks utuh tanpa membedakan huruf besar-kecil (jalur cepat, tabel 1.000 baris)
+        const low = operand.toLowerCase();
+        return (v) => {
+          const hit = typeof v === 'string' && v.toLowerCase() === low;
+          return op === '=' ? hit : !hit;
+        };
+      }
       const re = wildcardRe(operand);
       return (v) => {
         const hit = typeof v === 'string' && (anyText ? v !== '' : re.test(v));
@@ -1260,6 +1272,33 @@ export class Calc {
         const v = args[0] ? this.ev(args[0], ctx) : E('#N/A');
         if (isErr(v)) return v;
         return this.text(v).replace(/ {2,}/g, ' ').replace(/^ +| +$/g, '');
+      }
+      case 'LEFT': {
+        // LEFT(teks; [n]) : n karakter pertama (bawaan 1); angka dibaca sebagai teks
+        const v = args[0] ? this.ev(args[0], ctx) : E('#N/A');
+        const n = args[1] ? this.num(this.ev(args[1], ctx)) : 1;
+        if (isErr(v)) return v;
+        if (isErr(n)) return n;
+        if (n < 0) return E('#VALUE!');
+        return this.text(v).slice(0, Math.trunc(n));
+      }
+      case 'TEXT': {
+        // TEXT(angka; "000") : hanya format nol-pengisi ("0", "00", "000", ...), cukup untuk kode barang
+        const v = args[0] ? this.num(this.ev(args[0], ctx)) : E('#N/A');
+        const f = args[1] ? this.ev(args[1], ctx) : E('#N/A');
+        if (isErr(v)) return v;
+        if (isErr(f)) return f;
+        if (typeof f !== 'string' || !/^0+$/.test(f)) return E('#VALUE!');
+        return String(Math.round(v)).padStart(f.length, '0');
+      }
+      case 'AND': {
+        const xs = this.flat(args, ctx);
+        for (const x of xs) {
+          const t = this.truthy(x);
+          if (isErr(t)) return t;
+          if (!t) return false;
+        }
+        return xs.length > 0;
       }
       case 'PROPER': {
         const v = args[0] ? this.ev(args[0], ctx) : E('#N/A');

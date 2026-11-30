@@ -70,7 +70,7 @@ Centang (`- [x]`) bila **video episode sudah dirender**. Tahap terakhir ditulis 
 - [ ] Proyek akhir C: Dashboard sales (YouTube)
 
 **D. Gudang & Operasional** (0/8)
-- [ ] D1 Master barang
+- [x] D1 Master barang: video dirender, `Master` 9:16 ±2:25 ([d1-master-barang.md](d1-master-barang.md))
 - [ ] D2 Stok masuk/keluar
 - [ ] D3 Kartu stok
 - [ ] D4 Titik pesan ulang
@@ -272,7 +272,7 @@ Kasus: gudang biji kopi dan perlengkapan Kopi Senja yang memasok tiga cabang.
 
 | No | Judul episode (hook) | Kasus nyata | Keterampilan / rumus | Hasil di layar | Aplikasi | Format | Prasyarat |
 |---|---|---|---|---|---|---|---|
-| D1 | "Satu kode, satu barang" | Master barang | Kode unik, kategori dropdown, satuan, cek duplikat (COUNTIF) | Master barang tanpa duplikat | Sheets | Reels | L1-1, L1-2 |
+| D1 | "Satu kode, satu barang" | Master barang | Kode unik, cek duplikat (COUNTIF), format bersyarat penangkap kembar, validasi rumus kustom (COUNTIF + TRIM, tolak isian), kategori/satuan dropdown singkat | Master barang tanpa duplikat | Sheets | Reels | L1-1, L1-2 |
 | D2 | "Stok sekarang berapa? Jawab dalam 1 detik" | Stok masuk/keluar | Tabel transaksi, SUMIFS masuk − keluar, XLOOKUP nama barang | Stok akhir per barang | Sheets | Reels | D1, L1-3 |
 | D3 | "Kartu stok tanpa buku" | Riwayat per barang | FILTER per barang, saldo berjalan | Kartu stok satu barang | Sheets | Reels | D2 |
 | D4 | "Kapan harus pesan lagi?" | Titik pesan ulang (reorder point) | Rata-rata pemakaian harian, lead time, stok pengaman, format bersyarat | Daftar barang yang harus dipesan | Sheets | Reels | D2, L1-6 |

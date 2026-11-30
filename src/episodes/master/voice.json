@@ -1,0 +1,73 @@
+{
+  "voice": "Achird",
+  "tempo": 1,
+  "temperature": 1.0,
+  "style": "casual, warm and playful young Indonesian creator chatting with a friend about a spreadsheet tip; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja), smiling voice, lively pitch, natural medium pace, short dramatic pauses before reveals",
+  "scenes": [
+    {
+      "key": "hook",
+      "delivery": "Relaxed storytelling, then a puzzled, rising 'gelas cup?' after a small beat of silence on '...'. Say 'PK' as 'pe-ka' and read the digits one by one.",
+      "narration": "Stok opname Desember dua ribu dua puluh enam. Seribu barang di master ini. Bos ngetik kode tutup cup, PK nol nol satu. Yang muncul... gelas cup?"
+    },
+    {
+      "key": "tanya",
+      "delivery": "Explaining, a little panicked on 'tiga puluh', then resigned and trailing off on 'satu-satu?'.",
+      "narration": "Soalnya kode itu dipakai dua barang. Dan di seribu baris ini, kembarannya ada tiga puluh. Mau dicari satu-satu?"
+    },
+    {
+      "key": "cek",
+      "delivery": "Calm and explaining, stressing 'Satu berarti unik. Lebih dari satu, duplikat.' with a pause between the two sentences, pleased on the final 'tiga puluh'. Say 'COUNTIF' as 'kaunt-if'.",
+      "narration": "Cari dulu duplikatnya. Kolom Cek, pakai COUNTIF. Hitung kode ini muncul berapa kali. Satu berarti unik. Lebih dari satu, duplikat. Tarik ke bawah, seribu baris langsung kehitung. Baris yang duplikat: tiga puluh."
+    },
+    {
+      "key": "merah",
+      "delivery": "Quick and practical, a firm 'merah.' at the end.",
+      "narration": "Biar langsung kelihatan, kasih warna. Format bersyarat, rumus kustom. Kalo lebih dari satu, merah."
+    },
+    {
+      "key": "ke",
+      "delivery": "Calm, explaining, an idea-sparking tone on 'pakai rumus'.",
+      "narration": "Betulinnya juga pakai rumus. Kolom Ke berapa: kode itu muncul keberapa kali."
+    },
+    {
+      "key": "baru",
+      "delivery": "Confident and clear, a small pause after 'kategorinya', then a satisfied 'ditambah satu'.",
+      "narration": "Yang muncul kedua kali dapat kode baru: nomor terakhir kategorinya, ditambah satu."
+    },
+    {
+      "key": "tempel",
+      "delivery": "Quick and practical on 'Salin, tempel sebagai nilai', a satisfied 'nol', then relieved and warm on 'ketemu' after a small beat of silence on '...'.",
+      "narration": "Salin, tempel sebagai nilai. Duplikat jadi nol, dan bos nyari... ketemu."
+    },
+    {
+      "key": "rehook",
+      "delivery": "Relaxed, then a small startled 'Aman?' and a flat, deadpan 'Padahal kembar.' Read the digits of the code one by one; say 'PK' as 'pe-ka'.",
+      "narration": "Besoknya admin nambah barang, ngetiknya ngebut. Kode PK satu delapan satu, ditambah spasi di belakang. Cek bilang satu. Aman? Padahal kembar."
+    },
+    {
+      "key": "aturan",
+      "delivery": "Confident and steady. Say 'Data validation' and 'custom formula' in English; say 'TRIM' as 'trim'.",
+      "narration": "Makanya jaga dari awal. Data validation, custom formula. Kode harus muncul sekali, dan sama kayak versi TRIM-nya. Pilih tolak isian."
+    },
+    {
+      "key": "tolak",
+      "delivery": "Quick, a short pause before each 'Ditolak', pleased on 'baru masuk'. Read the digits of the codes one by one; say 'PK' as 'pe-ka'.",
+      "narration": "Ketik PK satu delapan satu lagi. Ditolak. Pakai spasi? Ditolak juga. PK satu delapan dua, baru masuk."
+    },
+    {
+      "key": "dropdown",
+      "delivery": "Light and quick, a tiny smile on 'kg, kilo, kilogram'.",
+      "narration": "Kategori sama satuan tinggal dropdown, biar ngga ada kg, kilo, kilogram."
+    },
+    {
+      "key": "pelajaran",
+      "delivery": "Calm and inviting, a small emphasis on 'jangan dicopot'. Say 'COUNTIF' as 'kaunt-if'.",
+      "narration": "Jadi satu kode, satu barang. Cek pakai COUNTIF, tandai merah, tolak dari awal. Tempelan masih bisa lolos validasi, makanya warna merahnya jangan dicopot."
+    },
+    {
+      "key": "cta",
+      "delivery": "Cheerful and teasing on the question, then friendly and inviting on 'Follow'. Say 'Next' in English the way an Indonesian creator does.",
+      "narration": "Next, stok sekarang berapa? Jawab dalam satu detik. Follow, biar ngga ketinggalan!"
+    }
+  ]
+}

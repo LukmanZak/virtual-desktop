@@ -59,7 +59,9 @@ export interface MarkRec {
 /** Aturan validasi data: dropdown (chip berwarna), angka minimal, atau checkbox. */
 export interface ValidationRule {
   range: string;
-  kind: 'list' | 'number' | 'checkbox' | 'date';
+  kind: 'list' | 'number' | 'checkbox' | 'date' | 'custom';
+  /** rumus aturan (custom): ditulis untuk sel kiri atas rentang, digeser relatif ke tiap sel; sah bila hasilnya TRUE */
+  formula?: string;
   options?: string[];
   /** warna chip per pilihan (list) */
   colors?: Record<string, string>;
@@ -72,6 +74,8 @@ export interface ValidationRule {
 /** Apakah nilai sel melanggar aturan (nilai mentah sel; kosong selalu sah). */
 export const invalidFor = (rule: ValidationRule, raw: string | undefined): boolean => {
   if (raw === undefined || raw === '') return false;
+  // aturan rumus butuh isi sheet: dinilai pemanggil (Sheets.tsx) lewat mesin rumus
+  if (rule.kind === 'custom') return false;
   if (rule.kind === 'list') return !(rule.options ?? []).includes(raw);
   if (rule.kind === 'number') {
     const t = raw.trim();
@@ -259,8 +263,15 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
         // pasang aturan validasi data pada rentang (menggantikan aturan lama dengan rentang sama)
         ts.rules = ts.rules.filter((r) => r.range !== e.range);
         // instant: aturan dipasang ulang tanpa animasi (mis. kolom bergeser setelah kolom baru disisipkan)
-        ts.rules.push({range: e.range, kind: e.kind, options: e.options, colors: e.colors, min: e.min, t: e.instant ? e.t - 10000 : e.t});
+        ts.rules.push({range: e.range, kind: e.kind, formula: e.formula, options: e.options, colors: e.colors, min: e.min, t: e.instant ? e.t - 10000 : e.t});
         break;
+      case 'sheet.pastevalues': {
+        // Edit -> Paste special -> Values only: `values` (ref -> nilai, dihitung mesin rumus di naskah) menimpa sel sebagai
+        // konstanta; sel yang baru berubah ditandai kilatan hanya bila `flash` (1.000 sel = tanpa kilatan)
+        const tt = e.tab && tabs[e.tab] ? tabs[e.tab] : ts;
+        for (const [ref, v] of Object.entries(e.values as Record<string, string>)) tt.cells[ref] = v;
+        break;
+      }
       case 'sheet.clearrules': {
         const tt = e.tab && tabs[e.tab] ? tabs[e.tab] : ts;
         tt.rules = [];

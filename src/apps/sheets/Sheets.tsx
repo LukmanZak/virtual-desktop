@@ -5,6 +5,7 @@ import {backOut, clamp, inOut, prog} from '../../core/ease';
 import type {AppDef} from '../../core/types';
 import {idxToCol, parseRange, parseRef, refStr} from '../../engine/a1';
 import {Calc, display, formatNumber, isErr, parseDmy} from '../../engine/formula';
+import {shiftFormula} from '../../engine/fill';
 import {
   DD_ITEM_H,
   colW,
@@ -324,7 +325,12 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
     const rule = ruleFor(ts.rules, p.c, p.r);
     const raw = st.cells[ref];
     const ruleP = rule ? prog(f, rule.t + Math.max(0, p.r - parseRange(rule.range)!.r0) * 0.9, 8) : 0;
-    const bad = !!rule && invalidFor(rule, raw);
+    // aturan rumus (custom): sah bila rumus yang digeser ke sel ini bernilai TRUE; sel kosong selalu sah
+    const bad =
+      !!rule &&
+      (rule.kind === 'custom'
+        ? !!rule.formula && raw !== undefined && raw !== '' && calc.evalLoose(shiftFormula(rule.formula, p.r - parseRange(rule.range)!.r0, p.c - parseRange(rule.range)!.c0)) !== true
+        : invalidFor(rule, raw));
     const listChip = rule?.kind === 'list' && !bad ? rule.colors?.[raw] ?? '#e8eaed' : undefined;
     const chipCol = sty.chip ?? (listChip && ruleP > 0 ? listChip : undefined);
     const flashP = ts.changedAt[ref] !== undefined && f >= ts.changedAt[ref] ? 1 - prog(f, ts.changedAt[ref], 22) : 0;

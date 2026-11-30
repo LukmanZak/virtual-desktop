@@ -10,6 +10,7 @@ import {CodeCard, Illus, SessionBadge} from './Illus';
 import {VsBoard, VsTag} from './Versus';
 import {BonusCards, FxParts, HkCal, Messy, WkCode} from './HariKerja';
 import {Jalur, TeksBA} from './Teks';
+import {SeriIntro} from './Seri';
 import {Meme} from './Meme';
 import {QueryCard} from './QueryCard';
 import {Lotties} from './Lotties';
@@ -344,6 +345,7 @@ export const Overlay = () => {
       {active(evs, 'messy', f).map((e, i) => <Messy key={`ms${i}`} e={e} f={f} />)}
       {active(evs, 'teksba', f).map((e, i) => <TeksBA key={`tb${i}`} e={e} f={f} />)}
       {active(evs, 'jalur', f).map((e, i) => <Jalur key={`jl${i}`} e={e} f={f} />)}
+      {active(evs, 'seri', f).map((e, i) => <SeriIntro key={`sr${i}`} e={e} f={f} />)}
       {/* wajah di bawah Lottie: aksen Lottie boleh menempel di tepi lingkaran wajah */}
       {active(evs, 'face', f).map((e, i) => <Face key={`fc${i}`} e={e} f={f} />)}
       <Lotties />

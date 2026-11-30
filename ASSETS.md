@@ -22,6 +22,21 @@ Ikon file di desktop (episode Laporan: lembar Sheets, PDF, gambar) digambar send
 
 Tidak dipakai sama sekali: logo Apple dan ikon Finder (menu bar memakai kotak putih polos; dock memakai ikon Folder/Terminal/Pengaturan gambar sendiri di `src/desktop/icons.tsx`).
 
+## Ikon produk AI (storyboard AI0-0, merek dagang pemiliknya)
+
+Atas permintaan pemilik proyek (30 Nov 2026: "boleh download icon yg asli"), storyboard `naskah/storyboard/ai0-0/` memakai **ikon resmi** tiap produk. Berkas PNG diunduh 30 Nov 2026 langsung dari situs vendor ke `naskah/storyboard/ai0-0/ikon/` (belum ke `public/logos/`; dipindah saat tahap tampilan). Semuanya merek dagang pemiliknya dan ditampilkan sebagai **contoh jenis alat**, bukan rekomendasi atau tanda kerja sama. Berkas bukan dari Wikimedia Commons (tidak ada berlabel domain publik untuk produk-produk ini); cek ketentuan penggunaan merek masing-masing bila dipakai untuk iklan berbayar.
+
+| Berkas | Ukuran | Alamat sumber |
+|---|---|---|
+| `claude.png` | 180×180 | https://claude.ai/apple-touch-icon.png |
+| `claude-code.png` | 180×180 | https://code.claude.com/docs/mintlify-assets/_mintlify/favicons/claude-code/pLsy-mRpNksna2sx/_generated/favicon/apple-touch-icon.png |
+| `chatgpt.png` | 180×180 | https://chatgpt.com/cdn/assets/favicon-180x180.9e0103ce69.png |
+| `gemini.png` | 512×512 | https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png |
+| `antigravity.png` | 276×276 | https://antigravity.google/assets/image/antigravity-logo.png |
+| `comet.png` | 32×32 | https://framerusercontent.com/images/bnQ1gGSCHS8T2mb5FVI2rQnx5YI.png (ikon tab halaman https://www.perplexity.ai/comet; beresolusi rendah) |
+
+Tidak dipakai: ikon Codex dan Atlas. Satu-satunya berkas untuk Codex yang ditemukan adalah favicon situs OpenAI Developers (48×48), bukan ikon Codex, dan halaman Atlas memakai ikon ChatGPT, jadi keduanya dilewati supaya tidak salah label. Alamat sumber bisa berubah; hasil unduhan sudah diperiksa berupa PNG sah (tanda tangan berkas dan ukuran) dan dilihat satu per satu.
+
 ## Font (lokal, lisensi OFL)
 
 Disalin dari paket npm `@fontsource` ke `public/fonts/`: Inter (variabel), Roboto 400/500/700, JetBrains Mono 400/500/700. Font macOS (San Francisco) tidak tersedia, jadi menu bar dan jendela native memakai Inter. Roboto dipakai untuk tampilan Google, JetBrains Mono untuk editor kode.

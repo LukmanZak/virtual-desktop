@@ -1,0 +1,43 @@
+{
+  "voice": "Rasalgethi",
+  "tempo": 1,
+  "temperature": 1.0,
+  "style": "casual, warm young Indonesian creator explaining a quick work tip to a friend; relaxed everyday Jakarta-style Indonesian (nggak, aja, temen), smiling voice, lively pitch, natural medium pace, short pauses before each answer",
+  "scenes": [
+    {
+      "key": "hook",
+      "delivery": "Read the three tool names evenly like a list, a small confused lift on 'Bingung pakai yang mana?', then a slightly annoyed, punchy 'malah jadi ribet'. Say 'AI' as 'ei-ai', 'browser' as 'brau-ser'.",
+      "narration": "Chat AI, agen kode, browser AI. Bingung pakai yang mana? Salah pilih, kerjaan simpel malah jadi ribet."
+    },
+    {
+      "key": "tunda",
+      "delivery": "Light and helpful, like sharing a shortcut. Friendly on 'Simpan dulu'.",
+      "narration": "Gampangnya, jawab empat pertanyaan ini. Simpan dulu, nanti pasti kepake."
+    },
+    {
+      "key": "kerja",
+      "delivery": "Clear and practical, a short beat after each tool name so the cards can appear. Say 'agen kode' as 'a-gen kod'.",
+      "narration": "Satu: kerjaanmu apa? Kalau nulis, cari ide, atau ngeringkas, pakai chat AI. Bikin halaman web atau alat kecil, agen kode. Ngumpulin bahan dari banyak situs, browser AI."
+    },
+    {
+      "key": "ulang",
+      "delivery": "Relaxed and sure, not preachy. A small pleased tone on 'tinggal dijalanin lagi'.",
+      "narration": "Dua: bakal diulang nggak? Misalnya laporan tiap minggu. Itu lebih enak pakai agen kode. Hasilnya berkas, minggu depan tinggal dijalanin lagi."
+    },
+    {
+      "key": "sensitif",
+      "delivery": "A bit more careful and serious on 'datanya sensitif', then calm advice, light at the end.",
+      "narration": "Tiga: datanya sensitif? Nomor pelanggan, isi kontrak? Samarkan dulu, atau tanya aturan kantormu. Ini nanti ada episodenya sendiri."
+    },
+    {
+      "key": "akses",
+      "delivery": "Relieved and easygoing on 'Pakai itu aja', then read the five steps evenly with a small pause at each comma. Say 'brief' as 'brif'.",
+      "narration": "Empat: kamu udah punya akses yang mana? Pakai itu aja. Toh langkahnya sama di alat mana pun: brief, rencana, kerjakan, periksa, pakai."
+    },
+    {
+      "key": "cta",
+      "delivery": "Warm and quick. Say 'Next' and 'Follow' in English the way an Indonesian creator does; cheerful 'Follow, ya!'.",
+      "narration": "Kirim ke temenmu yang masih bingung milih. Next: kenapa hasil AI-mu sering zonk. Follow, ya!"
+    }
+  ]
+}

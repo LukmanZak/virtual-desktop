@@ -1,9 +1,12 @@
 // Halaman web di tab Chrome (episode Teks, L1-8). Bawaan: halaman putih polos dengan teks kecil dan putaran muat.
 // Dengan cfg.kind = 'whatsapp': tiruan WhatsApp Web (WaWeb.tsx), tanpa logo resmi.
 // cfg: {text: string, sub?: string}, atau {kind: 'whatsapp', ...} = tiruan WhatsApp Web (WaWeb.tsx). Target: web:page (seluruh halaman), web:text (baris teks).
+// Episode AI0-0: {kind: 'chatai'} = tiruan chat Gemini (ChatAi.tsx), {kind: 'site', ...} = situs toko fiktif (Site.tsx).
 import {F, useRt} from '../../core/context';
-import type {AppDef, Rect} from '../../core/types';
+import type {AppDef, Ev, Rect} from '../../core/types';
 import {WaWebApp, waResolve, type WaCfg} from './WaWeb';
+import {ChatAiApp, chatResolve} from './ChatAi';
+import {SiteApp, siteResolve} from './Site';
 
 export interface WebCfg {
   kind?: 'plain';
@@ -16,6 +19,8 @@ export const webTextRect = (w: number, h: number): Rect => ({x: w / 2 - 190, y: 
 export const WebApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
   const {f} = useRt();
   if ((app.cfg as WaCfg).kind === 'whatsapp') return <WaWebApp app={app} w={w} h={h} />;
+  if ((app.cfg as {kind?: string}).kind === 'chatai') return <ChatAiApp app={app} w={w} h={h} />;
+  if ((app.cfg as {kind?: string}).kind === 'site') return <SiteApp app={app} w={w} h={h} />;
   const cfg = app.cfg as WebCfg;
   const r = webTextRect(w, h);
   const rot = (f * 12) % 360;
@@ -33,8 +38,10 @@ export const WebApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
   );
 };
 
-export const webResolve = (ref: string, app: AppDef, ctx: {w: number; h: number}): Rect | null => {
+export const webResolve = (ref: string, app: AppDef, ctx: {w: number; h: number; evs: Ev[]; f: number}): Rect | null => {
   if ((app.cfg as WaCfg).kind === 'whatsapp') return waResolve(ref, ctx);
+  if ((app.cfg as {kind?: string}).kind === 'chatai') return chatResolve(ref, app, ctx);
+  if ((app.cfg as {kind?: string}).kind === 'site') return siteResolve(ref, app, ctx);
   if (ref === 'page') return {x: 0, y: 0, w: ctx.w, h: ctx.h};
   if (ref === 'text') return webTextRect(ctx.w, ctx.h);
   return null;

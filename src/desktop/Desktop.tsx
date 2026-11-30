@@ -5,6 +5,7 @@ import {backOut, clamp, prog} from '../core/ease';
 import {DOCK_ICON, DOCK_ITEMS, MENUBAR_H, deskIconRect, dockBox, dockRect} from './layout';
 import {DockIcon} from './icons';
 import {Win, winState} from './Window';
+import {AiFinderLayer} from './PilihAlat';
 
 const MENUS: Record<string, string[]> = {
   chrome: ['File', 'Edit', 'View', 'History', 'Bookmarks', 'Window', 'Help'],
@@ -198,6 +199,7 @@ export const Desktop = () => {
       <Wallpaper />
       <MenuBar />
       <DeskIcons />
+      <AiFinderLayer />
       {rt.ep.windows.map((w) => (
         <Win key={w.id} win={w} />
       ))}

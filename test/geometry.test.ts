@@ -4,7 +4,7 @@ import {compile} from '../src/core/compile';
 import {FORMATS, WORLD} from '../src/core/format';
 import {EPISODES} from '../src/episodes';
 import type {FormatId} from '../src/core/types';
-import {notifRect} from '../src/desktop/layout';
+import {deskIconRect, notifRect} from '../src/desktop/layout';
 
 for (const {slug, ep} of EPISODES) {
   for (const fid of (ep.formats ?? ['16x9', '9x16']) as FormatId[]) {
@@ -36,7 +36,12 @@ for (const {slug, ep} of EPISODES) {
         const r = notifRect(e.slot ?? 0);
         return k.x >= r.x && k.x <= r.x + r.w && k.y >= r.y && k.y <= r.y + r.h;
       })());
-      assert.ok(onNotif || ep.windows.some((w) => k.x >= w.rect.x && k.x <= w.rect.x + w.rect.w && k.y >= w.rect.y && k.y <= w.rect.y + w.rect.h) || ep.apps.length === 0, `klik di luar jendela: ${k.x},${k.y} @${k.t}`);
+      // klik di ikon berkas desktop yang sedang tampil juga sah (episode AI0-0: laporan/kontrak dipilih di desktop)
+      const onDesk = rt.evs.some((e) => e.k === 'desk' && k.t >= e.t && k.t < e.t + e.d && (e.icons as unknown[]).some((_, i) => {
+        const r = deskIconRect(i);
+        return k.x >= r.x && k.x <= r.x + r.w && k.y >= r.y && k.y <= r.y + r.h;
+      }));
+      assert.ok(onNotif || onDesk || ep.windows.some((w) => k.x >= w.rect.x && k.x <= w.rect.x + w.rect.w && k.y >= w.rect.y && k.y <= w.rect.y + w.rect.h) || ep.apps.length === 0, `klik di luar jendela: ${k.x},${k.y} @${k.t}`);
       const c = rt.camAt(k.t + 1);
       const vw = fmt.w / c.z;
       const vh = fmt.h / c.z;

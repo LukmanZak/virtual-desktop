@@ -9,6 +9,7 @@ import {ScriptApp} from './script/ScriptEditor';
 import {scriptResolve} from './script/resolve';
 import {SheetsApp} from './sheets/Sheets';
 import {WebApp, webResolve} from './web/Web';
+import {TerminalApp, terminalResolve} from './terminal/Terminal';
 import {sheetsResolve, type ResolveCtx} from './sheets/resolve';
 
 export interface AppModule {
@@ -25,4 +26,5 @@ export const appModules: Record<AppType, AppModule> = {
   drive: {Component: DriveApp, resolve: driveResolve},
   gmail: {Component: GmailApp, resolve: gmailResolve},
   web: {Component: WebApp, resolve: webResolve},
+  terminal: {Component: TerminalApp, resolve: terminalResolve},
 };

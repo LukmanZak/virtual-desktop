@@ -10,6 +10,7 @@ import {CodeCard, Illus, SessionBadge} from './Illus';
 import {VsBoard, VsTag} from './Versus';
 import {BonusCards, FxParts, HkCal, Messy, WkCode} from './HariKerja';
 import {Jalur, TeksBA} from './Teks';
+import {AiDim, AiGrid, AiSens, AiSteps, AiSum, AiUlang} from './PilihAlat';
 import {Meme} from './Meme';
 import {QueryCard} from './QueryCard';
 import {Lotties} from './Lotties';
@@ -344,6 +345,12 @@ export const Overlay = () => {
       {active(evs, 'messy', f).map((e, i) => <Messy key={`ms${i}`} e={e} f={f} />)}
       {active(evs, 'teksba', f).map((e, i) => <TeksBA key={`tb${i}`} e={e} f={f} />)}
       {active(evs, 'jalur', f).map((e, i) => <Jalur key={`jl${i}`} e={e} f={f} />)}
+      {active(evs, 'aidim', f).map((e, i) => <AiDim key={`ad${i}`} e={e} f={f} />)}
+      {active(evs, 'aigrid', f).map((e, i) => <AiGrid key={`ag${i}`} e={e} f={f} />)}
+      {active(evs, 'aiulang', f).map((e, i) => <AiUlang key={`au${i}`} e={e} f={f} />)}
+      {active(evs, 'aisens', f).map((e, i) => <AiSens key={`as${i}`} e={e} f={f} />)}
+      {active(evs, 'aisteps', f).map((e, i) => <AiSteps key={`ax${i}`} e={e} f={f} />)}
+      {active(evs, 'aisum', f).map((e, i) => <AiSum key={`am${i}`} e={e} f={f} />)}
       {/* wajah di bawah Lottie: aksen Lottie boleh menempel di tepi lingkaran wajah */}
       {active(evs, 'face', f).map((e, i) => <Face key={`fc${i}`} e={e} f={f} />)}
       <Lotties />

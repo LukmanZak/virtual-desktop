@@ -118,7 +118,7 @@ const FRAMES = [
  /* 1 HOOK: desktop + dock, tiga ikon AI baru */
  () => `
   <div class="wall"></div>
-  ${title(['Alatnya banyak', 'pilih yang mana?'], 236)}
+  ${title(['Alatnya banyak', 'pakai yang mana?'], 236)}
   <div class="blob" style="left:280px;top:610px;width:520px;height:520px;background:#d9d2fa;opacity:.96;box-shadow:0 30px 70px rgba(20,12,50,.45);transform:rotate(-6deg);display:flex;align-items:center;justify-content:center;font-size:420px;font-weight:900;color:#2f2a45;line-height:1">?</div>
   <div class="blob" style="left:760px;top:600px;width:200px;height:200px;background:#ffe9a8;box-shadow:0 18px 40px rgba(20,12,50,.4);transform:rotate(10deg);display:flex;align-items:center;justify-content:center;font-size:150px;font-weight:900;color:#2f2a45;line-height:1">?</div>
   <div class="dock" style="top:1250px">
@@ -126,7 +126,7 @@ const FRAMES = [
     <div class="dg"><span class="gtag">Agen kode</span>${GROUPS.agent.map((f) => APP(f, 124)).join('')}</div>
     <div class="dg" style="transform:translateY(-26px)"><span class="gtag" style="background:#ffe9a8">Browser AI</span>${GROUPS.browser.map((f) => APP(f, 124)).join('')}</div>
   </div>
-  ${sub(['atau', 'browser', 'AI?'], 1)}`,
+  ${sub(['agen kode,', 'browser', 'AI.'], 1)}`,
 
  /* 2 TUNDA: empat kotak kosong */
  () => `
@@ -134,7 +134,7 @@ const FRAMES = [
   ${title(['Empat pertanyaan'], 236)}
   ${[['--lav', LINE.work, 60, 580], ['--mint', LINE.loop, 560, 580], ['--peach', LINE.lock, 60, 1010], ['--sky', LINE.check, 560, 1010]].map(([c, svg, x, y]) =>
     `<div class="card" style="left:${x}px;top:${y}px;width:460px;height:400px;background:var(${c});display:flex;align-items:center;justify-content:center">${svg}</div>`).join('')}
-  ${sub(['Simpan,', 'nanti', 'kepake.'], 0)}`,
+  ${sub(['Simpan', 'dulu,', 'nanti', 'pasti', 'kepake.'], 0)}`,
 
  /* 3 BONGKAR Q1: kerjaanmu apa -> tiga jenis alat */
  () => {
@@ -155,7 +155,7 @@ const FRAMES = [
       </div>
     </div>`).join('')}
   ${title(['Kerjaanmu apa?'], 1150, 96, 1)}
-  ${sub(['Agen', 'kode.'], 0)}`;
+  ${sub(['alat kecil,', 'agen kode.'], 1)}`;
  },
 
  /* 4 BONGKAR Q2: diulang? -> agen kode */
@@ -179,7 +179,7 @@ const FRAMES = [
     </div>
   </div>
   ${title(['Bakal diulang?'], 1150, 96, 2)}
-  ${sub(['Lebih', 'cocok', 'agen kode.'], 1)}`,
+  ${sub(['lebih', 'enak', 'pakai', 'agen kode.'], 1)}`,
 
  /* 5 BONGKAR Q3: datanya sensitif? */
  () => `
@@ -235,17 +235,17 @@ const FRAMES = [
     <div style="width:140px;height:140px;border-radius:50%;background:#d9d2fa;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:900;line-height:1;transform:rotate(-8deg);box-shadow:0 12px 26px rgba(47,42,69,.25)">?</div>
     <div style="font-size:48px;font-weight:900;letter-spacing:-1px;line-height:1.1">Next: kenapa hasil AI-mu zonk</div>
   </div>
-  ${sub(['Follow!'], 0)}`,
+  ${sub(['Follow,', 'ya!'], 0)}`,
 ];
 
 const SCENES = [
-  ['HOOK', '0:00–0:07', 'Chat AI, agen kode, atau browser AI? Salah pilih alat, kerjaanmu malah makin ribet.'],
-  ['TUNDA', '0:07–0:12', 'Empat pertanyaan aja. Jawabannya muat satu layar. Simpan, nanti kepake.'],
-  ['BONGKAR', '0:12–0:23', 'Pertama, kerjaanmu apa? Nulis, cari ide, ngeringkas? Chat AI. Bikin halaman web atau alat kecil? Agen kode. Ngumpulin bahan dari banyak situs? Browser AI.'],
-  ['BONGKAR', '0:23–0:34', 'Kedua, hasilnya bakal diulang? Tiap minggu, pakai data baru? Lebih cocok agen kode. Hasilnya berkas yang tinggal dijalankan lagi, bukan ngetik ulang.'],
-  ['BONGKAR', '0:34–0:41', 'Ketiga, datanya sensitif? Nomor pelanggan, kontrak? Samarkan dulu, atau tanya aturan kantormu. Ada episodenya sendiri.'],
-  ['JAWABAN', '0:41–0:52', 'Keempat, kamu udah punya akses ke yang mana? Mulai dari itu. Langkah kerjanya sama di alat mana pun: brief, rencana, kerjakan, periksa, pakai.'],
-  ['CTA', '0:52–0:58', 'Kirim ke temenmu yang bingung milih alat. Next: kenapa hasil AI-mu zonk. Follow!'],
+  ['HOOK', '0:00–0:08', 'Chat AI, agen kode, browser AI. Bingung pakai yang mana? Salah pilih, kerjaan simpel malah jadi ribet.'],
+  ['TUNDA', '0:08–0:13', 'Gampangnya, jawab empat pertanyaan ini. Simpan dulu, nanti pasti kepake.'],
+  ['BONGKAR', '0:13–0:26', 'Satu: kerjaanmu apa? Kalau nulis, cari ide, atau ngeringkas, pakai chat AI. Bikin halaman web atau alat kecil, agen kode. Ngumpulin bahan dari banyak situs, browser AI.'],
+  ['BONGKAR', '0:26–0:36', 'Dua: bakal diulang nggak? Misalnya laporan tiap minggu. Itu lebih enak pakai agen kode. Hasilnya berkas, minggu depan tinggal dijalanin lagi.'],
+  ['BONGKAR', '0:36–0:44', 'Tiga: datanya sensitif? Nomor pelanggan, isi kontrak? Samarkan dulu, atau tanya aturan kantormu. Ini nanti ada episodenya sendiri.'],
+  ['JAWABAN', '0:44–0:55', 'Empat: kamu udah punya akses yang mana? Pakai itu aja. Toh langkahnya sama di alat mana pun: brief, rencana, kerjakan, periksa, pakai.'],
+  ['CTA', '0:55–1:02', 'Kirim ke temenmu yang masih bingung milih. Next: kenapa hasil AI-mu sering zonk. Follow, ya!'],
 ];
 
 const q = new URLSearchParams(location.search);

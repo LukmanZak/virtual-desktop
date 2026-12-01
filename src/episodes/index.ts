@@ -16,6 +16,7 @@ import {hariKerja} from './harikerja/script';
 import {teks} from './teks/script';
 import {master} from './master/script';
 import {manualVsRumus} from './manualvsrumus/script';
+import {stokP1} from './stokp1/script';
 
 /** Daftar episode. Episode baru: buat folder src/episodes/<nama>/script.ts lalu tambahkan di sini. */
 export const EPISODES: {slug: string; ep: Episode}[] = [
@@ -36,4 +37,5 @@ export const EPISODES: {slug: string; ep: Episode}[] = [
   {slug: 'Teks', ep: teks},
   {slug: 'Master', ep: master},
   {slug: 'ManualVsRumus', ep: manualVsRumus},
+  {slug: 'StokP1', ep: stokP1},
 ];

@@ -39,7 +39,7 @@ export const SeriIntro = ({e, f}: {e: Ev; f: number}) => {
         ))}
       </div>
       <div style={{position: 'absolute', left: 0, right: 0, top: 970, display: 'flex', justifyContent: 'center', opacity: clamp(epP * 2), transform: `translateY(${(1 - clamp(epP, 0, 1)) * 30}px) scale(${0.9 + 0.1 * clamp(epP, 0, 1.06)})`}}>
-        <div style={{background: LAVENDER, borderRadius: 999, padding: '18px 56px', fontWeight: 850, fontSize: 58, color: INK, letterSpacing: -1, boxShadow: '0 12px 30px rgba(70,50,130,0.18)'}}>{e.episode}</div>
+        <div style={{background: LAVENDER, borderRadius: 999, padding: '18px 56px', fontWeight: 850, fontSize: String(e.episode ?? '').length > 22 ? 48 : 58, color: INK, letterSpacing: -1, boxShadow: '0 12px 30px rgba(70,50,130,0.18)'}}>{e.episode}</div>
       </div>
       <div style={{position: 'absolute', left: 0, right: 0, top: 1140, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16}}>
         {modules.map((name, i) => {

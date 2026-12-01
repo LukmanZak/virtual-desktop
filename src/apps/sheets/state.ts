@@ -38,6 +38,9 @@ export interface TabState {
   cfHist: {t: number; rules: CfDraft[]}[];
   /** warna sel ditahan (nilai sudah berubah di balik layar) sampai `until`, lalu beralih ke warna aturan selama d */
   cfHolds: {t: number; range: string; color: string; until: number; d: number}[];
+  /** saringan baris (sheet.filterview, episode StokP1): ikon saringan di kepala `range`; `rows` = nomor baris sheet (1-based)
+   *  yang tampil di bawah kepala, berurutan (null = semua baris tampil); `col` = kolom yang sedang disaring */
+  filter: null | {range: string; col: string | null; rows: number[] | null; t: number};
 }
 
 export interface MarkRec {
@@ -151,6 +154,8 @@ export interface SheetState {
   protect: null | {p: number; range: string; desc: string; hover: string | null; perm: null | {p: number; pick: 'warn' | 'restrict' | null; hover: string | null}};
   /** kotak Show edit history di samping sel (sheet.edithist) */
   edithist: null | {ref: string; who: string; when: string; prev: string; now: string; color: string; p: number};
+  /** utas komentar di sel (sheet.comment): pesan muncul bergiliran, bisa di-Resolve */
+  comments: {ref: string; who: string; msgs: string[]; side: 'right' | 'below'; p: number; resolved: number; color: string}[];
   /** kursor kolaborator: bingkai sel berwarna + label nama (sheet.collab) */
   collabs: {ref: string; name: string; color: string; p: number}[];
   cfp: null | {id: string; p: number; typing: null | {field: 'range' | 'value'; text: string; caretAt: number; caret: boolean}; drop: null | {hover: string | null; p: number}; palette: null | {hover: string | null; p: number}; press: string | null; /** tab Color scale sedang diklik (sheet.cfscale) */ scaleTab?: boolean};
@@ -183,6 +188,7 @@ const newTab = (cfg: SheetCfg, name?: string): TabState => {
     cfOrder: [],
     cfHist: [],
     cfHolds: [],
+    filter: null,
   };
 };
 
@@ -228,6 +234,7 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
     protect: null,
     edithist: null,
     collabs: [],
+    comments: [],
     cfp: null,
   };
   const cur = () => tabs[tab];
@@ -635,6 +642,20 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
         break;
       case 'sheet.edithist':
         if (f < e.t + e.d) st.edithist = {ref: e.ref, who: e.who, when: e.when, prev: e.prev, now: e.now, color: e.color ?? '#e37400', p: prog(f, e.t, 7) * (1 - prog(f, e.t + e.d - 5, 5))};
+        break;
+      case 'sheet.filterview': {
+        // saringan baris: ikon saringan muncul di kepala `range`; rows = baris yang tetap tampil (null = lepas saringan)
+        const tt = e.tab && tabs[e.tab] ? tabs[e.tab] : ts;
+        tt.filter = e.off ? null : {range: e.range, col: e.rows ? e.col ?? null : null, rows: e.rows ?? null, t: e.t};
+        break;
+      }
+      case 'sheet.comment':
+        // utas komentar: msgs = [{text, at}] (at = frame relatif awal kejadian); resolveAt = frame relatif saat Resolve
+        if (f < e.t + e.d) {
+          const msgs = (e.msgs as {text: string; at?: number}[]).filter((m) => f >= e.t + (m.at ?? 0)).map((m) => m.text);
+          const resolved = e.resolveAt !== undefined ? prog(f, e.t + e.resolveAt, 8) : 0;
+          st.comments.push({ref: e.ref, who: e.who ?? 'Komentar', msgs, side: e.side ?? 'right', p: prog(f, e.t, 7) * (1 - prog(f, e.t + e.d - 7, 7)), resolved, color: e.color ?? '#f9ab00'});
+        }
         break;
       case 'sheet.collab':
         if (f < e.t + e.d) st.collabs.push({ref: e.ref, name: e.name, color: e.color ?? '#e37400', p: prog(f, e.t, 6) * (1 - prog(f, e.t + e.d - 6, 6))});

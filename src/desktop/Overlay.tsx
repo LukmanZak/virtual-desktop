@@ -11,6 +11,7 @@ import {VsBoard, VsTag} from './Versus';
 import {BonusCards, FxParts, HkCal, Messy, WkCode} from './HariKerja';
 import {Jalur, TeksBA} from './Teks';
 import {SeriIntro} from './Seri';
+import {DimLayer, LessonCard} from './Lesson';
 import {Meme} from './Meme';
 import {QueryCard} from './QueryCard';
 import {Lotties} from './Lotties';
@@ -254,6 +255,9 @@ export const Overlay = () => {
     <>
       {/* latar krem paling bawah: kartu teks, hero, peta jalan, dan judul kinetik tampil di atasnya */}
       {active(evs, 'kinbg', f).map((e, i) => <KineticBackdrop key={`kb${i}`} e={e} f={f} />)}
+      {/* layar diredupkan + kartu pastel (episode StokP1) */}
+      {active(evs, 'dim', f).map((e, i) => <DimLayer key={`dm${i}`} e={e} f={f} />)}
+      {active(evs, 'lcard', f).map((e, i) => <LessonCard key={`lc${i}`} e={e} f={f} />)}
       {/* bayangan lembut di bawah judul langkah */}
       {stepA > 0.001 && (
         <div

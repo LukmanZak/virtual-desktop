@@ -12,6 +12,7 @@ import {
   colX,
   cellPopupRect,
   cellRectL,
+  commentRect,
   datePickDayRect,
   datePickRect,
   DP,
@@ -25,6 +26,7 @@ import {
   objectRectL,
   panelRect,
   subPanelRect,
+  sumBarRect,
   tabNames,
   tabCfg,
   tabRect,
@@ -213,6 +215,16 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
   const cols: number[] = [];
   for (let c = 0; colX(tc, c) < w; c++) cols.push(c);
 
+  // saringan baris (sheet.filterview): baris sheet yang tetap tampil dipadatkan ke atas; baris lain disembunyikan
+  const fl = ts.filter?.rows ? ts.filter : null;
+  const vmap = fl ? new Map(fl.rows!.map((R, k) => [R - 1, k + 1])) : null;
+  /** baris tampilan (indeks 0 = kepala) untuk baris sheet berindeks 0; -1 = tersembunyi */
+  const vrow = (r: number) => (!vmap || r === 0 ? r : vmap.get(r) ?? -1);
+  /** nomor baris sheet (label kepala baris) untuk baris tampilan r */
+  const rowLabel = (r: number): string => (!fl || r === 0 ? String(r + 1) : r - 1 < fl.rows!.length ? String(fl.rows![r - 1]) : '');
+  /** baris sheet berindeks 0 di balik baris tampilan r */
+  const actualRow = (r: number) => (!fl || r === 0 ? r : r - 1 < fl.rows!.length ? fl.rows![r - 1] - 1 : -1);
+
   // sel yang dirender: isi sel + blok spill rumus array
   const refs: string[] = [];
   const spillRows = new Map<string, number>(); // ref spill -> indeks baris dalam blok
@@ -281,8 +293,11 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
   const bgNodes: ReactNode[] = [];
   for (const ref of refs) {
     const p = parseRef(ref);
-    if (!p || p.r > lastRow || p.r < firstRow || colX(tc, p.c) >= w) continue;
-    if (st.editing && st.editing.ref === ref) continue;
+    if (!p) continue;
+    const dr = vrow(p.r);
+    if (dr < 0 || dr > lastRow || dr < firstRow || colX(tc, p.c) >= w) continue;
+    const dy = (dr - p.r) * lay.rowH;
+    if (st.editing && st.editing.ref === refStr(p.c, dr)) continue;
     const v = calc.value(ref);
     let sty = styleFor(st, ref);
     if (tbl && p.c >= tbl.c0 && p.c <= tbl.c1 && p.r >= tbl.r0 && p.r <= tbl.r1) {
@@ -335,7 +350,8 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
     const chipCol = sty.chip ?? (listChip && ruleP > 0 ? listChip : undefined);
     const flashP = ts.changedAt[ref] !== undefined && f >= ts.changedAt[ref] ? 1 - prog(f, ts.changedAt[ref], 22) : 0;
     if (rule?.kind === 'checkbox' && !bad && ruleP > 0) {
-      const r = cellRectL(tc, ref);
+      const r0 = cellRectL(tc, ref);
+      const r = {...r0, y: r0.y + dy};
       const on = v === true;
       const s = 0.6 + 0.4 * backOut(clamp(ruleP));
       cellNodes.push(
@@ -349,11 +365,13 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
     }
     if (isErr(v) && raw?.startsWith('=')) {
       // seperti Sheets: sel rumus yang error diberi segitiga merah di pojok kanan atas
-      const r = cellRectL(tc, ref);
+      const r0 = cellRectL(tc, ref);
+      const r = {...r0, y: r0.y + dy};
       bgNodes.push(<div key={`err-${ref}`} style={{...abs(r.x + r.w - 10, r.y, 9, 9), borderTop: '9px solid #d93025', borderLeft: '9px solid transparent', boxSizing: 'border-box', zIndex: 3}} />);
     }
     if (bad && ruleP > 0) {
-      const r = cellRectL(tc, ref);
+      const r0 = cellRectL(tc, ref);
+      const r = {...r0, y: r0.y + dy};
       bgNodes.push(<div key={`inv-${ref}`} style={{...abs(r.x + r.w - 10, r.y, 9, 9), borderTop: '9px solid #d93025', borderLeft: '9px solid transparent', boxSizing: 'border-box', opacity: ruleP, zIndex: 3}} />);
     }
     const flashImg = flashP > 0 ? `linear-gradient(rgba(120,215,170,${(0.6 * flashP).toFixed(3)}), rgba(120,215,170,${(0.6 * flashP).toFixed(3)}))` : undefined;
@@ -364,7 +382,7 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
       <div
         key={ref}
         style={{
-          ...abs(colX(tc, p.c), lay.bodyY + p.r * lay.rowH, cellW, lay.rowH),
+          ...abs(colX(tc, p.c), lay.bodyY + dr * lay.rowH, cellW, lay.rowH),
           backgroundColor: chipCol ? 'transparent' : sty.bg ?? 'transparent',
           backgroundImage: flashImg,
           color: sty.color ?? T.txt,
@@ -376,7 +394,8 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
           lineHeight: `${lay.rowH}px`,
           padding: '0 6px',
           boxSizing: 'border-box',
-          overflow: 'visible',
+          // seperti Sheets: teks hanya meluber ke sel kanan yang kosong; bila sel kanan terisi, teks dipotong
+          overflow: typeof shown === 'string' && align === 'left' && (st.cells[refStr(p.c + 1, p.r)] ?? '') !== '' ? 'hidden' : 'visible',
           // teks berspasi ganda/di ujung (hasil copy-paste) tampil apa adanya
           whiteSpace: typeof shown === 'string' && /^ | $| {2}/.test(shown) ? 'pre' : 'nowrap',
           textDecoration: isLink ? 'underline' : undefined,
@@ -485,7 +504,7 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
                 key={r}
                 style={{...abs(0, lay.bodyY + r * lay.rowH, lay.rowHdrW, lay.rowH), background: inSel ? T.hdrSel : 'transparent', color: inSel ? T.hdrSelTxt : T.hdrTxt, fontFamily: T.font, fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', borderBottom: `1px solid ${T.grid}`, boxSizing: 'border-box'}}
               >
-                {r + 1}
+                {rowLabel(r)}
               </div>
             );
           })}
@@ -500,6 +519,25 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
           )}
           {bgNodes}
           {cellNodes}
+          {/* tombol saringan di kepala tabel (sheet.filterview); kolom yang disaring = ikon terisi hijau */}
+          {ts.filter &&
+            (() => {
+              const rg = parseRange(ts.filter.range)!;
+              const a = clamp(prog(f, ts.filter.t, 6));
+              const out: ReactNode[] = [];
+              for (let c = rg.c0; c <= rg.c1; c++) {
+                const on = ts.filter.col !== null && idxToCol(c) === ts.filter.col;
+                const x = colX(tc, c) + colW(tc, c) - 21;
+                out.push(
+                  <div key={`fi${c}`} style={{...abs(x, lay.bodyY + rg.r0 * lay.rowH + 4, 17, 17), borderRadius: 9, background: on ? '#188038' : 'rgba(255,255,255,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: a, zIndex: 4}}>
+                    <svg width={11} height={11} viewBox="0 0 12 12">
+                      <path d="M1 2h10L7.2 6.6V10L4.8 11V6.6z" fill={on ? '#fff' : 'none'} stroke={on ? '#fff' : '#5f6368'} strokeWidth={1.3} strokeLinejoin="round" />
+                    </svg>
+                  </div>,
+                );
+              }
+              return out;
+            })()}
 
           {/* grafik mini berantakan (sebelum dirapikan) */}
           {tab?.clutter && declutter < 1 && (
@@ -612,6 +650,34 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
             x += tw + 4;
             return node;
           });
+        })()}
+
+      {/* jumlah sel terpilih di kanan bilah tab (seperti Sheets: "Sum: 340") */}
+      {cfg.sumBar &&
+        !single &&
+        !st.editing &&
+        (() => {
+          let sum = 0;
+          let n = 0;
+          for (let r = selRg.r0; r <= selRg.r1; r++) {
+            const ar = actualRow(r);
+            if (ar < 0) continue;
+            for (let c = selRg.c0; c <= selRg.c1; c++) {
+              const v = calc.value(refStr(c, ar));
+              if (typeof v === 'number') {
+                sum += v;
+                n++;
+              }
+            }
+          }
+          if (n < 2) return null;
+          const sb = sumBarRect(cfg, w, h);
+          return (
+            <div style={{...abs(sb.x, sb.y, sb.w, sb.h), background: '#e1ebf7', borderRadius: 8, fontFamily: T.font, fontSize: 14, fontWeight: 500, color: '#0b57d0', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, zIndex: 9}}>
+              <span>Sum: {formatNumber(sum, 'int', opts)}</span>
+              <span style={{fontSize: 10, opacity: 0.7}}>▾</span>
+            </div>
+          );
         })()}
 
       {/* popup dropdown sel */}
@@ -732,6 +798,30 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
             </div>
           );
         })()}
+      {/* utas komentar (sheet.comment): segitiga kuning di pojok sel + kartu pesan */}
+      {st.comments.map((cm, i) => {
+        const r0 = cellRectL(tc, cm.ref);
+        const r = {...r0, y: r0.y - st.scroll};
+        const box = commentRect(r, cm.side, Math.max(1, cm.msgs.length));
+        const fade = 1 - 0.55 * cm.resolved;
+        return (
+          <div key={`cm${i}`}>
+            <div style={{...abs(r.x + r.w - 9, r.y, 9, 9), borderTop: `9px solid ${cm.color}`, borderLeft: '9px solid transparent', boxSizing: 'border-box', zIndex: 21, opacity: cm.p}} />
+            <div style={{...abs(box.x, box.y, box.w, box.h), background: '#fff', borderRadius: 10, boxShadow: '0 6px 22px rgba(0,0,0,0.22)', zIndex: 21, padding: '10px 12px', boxSizing: 'border-box', fontFamily: F.roboto, opacity: cm.p * fade, transform: `translateY(${(1 - cm.p) * -5}px)`}}>
+              <div style={{display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6}}>
+                <div style={{width: 26, height: 26, borderRadius: 13, background: '#f4b400', color: '#fff', fontWeight: 700, fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>{cm.who.replace(/^Cabang /, '').slice(0, 1)}</div>
+                <div style={{fontSize: 13, fontWeight: 600, color: '#202124'}}>{cm.who}</div>
+              </div>
+              {cm.msgs.map((m, k) => (
+                <div key={k} style={{fontSize: 13.5, color: '#202124', lineHeight: '24px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{m}</div>
+              ))}
+            </div>
+            {cm.resolved > 0 && (
+              <div style={{...abs(box.x + box.w - 104, box.y + 8, 94, 26), borderRadius: 13, background: '#188038', color: '#fff', fontFamily: F.roboto, fontWeight: 600, fontSize: 12.5, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, zIndex: 22, opacity: cm.p * clamp(cm.resolved * 2), transform: `scale(${0.8 + 0.2 * backOut(clamp(cm.resolved))})`}}>✓ Resolved</div>
+            )}
+          </div>
+        );
+      })}
       {/* pratinjau tautan (sheet.linkpop, episode Teks) */}
       {st.linkpop &&
         (() => {

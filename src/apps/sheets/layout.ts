@@ -94,6 +94,8 @@ export interface SheetCfg {
   rowCount?: number;
   /** tanggal aktif (episode Hari Kerja): teks dd/mm/yyyy dibaca sebagai tanggal dan TODAY() = `today` (dd/mm/yyyy) */
   dates?: {today: string};
+  /** tampilkan kotak "Sum: ..." di kanan bilah tab saat beberapa sel angka terpilih (episode StokP1) */
+  sumBar?: boolean;
 }
 
 export interface Lay {
@@ -240,6 +242,19 @@ export const formulaInputRect = (cfg: SheetCfg, w: number): Rect => {
 export const nameBoxRect = (cfg: SheetCfg): Rect => {
   const lay = layoutFor(cfg.skin);
   return {x: 10, y: lay.formulaY + 4, w: 96, h: lay.formulaH - 8};
+};
+
+/** kotak "Sum: ..." di kanan bilah tab sheet */
+export const sumBarRect = (cfg: SheetCfg, w: number, h: number): Rect => {
+  const lay = layoutFor(cfg.skin);
+  return {x: w - 170, y: h - lay.tabsH + 5, w: 158, h: lay.tabsH - 10};
+};
+
+/** kartu utas komentar di samping sel (sheet.comment); r = rect sel (lokal, sudah dikurangi gulir) */
+export const COMMENT_W = 264;
+export const commentRect = (r: Rect, side: 'right' | 'below', n: number): Rect => {
+  const h = 46 + n * 24 + 8;
+  return side === 'below' ? {x: r.x, y: r.y + r.h + 6, w: COMMENT_W, h} : {x: r.x + r.w + 8, y: r.y - 6, w: COMMENT_W, h};
 };
 
 export const tabRect = (cfg: SheetCfg, h: number, name: string): Rect => {

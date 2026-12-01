@@ -5,7 +5,7 @@ Status: **draf 1 untuk direview** (25 Nov 2026). Ini kurikulum seri konten: seti
 | | |
 |---|---|
 | Aplikasi | **Google Sheets** (ditambah Forms, Gmail, Docs, Apps Script, Looker Studio bila kasusnya butuh) |
-| Format | **Reels 9:16** ±60–90 dtk untuk satu keterampilan; **YouTube 16:9** panjang untuk 2–3 long Level 1 (lihat *Versi long Level 1*) dan proyek akhir tiap jalur |
+| Format | **Reels 9:16 maks 1:30** untuk satu keterampilan (mulai D2, keputusan user 1 Des 2026). Materi yang lebih panjang dipecah jadi beberapa Reels dengan kode `<modul>P<n>` (mis. `D2P1`, `D2P2`) dan judul "Part 1", "Part 2"; kode hanya di naskah, tidak tampil di layar. Yang ditunjuk narasi harus utuh di layar; bila tidak muat, kamera zoom ke area itu; **YouTube 16:9** panjang untuk 2–3 long Level 1 (lihat *Versi long Level 1*) dan proyek akhir tiap jalur |
 | Penonton | Orang yang sudah bisa rumus dasar dan ingin memakai Sheets untuk pekerjaannya |
 | Data | Semua fiktif. Satu "dunia" supaya penonton merasa melihat satu perusahaan tumbuh: **Kopi Senja** (HR, keuangan, sales, gudang, data) dan **SMP Nusantara Mandiri** (guru), keduanya sudah dipakai di episode lama |
 | Bahasa rumus | Locale Indonesia: pemisah argumen `;`, desimal koma |
@@ -69,9 +69,10 @@ Centang (`- [x]`) bila **video episode sudah dirender**. Tahap terakhir ditulis 
 - [ ] C7 Follow-up otomatis
 - [ ] Proyek akhir C: Dashboard sales (YouTube)
 
-**D. Gudang & Operasional** (0/8)
+**D. Gudang & Operasional** (2/9)
 - [x] D1 Master barang: video dirender, `Master` 9:16 ±2:25 ([d1-master-barang.md](d1-master-barang.md))
-- [ ] D2 Stok masuk/keluar
+- [x] D2P1 Stok masuk/keluar, Part 1 (stok sekarang berapa, SUMIFS): video dirender, `StokP1` 9:16 88 dtk ([d2p1-stok-sekarang.md](d2p1-stok-sekarang.md))
+- [ ] D2P2 Stok masuk/keluar, Part 2 (stok minus, kode lama): naskah draf ([d2p2-stok-minus.md](d2p2-stok-minus.md))
 - [ ] D3 Kartu stok
 - [ ] D4 Titik pesan ulang
 - [ ] D5 Purchase order

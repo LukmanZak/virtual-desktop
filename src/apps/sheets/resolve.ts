@@ -3,6 +3,7 @@ import {parseRange} from '../../engine/a1';
 import {
   cellPopupItemRect,
   cellRectL,
+  commentRect,
   datePickDayRect,
   dialogOkRect,
   dialogRect,
@@ -17,6 +18,7 @@ import {
   panelRect,
   subItemRect,
   tabCfg,
+  sumBarRect,
   tabRect,
   type SheetCfg,
 } from './layout';
@@ -66,6 +68,14 @@ export const sheetsResolve = (ref: string, app: AppDef, ctx: ResolveCtx): Rect |
       return {x: 0, y: 0, w: 700, h: lay.menuY};
     case 'newtab':
       return {x: 12, y: ctx.h - lay.tabsH, w: 40, h: lay.tabsH};
+    case 'sumbar':
+      return sumBarRect(cfg, ctx.w, ctx.h);
+    case 'comment': {
+      // kartu komentar yang sedang tampil di sel `a` (sheets:comment:C1501)
+      const cm = st.comments.find((x) => x.ref === a);
+      const side = cm?.side ?? 'right';
+      return commentRect(up(cellRectL(tc, a), st.scroll), side, Math.max(1, cm?.msgs.length ?? 1));
+    }
     case 'namebox':
       return nameBoxRect(cfg);
     case 'grid':

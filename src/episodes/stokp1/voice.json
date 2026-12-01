@@ -1,0 +1,53 @@
+{
+  "voice": "Achird",
+  "tempo": 1,
+  "temperature": 1.0,
+  "style": "casual, warm and playful young Indonesian creator chatting with a friend about a spreadsheet tip; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja), smiling voice, lively pitch, natural medium pace, short dramatic pauses before reveals",
+  "scenes": [
+    {
+      "key": "hook",
+      "delivery": "Busy and a little rushed, like a warehouse admin under pressure; stress 'seribu lima ratus baris' after a short beat of silence on '...'.",
+      "narration": "Lima belas Desember dua ribu dua puluh enam. Cabang Bandung minta dua puluh pak gelas cup. Stoknya sisa berapa? Transaksinya... seribu lima ratus baris."
+    },
+    {
+      "key": "tanya",
+      "delivery": "Tired, getting more and more panicked toward 'tiga kali', ending with a comic sigh.",
+      "narration": "Biasanya disaring, terus dijumlahin pakai kalkulator. Masuk berapa, keluar berapa. Kelar-kelar, cabangnya udah nelpon tiga kali."
+    },
+    {
+      "key": "satu",
+      "delivery": "Calm and explaining, a firm and confident 'satu tabel'.",
+      "narration": "Kuncinya, semua keluar-masuk barang dicatat di satu tabel. Jenisnya dropdown: masuk atau keluar. Opname jadi baris masuk pertama."
+    },
+    {
+      "key": "nama",
+      "delivery": "Light and quick. Say 'XLOOKUP' as 'eks-lukap'.",
+      "narration": "Namanya diambil XLOOKUP dari master."
+    },
+    {
+      "key": "sumifs",
+      "delivery": "Orderly and clear, stressing the words 'Masuk' and 'Keluar'. Say 'SUMIFS' as 'sam-ifs' and 'Qty' as 'kiu-ti-wai'.",
+      "narration": "Pindah ke tab Stok. Masuk: SUMIFS, jumlahkan Qty yang kodenya ini dan jenisnya Masuk. Keluar: rumus sama, ganti Keluar. Stok: masuk dikurangi keluar."
+    },
+    {
+      "key": "jawab",
+      "delivery": "Quick, then a small beat of silence on '...' and satisfied on 'seratus delapan puluh dua'.",
+      "narration": "Tarik ke bawah. Seribu barang, stoknya keluar semua. Ketik kode gelas cup... seratus delapan puluh dua."
+    },
+    {
+      "key": "bukti",
+      "delivery": "Fast and pleased, a little proud on 'langsung'.",
+      "narration": "Bandung ambil dua puluh. Catat satu baris keluar, stoknya langsung seratus enam puluh dua."
+    },
+    {
+      "key": "pelajaran",
+      "delivery": "Calm and inviting. Say 'SUMIFS' as 'sam-ifs'.",
+      "narration": "Jadi stok ngga diketik. Satu tabel transaksi, satu SUMIFS."
+    },
+    {
+      "key": "cta",
+      "delivery": "Slow and suspicious after 'Tapi...', a short pause before 'minus', flat on 'Barang ngga mungkin minus.', teasing on 'Kenapa? Part dua.', then cheerful on 'Follow'. Say 'Part' and 'Follow' in English the way an Indonesian creator does.",
+      "narration": "Tapi... tutup cup minus enam puluh empat. Barang ngga mungkin minus. Kenapa? Part dua. Follow, biar ngga ketinggalan!"
+    }
+  ]
+}

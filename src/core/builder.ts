@@ -93,7 +93,7 @@ export class Scene {
     return this.ev('sfx', {name, vol});
   }
 
-  build(meta: {id: string; name: string; clock: string; locale?: 'id' | 'en'; apps: AppDef[]; windows: WindowDef[]; tail?: number; music?: Episode['music']; voice?: Episode['voice']; hideDock?: boolean; formats?: Episode['formats']; layoutCheck?: boolean}): Episode {
+  build(meta: {id: string; name: string; clock: string; locale?: 'id' | 'en'; apps: AppDef[]; windows: WindowDef[]; tail?: number; music?: Episode['music']; voice?: Episode['voice']; hideDock?: boolean; formats?: Episode['formats']; layoutCheck?: boolean; frameCheck?: boolean}): Episode {
     // chip langkah tidak boleh tumpang tindih dengan chip berikutnya
     const steps = this.evs.filter((e) => e.k === 'step').sort((a, b) => a.t - b.t);
     steps.forEach((e, i) => {
@@ -115,6 +115,7 @@ export class Scene {
       hideDock: meta.hideDock,
       formats: meta.formats,
       layoutCheck: meta.layoutCheck,
+      frameCheck: meta.frameCheck,
     };
   }
 }

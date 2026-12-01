@@ -69,6 +69,8 @@ export interface Episode {
   hideDock?: boolean;
   /** tes tata letak (test/layout.test.ts): kursor, klik, dan data yang ditunjuk tidak boleh tertutup judul ttl atau subtitle */
   layoutCheck?: boolean;
+  /** uji bingkai (test/layout.test.ts): sasaran kamera dan sorotan sheet.mark harus utuh di dalam layar (episode StokP1+) */
+  frameCheck?: boolean;
 }
 
 export interface CamState {

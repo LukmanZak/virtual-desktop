@@ -15,7 +15,7 @@ const shrink = (r: Rect, d = TOL): Rect => ({x: r.x + d, y: r.y + d, w: r.w - 2 
 const hit = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const inside = (p: {x: number; y: number}, r: Rect) => p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h;
 const MAX_H: Record<FormatId, number> = {'9x16': Math.max(...Object.values(ZONE_P).map((z) => z.h)), '16x9': Math.max(...Object.values(ZONE_L).map((z) => z.h))};
-const FULL = new Set(['chapter', 'kinbg', 'roadmap', 'illus', 'meme']);
+const FULL = new Set(['chapter', 'kinbg', 'roadmap', 'illus', 'meme', 'dim']);
 /** penutup layar penuh yang disengaja sedang tampil (data memang tidak terlihat) */
 const fullCover = (evs: Ev[], f: number) => evs.some((e) => f >= e.t && f < e.t + e.d && (FULL.has(e.k) || (e.k === 'cap' && e.style === 'hero')));
 
@@ -131,5 +131,45 @@ for (const {slug, ep} of EPISODES) {
       for (const c of covers(evs, k.t + 1, fid)) if (inside(p, c.r)) note(k.t, `klik (${Math.round(k.x)},${Math.round(k.y)})`, c.name);
     }
     assert.equal(errs.length, 0, `\n${errs.join('\n')}`);
+  });
+}
+
+// Bingkai (episode `frameCheck`, keputusan user 1 Des 2026): yang ditunjuk harus UTUH di layar, tidak terpotong tepi.
+// Dicek tiap 3 frame: sasaran kamera yang sudah diam dan rentang sheet.mark yang sedang tampil (di tab asalnya).
+for (const {slug, ep} of EPISODES) {
+  if (!ep.frameCheck) continue;
+  for (const fid of ep.formats ?? (['16x9', '9x16'] as FormatId[]))
+  test(`episode ${slug} ${fid}: sasaran kamera dan sorotan utuh di dalam layar (tidak terpotong)`, () => {
+    const rt = compile(ep, fid);
+    const evs = rt.evs;
+    const {w, h} = rt.fmt;
+    const firstTab = (app: string) => ((ep.apps.find((x) => x.id === app)?.cfg as {tabs?: string[]})?.tabs?.[0] ?? '');
+    const out = (r: Rect) => r.x < -TOL || r.y < -TOL || r.x + r.w > w + TOL || r.y + r.h > h + TOL;
+    const bad = new Map<string, {f0: number; f1: number}>();
+    const note = (f: number, k: string) => {
+      const o = bad.get(k);
+      if (o && f - o.f1 <= 9) o.f1 = f;
+      else if (!o) bad.set(k, {f0: f, f1: f});
+    };
+    const cams = evs.filter((e) => e.k === 'cam');
+    for (let f = 0; f < ep.duration; f += 3) {
+      if (fullCover(evs, f)) continue;
+      let cam: Ev | undefined;
+      for (const e of cams) if (e.t <= f) cam = e;
+      if (cam && f >= cam.t + cam.d && cam.target !== 'wide') {
+        const tg: string = cam.targetP ?? cam.target;
+        const parts = tg.split('+').map((p) => rt.resolve(p, f));
+        const u = parts.reduce((a, p) => ({x: Math.min(a.x, p.x), y: Math.min(a.y, p.y), w: Math.max(a.x + a.w, p.x + p.w) - Math.min(a.x, p.x), h: Math.max(a.y + a.h, p.y + p.h) - Math.min(a.y, p.y)}));
+        if (out(toScreen(rt, u, f))) note(f, `sasaran kamera ${tg}`);
+      }
+      for (const e of evs) {
+        if (e.k !== 'sheet.mark' || f < e.t + 6 || f >= e.t + e.d - 6) continue;
+        const app = e.app as string;
+        if (tabAt(evs, app, f, firstTab(app)) !== tabAt(evs, app, e.t, firstTab(app))) continue;
+        if (out(toScreen(rt, rt.resolve(`${e.app}:${e.range}`, f), f))) note(f, `sorotan ${e.range}`);
+      }
+    }
+    const lines = [...bad.entries()].map(([k, v]) => `@${sec(v.f0)}–${sec(v.f1)} dtk: ${k} terpotong tepi layar`);
+    assert.equal(lines.length, 0, `\n${lines.join('\n')}`);
   });
 }

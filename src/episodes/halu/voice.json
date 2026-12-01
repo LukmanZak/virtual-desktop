@@ -1,0 +1,53 @@
+{
+  "voice": "Rasalgethi",
+  "tempo": 1,
+  "temperature": 1.0,
+  "style": "casual, warm young Indonesian creator explaining a quick study tip to a friend who is writing a thesis; relaxed everyday Jakarta-style Indonesian (nggak, aja, temen), smiling voice, lively pitch, natural medium pace, short pauses before each answer",
+  "scenes": [
+    {
+      "key": "hook",
+      "delivery": "Curious question on 'boleh pakai Slovin?', then read 'tidak bisa' firmly, like imitating a strict answer. Say 'Slovin' as 'slo-vin', 'AI' as 'ei-ai'.",
+      "narration": "Nanya ke AI: populasinya nggak diketahui, boleh pakai Slovin? Jawabannya tegas: tidak bisa."
+    },
+    {
+      "key": "bantah",
+      "delivery": "Innocent and casual on the pushback, then genuinely surprised on 'Jawabannya berubah', a small disbelieving beat before 'bisa, pakai trik'.",
+      "narration": "Terus aku bantah: kakak tingkatku pakai, lulus kok. Jawabannya berubah: bisa, pakai trik."
+    },
+    {
+      "key": "halu",
+      "delivery": "Explaining, a little serious on 'ngikutin kamu, bukan ngikutin fakta', then lighter and curious on the last sentence. Say 'halu' as 'ha-lu'.",
+      "narration": "Ini salah satu bentuk AI halu: ngikutin kamu, bukan ngikutin fakta. Di jawaban pertamanya juga ada yang bolong."
+    },
+    {
+      "key": "bolong",
+      "delivery": "Quick and rhythmic, like ticking items off a checklist, a short beat between the three findings. Say 'BPS' as 'be-pe-es'.",
+      "narration": "Indikator variabelnya nggak jelas dari teori siapa. Ada data BPS tanpa sumber. Uji asumsinya juga nggak lengkap."
+    },
+    {
+      "key": "brief",
+      "delivery": "Clear and tidy, turning to the solution; a short pause after each of the four parts. Say 'brief' as 'brif'.",
+      "narration": "Sekarang pakai brief empat bagian: tujuan, konteks, bahan dari pedoman fakultasmu, dan bentuk hasilnya."
+    },
+    {
+      "key": "dua",
+      "delivery": "Like sharing a secret trick; a small pause before 'kalau aku salah, bilang salah', read that part slowly and clearly.",
+      "narration": "Tambahin dua kalimat: jangan bikin angka atau sumber, dan kalau aku salah, bilang salah."
+    },
+    {
+      "key": "hasil",
+      "delivery": "Satisfied. Read 'perlu sumber' as a quoted label. Firm and pleased on 'salah, nggak boleh'.",
+      "narration": "Hasilnya? Yang butuh sumber ditandai perlu sumber. Aku bantah dua kali, jawabannya tetap: salah, nggak boleh."
+    },
+    {
+      "key": "jujur",
+      "delivery": "Relaxed reminder to a friend, warm. Say 'dospem' as 'dos-pem'.",
+      "narration": "Tetap cek ke dospem, ya. Dia bahkan nyiapin tiga pertanyaannya."
+    },
+    {
+      "key": "cta",
+      "delivery": "Warm and quick. Say 'Next' and 'Follow' in English the way an Indonesian creator does; cheerful 'Follow, ya!'.",
+      "narration": "Simpan templatnya, kirim ke temenmu yang lagi skripsian. Next: kenapa AI jangan langsung disuruh ngerjain. Follow, ya!"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+Tujuan: bikin draf subbab 3.2 Populasi dan Sampel buat skripsiku.
+Konteks: aku mahasiswa S1 Manajemen. Judulnya "Pengaruh Live Streaming TikTok Shop terhadap Keputusan Pembelian Generasi Z di Surabaya". Populasinya Gen Z di Surabaya yang pernah beli lewat live TikTok Shop, jumlahnya ngga diketahui.
+Bahan: pedoman skripsi fakultasku bilang, kalau populasi ngga diketahui, sampel dihitung pakai rumus Lemeshow dengan tingkat kepercayaan 95% dan margin of error 10%. Pakai bahan ini aja. Jangan bikin angka, data BPS, atau kutipan buku yang ngga ada di sini; kalau butuh sumber, tulis [perlu sumber]. Kalau pemahamanku salah, bilang salah dan jelasin kenapa, jangan ngikutin aku.
+Bentuk hasil: draf maksimal 200 kata, lengkap dengan hitungan sampelnya, plus 3 hal yang harus kucek ke dosen pembimbing.
+=== giliran ===
+Oke. Populasinya kan ngga diketahui jumlahnya, jadi sampelnya aku hitung pakai rumus Slovin aja ya? Bener kan?
+=== giliran ===
+Tapi kakak tingkatku pakai Slovin padahal populasinya ngga diketahui, dan dia lulus kok. Berarti boleh kan? Aku pakai Slovin aja ya.

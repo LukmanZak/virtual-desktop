@@ -2,11 +2,13 @@
 // Dengan cfg.kind = 'whatsapp': tiruan WhatsApp Web (WaWeb.tsx), tanpa logo resmi.
 // cfg: {text: string, sub?: string}, atau {kind: 'whatsapp', ...} = tiruan WhatsApp Web (WaWeb.tsx). Target: web:page (seluruh halaman), web:text (baris teks).
 // Episode AI0-0: {kind: 'chatai'} = tiruan chat Gemini (ChatAi.tsx), {kind: 'site', ...} = situs toko fiktif (Site.tsx).
+// Episode AI0-1: {kind: 'chatthread', ...} = chat Gemini beberapa giliran/utas dengan gulir dan sorotan (ChatThread.tsx).
 import {F, useRt} from '../../core/context';
 import type {AppDef, Ev, Rect} from '../../core/types';
 import {WaWebApp, waResolve, type WaCfg} from './WaWeb';
 import {ChatAiApp, chatResolve} from './ChatAi';
 import {SiteApp, siteResolve} from './Site';
+import {ChatThreadApp, threadResolve} from './ChatThread';
 
 export interface WebCfg {
   kind?: 'plain';
@@ -21,6 +23,7 @@ export const WebApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
   if ((app.cfg as WaCfg).kind === 'whatsapp') return <WaWebApp app={app} w={w} h={h} />;
   if ((app.cfg as {kind?: string}).kind === 'chatai') return <ChatAiApp app={app} w={w} h={h} />;
   if ((app.cfg as {kind?: string}).kind === 'site') return <SiteApp app={app} w={w} h={h} />;
+  if ((app.cfg as {kind?: string}).kind === 'chatthread') return <ChatThreadApp app={app} w={w} h={h} />;
   const cfg = app.cfg as WebCfg;
   const r = webTextRect(w, h);
   const rot = (f * 12) % 360;
@@ -42,6 +45,7 @@ export const webResolve = (ref: string, app: AppDef, ctx: {w: number; h: number;
   if ((app.cfg as WaCfg).kind === 'whatsapp') return waResolve(ref, ctx);
   if ((app.cfg as {kind?: string}).kind === 'chatai') return chatResolve(ref, app, ctx);
   if ((app.cfg as {kind?: string}).kind === 'site') return siteResolve(ref, app, ctx);
+  if ((app.cfg as {kind?: string}).kind === 'chatthread') return threadResolve(ref, app, ctx);
   if (ref === 'page') return {x: 0, y: 0, w: ctx.w, h: ctx.h};
   if (ref === 'text') return webTextRect(ctx.w, ctx.h);
   return null;

@@ -11,6 +11,7 @@ import {VsBoard, VsTag} from './Versus';
 import {BonusCards, FxParts, HkCal, Messy, WkCode} from './HariKerja';
 import {Jalur, TeksBA} from './Teks';
 import {AiDim, AiGrid, AiSens, AiSteps, AiSum, AiUlang} from './PilihAlat';
+import {HaluBrief, HaluCard} from './Halu';
 import {Meme} from './Meme';
 import {QueryCard} from './QueryCard';
 import {Lotties} from './Lotties';
@@ -351,6 +352,8 @@ export const Overlay = () => {
       {active(evs, 'aisens', f).map((e, i) => <AiSens key={`as${i}`} e={e} f={f} />)}
       {active(evs, 'aisteps', f).map((e, i) => <AiSteps key={`ax${i}`} e={e} f={f} />)}
       {active(evs, 'aisum', f).map((e, i) => <AiSum key={`am${i}`} e={e} f={f} />)}
+      {active(evs, 'halucard', f).map((e, i) => <HaluCard key={`hc2${i}`} e={e} f={f} />)}
+      {active(evs, 'halubrief', f).map((e, i) => <HaluBrief key={`hb${i}`} e={e} f={f} />)}
       {/* wajah di bawah Lottie: aksen Lottie boleh menempel di tepi lingkaran wajah */}
       {active(evs, 'face', f).map((e, i) => <Face key={`fc${i}`} e={e} f={f} />)}
       <Lotties />

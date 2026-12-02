@@ -25,7 +25,7 @@ import {
 import {cfDropItemRect, cfLayout, cfPanelRect, cfSwatchRect, cfTabRect} from './cf';
 import {sheetState} from './state';
 import {SHARE_GENERAL, SHARE_ROLES, editHistRect, menuItemRect, permParts, protParts, shareParts, verParts} from './team';
-import {FP, colFilterAnchor, ctxItemRect, ctxItemsOf, ctxSubItemRect, pvDialogCreateRect, pvDialogRect, pvFilterItemRect, pvFilterOkRect, pvFilterRect, pvLayout, pvPanelRect, pvPickItemRect, type PvSec} from './pivot';
+import {FP, colFilterAnchor, condFieldRect, condFilterRect, condInputRect, condOkRect, condOptRect, ctxItemRect, ctxItemsOf, ctxSubItemRect, pvDialogCreateRect, pvDialogRect, pvFilterItemRect, pvFilterOkRect, pvFilterRect, pvLayout, pvPanelRect, pvPickItemRect, type PvSec} from './pivot';
 
 export interface ResolveCtx {
   evs: Ev[];
@@ -197,6 +197,21 @@ export const sheetsResolve = (ref: string, app: AppDef, ctx: ResolveCtx): Rect |
       if (what === 'cfopt') return pvFilterItemRect(card, values, b);
       const p = pvFilterRect(card, values.length);
       return {x: p.x + 104, y: p.y + FP.head - 4, w: 44, h: 26};
+    }
+    case 'fcpop':
+    case 'fcdrop':
+    case 'fcopt':
+    case 'fctext':
+    case 'fcok': {
+      // fcpop|fcdrop|fcopt:<sel>:<kondisi>|fctext|fcok:<sel> = menu Filter by condition (episode StokP2)
+      const ev = ctx.evs.filter((e) => e.k === 'sheet.condfilter' && e.app === app.id && e.ref === a && e.t <= ctx.f + 30).pop();
+      if (!ev) return null;
+      const p = condFilterRect(tc, a, st.scroll);
+      if (what === 'fcpop') return p;
+      if (what === 'fcdrop') return condFieldRect(p);
+      if (what === 'fcopt') return condOptRect(p, b ?? ev.cond ?? 'Text contains');
+      if (what === 'fctext') return condInputRect(p);
+      return condOkRect(p);
     }
     // ---- conditional formatting (episode Warna) ----
     case 'cfpanel':

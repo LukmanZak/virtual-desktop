@@ -1,0 +1,43 @@
+{
+  "voice": "Achird",
+  "tempo": 1,
+  "temperature": 0.85,
+  "style": "A warm Indonesian creator in a friendly conversation. Colloquial Jakarta Indonesian, clear pronunciation, lively but relaxed, about two words per second. Give numbers enough room to land.",
+  "scenes": [
+    {
+      "key": "hook",
+      "delivery": "Open with a curious conversational question, then clearly emphasize both totals. Separate the two amounts naturally.",
+      "narration": "Bulan ini habis berapa buat makan sama transport? Di catatan ini, makan udah seratus lima ribu. Transport, empat puluh ribu."
+    },
+    {
+      "key": "bulan",
+      "delivery": "Casual and matter-of-fact, with a quick but distinct pause after each column name. Lift on the November question.",
+      "narration": "Padahal catatannya cuma tiga kolom. Tanggal, kategori, sama nominal. Mau lihat November? Tinggal ganti bulannya."
+    },
+    {
+      "key": "rumus",
+      "delivery": "Clear and friendly, with a light emphasis on nominal and Makan. Pronounce SUMIFS as sam-ifs.",
+      "narration": "Caranya pakai SUMIFS. Pilih dulu kolom nominal yang mau dijumlahin. Terus, ambil baris yang kategorinya sama dengan tulisan “Makan” ini."
+    },
+    {
+      "key": "tanggal",
+      "delivery": "Deliberate on both date boundaries, emphasizing sebelum. Pronounce EDATE as ee-date.",
+      "narration": "Nah, syarat tanggalnya ada dua. Mulai dari tanggal satu bulan yang dipilih, sampai sebelum tanggal satu bulan berikutnya. EDATE yang majuin tanggalnya satu bulan."
+    },
+    {
+      "key": "salin",
+      "delivery": "Natural and confident. Brief pause before explaining the dollar sign.",
+      "narration": "Tarik satu baris ke bawah buat Transport. Nama kategorinya ikut berubah. Bulannya tetap, karena selnya dikunci pakai tanda dolar."
+    },
+    {
+      "key": "bukti",
+      "delivery": "A little excited when revealing seratus tiga puluh ribu, then calm on the unchanged transportation total.",
+      "narration": "Sekarang masukin satu transaksi makan, dua puluh lima ribu. Total makan naik jadi seratus tiga puluh ribu. Transport tetap empat puluh ribu."
+    },
+    {
+      "key": "cta",
+      "delivery": "Ask the listener sincerely, with a light smile.",
+      "narration": "Kalau kamu mulai catat pengeluaran hari ini, kategori pertama yang mau kamu cek apa?"
+    }
+  ]
+}

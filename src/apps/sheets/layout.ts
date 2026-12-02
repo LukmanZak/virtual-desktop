@@ -1,7 +1,8 @@
 import {parseRange} from '../../engine/a1';
+import type {NumFmt} from '../../engine/formula';
 import type {Rect} from '../../core/types';
 
-export type NumFmt = 'int' | 'dec1' | 'pct0' | 'pct1' | 'k1' | 'jt1' | 'delta0' | 'date';
+export type {NumFmt} from '../../engine/formula';
 
 export interface CellStyle {
   bold?: boolean;

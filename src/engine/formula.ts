@@ -1395,7 +1395,11 @@ export const display = (v: V, opts: Opts): string => {
   return v;
 };
 
-export type NumFmt = 'int' | 'dec1' | 'pct0' | 'pct1' | 'k1' | 'jt1' | 'delta0' | 'date';
+export type NumFmt = 'int' | 'dec1' | 'pct0' | 'pct1' | 'k1' | 'jt1' | 'delta0' | 'date' | 'month' | 'idr';
+const MONTH_NAMES = {
+  id: 'Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split(' '),
+  en: 'January February March April May June July August September October November December'.split(' '),
+};
 
 /**
  * Format angka untuk dashboard (murni, tergantung locale):
@@ -1429,6 +1433,13 @@ export const formatNumber = (v: number, fmt: NumFmt, o: {decimalComma: boolean})
       return `${fixed(v / 1e6, 1)}${o.decimalComma ? ' jt' : ' M'}`;
     case 'date':
       return fmtDmy(v);
+    case 'month': {
+      const {y, m} = serialYmd(v);
+      const month = MONTH_NAMES[o.decimalComma ? 'id' : 'en'][m - 1];
+      return `${month} ${y}`;
+    }
+    case 'idr':
+      return `${v < 0 ? '-' : ''}Rp${fixed(Math.abs(v), 0, true)}`;
     case 'delta0': {
       const p = roundTo(v * 100, 0);
       if (p > 0) return `▲ ${p}%`;

@@ -94,6 +94,24 @@ export const pvFilterOkRect = (card: Rect, n: number, bottom = Infinity): Rect =
   return {x: p.x + p.w - 84, y: p.y + p.h - 44, w: 70, h: 34};
 };
 
+/** menu "Filter by condition" di bawah sel kepala (sheet.condfilter, episode StokP2); rata kanan dengan sel */
+export const FC = {w: 300, h: 176, title: 14, field: 48, fieldH: 40, input: 100, inputH: 40, item: 32, foot: 44};
+export const FC_CONDS = ['None', 'Cell is empty', 'Text contains', 'Text does not contain', 'Text starts with'];
+export const condFilterRect = (tc: SheetCfg, ref: string, scroll: number): Rect => {
+  const c = cellRectL(tc, ref);
+  return {x: c.x + c.w - FC.w, y: c.y - scroll + c.h + 4, w: FC.w, h: FC.h};
+};
+export const condFieldRect = (p: Rect): Rect => ({x: p.x + 14, y: p.y + FC.field, w: p.w - 28, h: FC.fieldH});
+export const condListRect = (p: Rect): Rect => ({x: p.x + 14, y: p.y + FC.field + FC.fieldH + 2, w: p.w - 28, h: FC_CONDS.length * FC.item + 12});
+export const condOptRect = (p: Rect, cond: string): Rect => {
+  const l = condListRect(p);
+  const i = FC_CONDS.indexOf(cond);
+  if (i < 0) throw new Error(`kondisi saringan tidak ada: ${cond}`);
+  return {x: l.x + 6, y: l.y + 6 + i * FC.item, w: l.w - 12, h: FC.item};
+};
+export const condInputRect = (p: Rect): Rect => ({x: p.x + 14, y: p.y + FC.input, w: p.w - 28, h: FC.inputH});
+export const condOkRect = (p: Rect): Rect => ({x: p.x + p.w - 84, y: p.y + p.h - FC.foot, w: 70, h: 34});
+
 /** dialog Create pivot table (tengah konten) */
 export const PVD = {w: 470, h: 318};
 export const pvDialogRect = (w: number, h: number): Rect => ({x: (w - PVD.w) / 2, y: (h - PVD.h) / 2 - 60, w: PVD.w, h: PVD.h});

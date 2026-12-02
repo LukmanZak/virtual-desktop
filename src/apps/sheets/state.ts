@@ -145,6 +145,8 @@ export interface SheetState {
   ctx: null | {ref: string; hover: string | null; sub: string | null; subHover: string | null; p: number; /** label item pengganti (bawaan CTX_ITEMS) */ items?: string[]};
   /** popover filter kolom di bawah sel kepala (sheet.colfilter, episode Query) */
   colFilter: null | {ref: string; values: string[]; on: string[]; hover: string | null; ok: boolean; p: number};
+  /** menu "Filter by condition" di bawah sel kepala (sheet.condfilter, episode StokP2) */
+  condFilter: null | {ref: string; drop: boolean; hover: string | null; cond: string; text: string; ok: boolean; p: number};
   /** panel Conditional format rules (sheet.cfpanel): aturan yang disunting + kotak yang sedang diketik */
   /** dialog Share (sheet.share, episode ManualVsRumus) */
   share: null | {p: number; general: string; role: string; people: {name: string; email: string; role: string}[]; menu: null | 'role' | 'general'; hover: string | null; press: string | null; copied: boolean};
@@ -229,6 +231,7 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
     pvDialog: null,
     ctx: null,
     colFilter: null,
+    condFilter: null,
     share: null,
     versions: null,
     protect: null,
@@ -488,6 +491,28 @@ export const sheetState = (cfg: SheetCfg, evs: Ev[], appId: string, f: number): 
           const okAt = e.okAt ?? Math.round(e.d * 0.85);
           const on = f >= e.t + pickAt ? [e.pick] : f >= e.t + clearAt ? [] : values;
           st.colFilter = {ref: e.ref, values, on, hover: f >= e.t + clearAt && f < e.t + okAt ? e.pick : null, ok: f >= e.t + okAt, p: prog(f, e.t, 5)};
+        }
+        break;
+      case 'sheet.condfilter':
+        // menu Filter by condition di bawah sel kepala `ref`: daftar kondisi terbuka (dropAt) -> pilih `cond` (pickAt) -> ketik `text` (typeAt, typeD) -> OK (okAt)
+        if (f < e.t + e.d) {
+          const dropAt = e.dropAt ?? Math.round(e.d * 0.15);
+          const pickAt = e.pickAt ?? Math.round(e.d * 0.35);
+          const typeAt = e.typeAt ?? Math.round(e.d * 0.45);
+          const typeD = e.typeD ?? Math.round(e.d * 0.25);
+          const okAt = e.okAt ?? Math.round(e.d * 0.85);
+          const text: string = e.text ?? '';
+          const n = f < e.t + typeAt ? 0 : Math.min(text.length, Math.ceil(((f - e.t - typeAt) / Math.max(1, typeD)) * text.length));
+          const drop = f >= e.t + dropAt && f < e.t + pickAt;
+          st.condFilter = {
+            ref: e.ref,
+            drop,
+            hover: drop && f >= e.t + dropAt + 6 ? (e.cond ?? 'Text contains') : null,
+            cond: f >= e.t + pickAt ? (e.cond ?? 'Text contains') : 'None',
+            text: text.slice(0, n),
+            ok: f >= e.t + okAt,
+            p: prog(f, e.t, 5),
+          };
         }
         break;
       // ---- conditional formatting (episode Warna) ----

@@ -1,0 +1,53 @@
+{
+  "voice": "Achird",
+  "tempo": 1,
+  "temperature": 1.0,
+  "style": "casual, warm and playful young Indonesian creator chatting with a friend about a spreadsheet tip; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja), smiling voice, lively pitch, natural medium pace, short dramatic pauses before reveals",
+  "scenes": [
+    {
+      "key": "hook",
+      "delivery": "Serious and suspicious, a short beat of silence before 'minus' and before 'datanya' on '...'. Say 'SUMIFS' as 'sam-ifs'.",
+      "narration": "Stok tutup cup: minus enam puluh empat. Rumus SUMIFS-nya bener. Berarti yang salah... datanya."
+    },
+    {
+      "key": "tanya",
+      "delivery": "Challenging, like asking a friend a tough riddle.",
+      "narration": "Satu baris aja salah dari seribu lima ratus, ketemunya gimana?"
+    },
+    {
+      "key": "alarm",
+      "delivery": "Confident and clear, a firm 'merah' at the end.",
+      "narration": "Pertama, pasang alarm. Format bersyarat, rumus kustom: stok di bawah nol, merah."
+    },
+    {
+      "key": "baca",
+      "delivery": "Like a detective reading evidence, stress 'cuma enam puluh', slow on 'nyasar'.",
+      "narration": "Tutup cup: masuknya cuma enam puluh, dari opname. Keluarnya seratus dua puluh empat. Berarti ada barang masuk yang nyasar."
+    },
+    {
+      "key": "lacak",
+      "delivery": "Slow on 'tapi namanya gelas cup', then realizing and a little amused on 'kode lama, PK nol nol satu'. Say 'PK' as 'pe-ka'.",
+      "narration": "Saring keterangan yang ada kata tutup. Ketemu: surat jalan tutup cup, tapi namanya gelas cup. Kodenya masih kode lama, PK nol nol satu."
+    },
+    {
+      "key": "kenapa",
+      "delivery": "Relaxed and explaining, a small smile.",
+      "narration": "Kode tutup cup udah pindah waktu master dibetulin, tapi yang nyatat masih hafal kode lama."
+    },
+    {
+      "key": "jawab",
+      "delivery": "Relieved, a small surprise on 'ternyata cuma enam puluh dua', calm and reassuring on 'masih aman'. Say 'PK' as 'pe-ka'.",
+      "narration": "Ganti jadi PK satu delapan satu. Merahnya hilang. Tutup cup tiga puluh enam, dan gelas cup ternyata cuma enam puluh dua. Permintaan Bandung masih aman."
+    },
+    {
+      "key": "pelajaran",
+      "delivery": "Firm and inviting, decisive on 'kodenya salah'.",
+      "narration": "Jadi kolom Nama itu bukan hiasan. Tiap input, lirik namanya. Nama ngga cocok, kodenya salah."
+    },
+    {
+      "key": "cta",
+      "delivery": "Cheerful and warm. Say 'Follow' in English the way an Indonesian creator does.",
+      "narration": "Mau tips Sheets dan teknologi lainnya? Follow, biar ngga ketinggalan!"
+    }
+  ]
+}

@@ -262,7 +262,7 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
     if (!cfNow) return undefined;
     const now = cfColor(cfNow.rules, c, r, v as never, evalAt);
     let col = now;
-    const p = prog(f, cfNow.t + Math.max(0, r - 1) * 0.8, 8);
+    const p = prog(f, cfNow.t + Math.min(Math.max(0, r - 1), 40) * 0.8, 8);
     if (p < 1) {
       const before = cfPrev ? cfColor(cfPrev.rules, c, r, v as never, evalAt) : undefined;
       if (before !== now) col = mixHex(before ?? '#ffffff', now ?? '#ffffff', p);
@@ -839,7 +839,7 @@ export const SheetsApp = ({app, w, h}: {app: AppDef; w: number; h: number}) => {
           );
         })()}
       {/* pivot table: panel editor, pemilih field, filter, dialog Create, menu klik kanan */}
-      {(st.pv || st.pvPick || st.pvFilter || st.pvDialog || st.ctx || st.colFilter) && <PivotLayer cfg={cfg} st={st} tc={tc} w={w} h={h} f={f} />}
+      {(st.pv || st.pvPick || st.pvFilter || st.pvDialog || st.ctx || st.colFilter || st.condFilter) && <PivotLayer cfg={cfg} st={st} tc={tc} w={w} h={h} f={f} />}
       {/* kerja tim (episode ManualVsRumus): Share, Version history, proteksi, riwayat edit, kolaborator */}
       {(st.share || st.versions || st.protect || st.edithist || st.collabs.length > 0) && <TeamLayer cfg={cfg} st={st} tc={tc} w={w} h={h} />}
       {/* panel Conditional format rules (episode Warna) */}

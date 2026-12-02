@@ -1,22 +1,114 @@
-# Path Belajar Google Sheets per Job
+# Path Belajar Google Sheets untuk Sehari-hari
 
-Status: **draf 1 untuk direview** (25 Nov 2026). Ini kurikulum seri konten: setiap modul adalah calon satu episode di virtual desktop. Belum ada naskah adegan, kode episode, atau render.
+Setiap episode berangkat dari satu masalah di rumah, saat bikin acara, atau di pekerjaan sehari-hari. Mulai dari masalah yang terlihat di layar, pakai rumus atau fitur yang menyelesaikannya, lalu ubah satu isian untuk membuktikan hasilnya.
 
 | | |
 |---|---|
-| Aplikasi | **Google Sheets** (ditambah Forms, Gmail, Docs, Apps Script, Looker Studio bila kasusnya butuh) |
-| Format | **Reels 9:16 maks 1:30** untuk satu keterampilan (mulai D2, keputusan user 1 Des 2026). Materi yang lebih panjang dipecah jadi beberapa Reels dengan kode `<modul>P<n>` (mis. `D2P1`, `D2P2`) dan judul "Part 1", "Part 2"; kode hanya di naskah, tidak tampil di layar. Yang ditunjuk narasi harus utuh di layar; bila tidak muat, kamera zoom ke area itu; **YouTube 16:9** panjang untuk 2–3 long Level 1 (lihat *Versi long Level 1*) dan proyek akhir tiap jalur |
-| Penonton | Orang yang sudah bisa rumus dasar dan ingin memakai Sheets untuk pekerjaannya |
-| Data | Semua fiktif. Satu "dunia" supaya penonton merasa melihat satu perusahaan tumbuh: **Kopi Senja** (HR, keuangan, sales, gudang, data) dan **SMP Nusantara Mandiri** (guru), keduanya sudah dipakai di episode lama |
-| Bahasa rumus | Locale Indonesia: pemisah argumen `;`, desimal koma |
+| Penonton | Pengguna Google Sheets dari pemula sampai yang sudah terbiasa dengan rumus dasar |
+| Reels | 9:16, maksimal 1:30, satu hasil per episode dan bisa ditonton sendiri. Untuk beberapa bagian, gunakan kode `<modul>P<n>` di naskah dan beri konteks singkat di awal tiap bagian. Pastikan bagian yang ditunjuk narasi terlihat utuh dan zoom jika perlu. |
+| YouTube | 16:9, satu proyek utuh dengan satu file yang bisa dipakai penonton |
+| Data | Fiktif. Pakai ulang dataset kalau cocok dengan kasusnya. |
+| Bahasa rumus | Locale Indonesia, pemisah argumen `;` dan desimal koma |
 
-**Ide besar:** penonton tidak belajar "fitur Sheets", tetapi belajar menyelesaikan pekerjaan di jabatannya. Setiap episode dimulai dari masalah kerja nyata (hook), lalu rumus atau fitur yang menyelesaikannya, dan berakhir dengan hasil yang terlihat di layar.
+## Mulai dari sini
 
----
+1. **B1** · Hitung berapa orang yang belum bayar iuran dengan `COUNTIF`.
+2. **F1** · Rapikan nomor HP hasil salin-tempel dengan `REGEXREPLACE`.
+3. **A4** · Tandai tugas yang sudah lewat tenggat dengan format bersyarat.
 
-## Progres
+## Kasus sehari-hari
 
-Centang (`- [x]`) bila **video episode sudah dirender**. Tahap terakhir ditulis di belakang tiap baris: *naskah draf*, *naskah disetujui*, *produksi*, atau *selesai*. Di VS Code, ganti `[ ]` menjadi `[x]`; pratinjau Markdown (Ctrl+Shift+V) dan GitHub menampilkannya sebagai kotak centang.
+Tulis judul video saat menyusun naskah. Level 0–1 tersedia sebagai referensi untuk mendalami rumus atau fitur. Tandai status dengan `[x]` saat episode sudah dirender.
+
+### A. Tugas dan tenggat
+
+| Render | Kode | Masalah sehari-hari | Rumus atau fitur | Hasil di layar |
+|---|---|---|---|---|
+| [ ] | `A1` | Pembagian tugas di chat susah dicari lagi | Dropdown nama | Setiap tugas punya penanggung jawab yang bisa dipilih |
+| [ ] | `A2` | Daftar masih bercampur dengan tugas yang sudah selesai | `FILTER` | Tugas hilang dari daftar terbuka setelah dicentang selesai |
+| [ ] | `A3` | Bingung berapa hari kerja tersisa sebelum tugas dikumpulkan | `NETWORKDAYS` | Sisa hari kerja berubah saat tenggat digeser |
+| [ ] | `A4` | Tugas yang sudah telat susah kelihatan | Format bersyarat, `TODAY`, `AND` | Baris tugas telat berubah merah dan kembali normal saat dicentang selesai |
+| [ ] | `A5` | Sulit melihat tugas mana yang waktunya paling mepet | `SORT` | Tenggat terdekat tampil di atas pada daftar terpisah |
+| [ ] | `A6` | Belum tahu siapa yang memegang paling banyak tugas terbuka | `COUNTIFS` | Jumlah tugas terbuka tampil di samping setiap nama |
+| [ ] | `A7` | Mau tahu tugas apa saja yang jatuh tempo minggu ini | `FILTER`, `TODAY` | Daftar hanya menampilkan tugas dengan tenggat pada minggu berjalan |
+
+**Ide YouTube.** Tracker tugas bareng dengan pembagian tugas, daftar terbuka, dan penanda tenggat.
+
+### B. Uang sehari-hari
+
+| Render | Kode | Masalah sehari-hari | Rumus atau fitur | Hasil di layar |
+|---|---|---|---|---|
+| [ ] | `B1` | Belum tahu berapa orang yang belum bayar iuran | `COUNTIF` | Jumlah yang belum bayar turun ketika satu orang ditandai Lunas |
+| [ ] | `B2` | Uang iuran masuk sedikit-sedikit dan totalnya belum kelihatan | `SUM` | Total uang terkumpul bertambah saat pembayaran dicatat |
+| [ ] | `B3` | Pembayaran sudah dicatat tapi status Lunas masih diketik manual | `IF` | Status berubah jadi Lunas saat pembayaran mencapai nominal iuran |
+| [ ] | `B4` | Tagihan makan dibagi rata tapi muncul selisih pembulatan | Pembagian, `ROUND` | Nominal tampil per orang dan bagian terakhir menyesuaikan agar jumlahnya pas |
+| [x] | [`B5`](b5-rekap-pengeluaran-bulanan.md) | Mau tahu pengeluaran makan dan transport bulan ini | `SUMIFS` | Total per kategori berubah saat pilihan bulan diganti |
+| [ ] | `B6` | Transaksi dengan tanggal dan jumlah yang sama mungkin tercatat dua kali | `COUNTIFS`, format bersyarat | Baris yang perlu dicek disorot |
+| [ ] | `B7` | Sudah belanja beberapa kali dan lupa sisa anggaran | `SUM`, pengurangan | Sisa anggaran berkurang saat pengeluaran baru dimasukkan |
+| [ ] | `B8` | Sulit mencari tagihan yang jatuh tempo dalam tujuh hari | `FILTER`, `TODAY` | Daftar menampilkan tagihan belum lunas yang segera jatuh tempo |
+| [ ] | `B9` | Dua kemasan beda ukuran dan susah membandingkan harganya | Pembagian | Harga per 100 gram terlihat berdampingan |
+
+**Ide YouTube.** Rekap pengeluaran bulanan dengan anggaran, kategori belanja, dan tagihan mendatang.
+
+### C. Kebiasaan dan target pribadi
+
+| Render | Kode | Masalah sehari-hari | Rumus atau fitur | Hasil di layar |
+|---|---|---|---|---|
+| [ ] | `C1` | Lupa hari apa saja sudah melakukan kebiasaan harian | Checkbox, `COUNTIF` | Jumlah hari tercapai bertambah saat satu hari dicentang |
+| [ ] | `C2` | Belum tahu sudah baca berapa halaman minggu ini | `SUM` | Jumlah halaman bertambah setelah catatan harian masuk |
+| [ ] | `C3` | Bingung apakah jumlah langkah minggu ini sudah mencapai target | `SUM`, `IF` | Status berubah saat total mencapai target |
+| [ ] | `C4` | Mau tahu rata-rata jam tidur selama minggu berjalan | `AVERAGEIFS` | Rata-rata dihitung dari catatan minggu ini |
+| [ ] | `C5` | Banyak catatan lari dan sulit menemukan durasi tercepat dan terlama | `MIN`, `MAX` | Kedua durasi terlihat berdampingan |
+| [ ] | `C6` | Waktu belajar sudah dicatat per sesi tapi belum dirangkum per bulan | `QUERY` | Sesi baru menambah total pada baris bulannya |
+| [ ] | `C7` | Lupa kapan kegiatan bulanan berikutnya | `EDATE` | Tanggal berikutnya muncul setelah tanggal terakhir dimasukkan |
+
+**Ide YouTube.** Tracker kebiasaan yang merangkum aktivitas harian dan capaian mingguan.
+
+### D. Barang, belanja, dan paket
+
+| Render | Kode | Masalah sehari-hari | Rumus atau fitur | Hasil di layar |
+|---|---|---|---|---|
+| [x] | `D1` | Daftar barang punya kode ganda | `COUNTIF`, validasi data | Isian kode ganda ditolak |
+| [x] | `D2P1` | Jumlah barang tersisa sulit dihitung dari daftar barang masuk dan keluar | `SUMIFS` | Stok saat ini tampil untuk tiap barang |
+| [ ] | `D2P2` | Stok camilan minus karena satu transaksi salah pilih barang | Format bersyarat, filter, `XLOOKUP` | Baris minus disorot dan stok kembali benar setelah transaksi diperbaiki |
+| [ ] | `D3` | Mau lihat kapan terakhir beli satu barang tanpa menyisir semua nota | `FILTER` | Tanggal dan jumlah pembelian barang pilihan tampil |
+| [ ] | `D4` | Barang kebutuhan rutin baru ketahuan habis saat mau dipakai | `IF` | Barang yang menyentuh batas minimum diberi status Beli Lagi |
+| [ ] | `D5` | Harga satuan mesti dicari dan diketik ulang saat bikin daftar belanja | `XLOOKUP`, `SUM` | Harga muncul dari katalog dan total berubah saat jumlah diganti |
+| [ ] | `D6` | Bingung persediaan kebutuhan rumah cukup untuk berapa hari | `AVERAGE`, pembagian | Perkiraan hari tersisa muncul dari pemakaian rata-rata |
+| [ ] | `D7` | Mau tahu paket mana yang belum sampai dan sudah lewat estimasi | `FILTER`, `TODAY` | Paket hilang dari daftar tertunda saat statusnya diubah menjadi Tiba |
+
+**Ide YouTube.** Daftar belanja dan persediaan yang menandai kapan perlu beli lagi.
+
+### E. Acara dan jadwal bareng
+
+| Render | Kode | Masalah sehari-hari | Rumus atau fitur | Hasil di layar |
+|---|---|---|---|---|
+| [ ] | `E1` | Balasan terpencar dan belum tahu berapa yang bilang datang | Dropdown, `COUNTIF` | Total konfirmasi hadir berubah saat satu jawaban diganti |
+| [ ] | `E2` | Perlu pesan jumlah porsi yang tepat untuk tiap pilihan menu | Dropdown, `COUNTIF` | Jumlah porsi tampil per pilihan menu |
+| [ ] | `E3` | Belum yakin ruangannya cukup untuk peserta dan tamu tambahan | `SUM`, `IF` | Jumlah kursi yang dibutuhkan dan status kapasitas terlihat |
+| [ ] | `E4` | Belum ketemu tanggal kumpul yang cocok untuk paling banyak orang | `COUNTIF`, `MAX`, format bersyarat | Semua tanggal dengan jumlah suara tertinggi disorot |
+| [ ] | `E5` | Dua orang memilih slot waktu yang sama | `COUNTIFS`, format bersyarat | Kedua baris dengan tanggal dan jam yang sama disorot |
+| [ ] | `E6` | Daftar peserta tersimpan di dua file dan perlu dilihat bersama | `IMPORTRANGE` | Peserta baru dari file sumber muncul di rekap setelah akses diberikan |
+
+**Ide YouTube.** Sheet persiapan acara dari konfirmasi hadir sampai jadwal dan jumlah konsumsi.
+
+### F. Data berantakan hasil salin-tempel
+
+| Render | Kode | Masalah sehari-hari | Rumus atau fitur | Hasil di layar |
+|---|---|---|---|---|
+| [ ] | `F1` | Nomor HP dari chat bercampur spasi, strip, dan kurung | `REGEXREPLACE` | Nomor lokal tampil sebagai teks digit saja dengan nol awal tetap ada |
+| [ ] | `F2` | Nama hasil salin-tempel punya spasi ganda dan huruf besar acak | `TRIM`, `PROPER` | Nama rapi di kolom baru |
+| [ ] | `F3` | Kode pesanan terselip di tengah kalimat chat | `REGEXEXTRACT`, `IFERROR` | Kode masuk ke kolom sendiri dan baris tanpa kode tetap kosong |
+| [ ] | `F4` | Satu nomor kontak tercatat beberapa kali dengan tanda baca berbeda | `REGEXREPLACE`, `UNIQUE` | Nomor yang sudah dibersihkan tampil satu kali per nomor |
+| [ ] | `F5` | Punya dua daftar nama dan ingin tahu siapa yang belum tercatat | `XLOOKUP` | Nama yang tidak ditemukan di daftar pembanding ditandai |
+| [ ] | `F6` | Kolom wajib masih kosong di beberapa baris dan susah dicari | Format bersyarat dengan rumus kustom | Sel kosong disorot dan warna hilang ketika diisi |
+| [ ] | `F7` | Harus menyalin nomor HP setiap mau buka chat | `HYPERLINK` | Tautan membuka chat ke nomor yang sudah berformat internasional |
+| [ ] | `F8` | Nominal seperti Rp50.000 tersimpan sebagai teks dan tidak ikut dijumlah | `REGEXREPLACE`, konversi ke angka | Nominal rupiah bulat positif menjadi angka dan ikut masuk total |
+| [ ] | `F9` | Daftar kontak memuat kolom yang tidak perlu ikut dibagikan | `QUERY` | Tab ringkas hanya menampilkan nama dan nomor kontak |
+
+**Ide YouTube.** Rapikan daftar kontak dari salin-tempel sampai siap dibagikan dengan nomor yang seragam.
+
+## Riwayat produksi
 
 **Level 0: Dasar** (4/4)
 - [x] Rapor (selesai)
@@ -24,7 +116,7 @@ Centang (`- [x]`) bila **video episode sudah dirender**. Tahap terakhir ditulis 
 - [x] Senin (selesai)
 - [x] Otomatis (selesai)
 
-**Level 1: Fondasi Kerja** (3/8 Reels, 1/2 long)
+**Level 1: Fondasi Kerja** (8/8 Reels, 3/3 long)
 - [x] L1-1 Data rapi: produksi, render pertama tanpa musik (episode `DataRapi`, [l1-1-data-rapi.md](l1-1-data-rapi.md))
 - [x] L1-2 Validasi data dan dropdown: produksi, render pertama tanpa musik (episode `Validasi`, [l1-2-validasi-data.md](l1-2-validasi-data.md))
 - [x] L1-3 XLOOKUP: produksi, render pertama tanpa musik (episode `Xlookup`, [l1-3-xlookup.md](l1-3-xlookup.md))
@@ -37,103 +129,17 @@ Centang (`- [x]`) bila **video episode sudah dirender**. Tahap terakhir ditulis 
 - [x] L1-8 Teks rapi (TRIM, PROPER, REGEXREPLACE, HYPERLINK wa.me, UNIQUE): suara Achird + 3 meme, tanpa musik (episode `Teks`, `out/teks-9x16.mp4`, ±2:08, [l1-8-teks-berantakan.md](l1-8-teks-berantakan.md)); berbagi & proteksi belum dibuat
 - [x] **Long 3 (YouTube): Manual vs Rumus** (L1-7 → L1-8 + berbagi & proteksi), tutorial to the point dengan pembanding cara manual: dirender 29 Nov 2026, 11:01 ([long-3-manual-vs-rumus.md](long-3-manual-vs-rumus.md), episode `ManualVsRumus`)
 
-**A. HR & Admin** (0/8)
-- [ ] A1 Database karyawan
-- [ ] A2 Absensi lewat Forms
-- [ ] A3 Cuti dan sisa cuti
-- [ ] A4 Payroll sederhana
-- [ ] A5 Tracker rekrutmen
-- [ ] A6 Headcount dan turnover
-- [ ] A7 Pengingat kontrak habis
-- [ ] Proyek akhir A: Dashboard HR (YouTube)
+**D. Barang, belanja, dan paket**
 
-**B. Accounting & Finance** (0/10)
-- [ ] B1 Jurnal umum
-- [ ] B2 Buku besar
-- [ ] B3 Neraca saldo
-- [ ] B4 Laba rugi dan neraca
-- [ ] B5 Arus kas
-- [ ] B6 Rekonsiliasi bank
-- [ ] B7 Anggaran vs realisasi
-- [ ] B8 Umur piutang
-- [ ] B9 Penyusutan aset
-- [ ] Proyek akhir B: Dashboard keuangan (YouTube)
+D2 adalah kode induk untuk D2P1 dan D2P2.
 
-**C. Sales & Marketing** (0/8)
-- [ ] C1 CRM sederhana
-- [ ] C2 Target vs realisasi
-- [ ] C3 Komisi bertingkat
-- [ ] C4 Laporan kampanye
-- [ ] C5 Funnel penjualan
-- [ ] C6 Kohort pelanggan
-- [ ] C7 Follow-up otomatis
-- [ ] Proyek akhir C: Dashboard sales (YouTube)
-
-**D. Gudang & Operasional** (2/9)
 - [x] D1 Master barang: video dirender, `Master` 9:16 ±2:25 ([d1-master-barang.md](d1-master-barang.md))
 - [x] D2P1 Stok masuk/keluar, Part 1 (stok sekarang berapa, SUMIFS): video dirender, `StokP1` 9:16 88 dtk ([d2p1-stok-sekarang.md](d2p1-stok-sekarang.md))
-- [ ] D2P2 Stok masuk/keluar, Part 2 (stok minus, kode lama): naskah draf ([d2p2-stok-minus.md](d2p2-stok-minus.md))
-- [ ] D3 Kartu stok
-- [ ] D4 Titik pesan ulang
-- [ ] D5 Purchase order
-- [ ] D6 Gantt jadwal proyek
-- [ ] D7 Ketepatan pengiriman
-- [ ] Proyek akhir D: Dashboard gudang (YouTube)
-
-**E. Guru** (0/7)
-- [ ] E1 Absensi siswa
-- [ ] E2 Kuis Forms otomatis
-- [ ] E3 Analisis butir soal
-- [ ] E4 Remedial dan ranking
-- [ ] E5 Jadwal tanpa bentrok
-- [ ] E6 Gabung nilai antar-guru
-- [ ] Proyek akhir E: Dashboard wali kelas (YouTube)
-
-**F. Data Analyst** (0/10)
-- [ ] F1 Bersih-bersih data
-- [ ] F2 QUERY seperti SQL
-- [ ] F3 Statistik deskriptif
-- [ ] F4 Kohort dan retensi
-- [ ] F5 Uji A/B sederhana
-- [ ] F6 Peramalan penjualan
-- [ ] F7 LAMBDA dan named function
-- [ ] F8 Dashboard Looker Studio
-- [ ] F9 ETL Apps Script
-- [ ] Proyek akhir F: Analisis toko online (YouTube)
-
----
-
-## Peta path
-
-```
-LEVEL 0  Dasar (sudah dibuat)
-         Rapor · Dashboard · Senin · Otomatis
-            │
-LEVEL 1  Fondasi Kerja (dipakai semua job, 8 modul)
-         Data rapi · Dropdown · XLOOKUP · Pivot · QUERY
-         Format bersyarat · Tanggal · Teks · Berbagi & proteksi
-            │
-            ├── A. HR & Admin
-            ├── B. Accounting & Finance
-            ├── C. Sales & Marketing
-            ├── D. Gudang & Operasional
-            ├── E. Guru
-            └── F. Data Analyst
-                  │
-            tiap jalur: Pemula → Menengah → Mahir → Proyek akhir
-                        (Proyek akhir = dashboard + otomasi, YouTube 16:9)
-```
-
-Cara memakai path ini:
-- Penonton baru menonton Level 1 dulu, lalu memilih **satu** jalur sesuai pekerjaannya.
-- Setiap modul jalur job mencantumkan prasyarat Level 1 (kode `L1-x`), jadi episode bisa merujuk "tonton dulu episode XLOOKUP".
-- Data Analyst bisa diambil sesudah jalur lain, karena jalur ini memakai data dari jalur lain (penjualan, karyawan, stok).
-
----
+- [x] D2P2 Stok masuk/keluar, Part 2 (stok minus, kode lama): video dirender, `StokP2` 9:16 ±79 dtk ([d2p2-stok-minus.md](d2p2-stok-minus.md))
 
 ## Level 0: Dasar (sudah dibuat)
 
-Jangan diulang di episode baru; cukup dirujuk.
+Rujukan keterampilan dasar yang sudah diproduksi.
 
 | Episode | Keterampilan yang sudah dibahas |
 |---|---|
@@ -146,7 +152,7 @@ Jangan diulang di episode baru; cukup dirujuk.
 
 ## Level 1: Fondasi Kerja
 
-Keterampilan yang dipakai di semua jalur job. Satu modul = satu Reels.
+Delapan Reels fondasi yang sudah diproduksi.
 
 | Kode | Judul episode (hook) | Keterampilan / rumus | Hasil di layar |
 |---|---|---|---|
@@ -167,7 +173,7 @@ Level 1 tidak dijadikan satu video panjang: delapan modul bisa jadi 30 menit leb
 |---|---|---|---|---|---|
 | 1 | L1-1, L1-2, L1-3 | **"Bikin sheet input penjualan yang anti-salah"** | Tabel bernama yang rapi, cabang dan produk lewat dropdown, angka ditolak bila salah, promo pakai checkbox, kode produk otomatis jadi nama dan harga (XLOOKUP), subtotal terhitung | ±10–12 mnt | Reels L1-3 selesai |
 | 2 | L1-4, L1-5, L1-6 | **"Dari data ke laporan"** | Data dari long 1 diringkas pakai pivot per bulan dan kategori, laporan QUERY yang ikut berubah saat data bertambah, baris penting diberi warna | ±12–15 mnt | Reels L1-6 selesai |
-| 3 (opsional) | L1-7, L1-8 | "Tanggal, teks, dan kerja tim" | Jatuh tempo dan hari kerja, teks hasil copy-paste dirapikan, sheet tim diberi proteksi | ±8–10 mnt | Reels L1-8 selesai; bisa juga dilebur ke proyek akhir jalur job |
+| 3 (opsional) | L1-7, L1-8 | "Tanggal, teks, dan kerja tim" | Jatuh tempo dan hari kerja, teks hasil copy-paste dirapikan, sheet tim diberi proteksi | ±8–10 mnt | Reels L1-8 selesai |
 
 Alasan long 1 berhenti di L1-3:
 - Tiga modul pertama semuanya membahas **sisi input**: bentuk tabel (L1-1), isi sel (L1-2), lalu isian otomatis (L1-3). Ceritanya selesai di sana, dan penonton pulang membawa satu file yang bisa dipakai.
@@ -178,7 +184,7 @@ Aturan membuat long:
 - **Long bukan gabungan Reels.** Setiap Reels punya hook, rehook, dan CTA sendiri, jadi kalau disambung terasa patah-patah. Long ditulis ulang sebagai satu cerita 16:9 mengikuti pola episode `Otomatis`: hook visual, peta langkah, bab dengan kartu krem, sinkron kata `T(adegan, kata)`, bab untuk deskripsi YouTube, dan composition `formats: ['16x9']` saja.
 - **Satu dataset yang berkesinambungan.** Long 1 memakai dunia Kopi Senja dari L1-1 (penjualan per bulan) dan L1-2 (input harian tiga cabang). Long 2 melanjutkan data hasil long 1, supaya penonton melihat file yang sama terus tumbuh.
 - Rumus dan data tetap ditulis satu kali di `data.ts`. Data Reels yang cocok boleh diimpor ulang, tidak perlu disalin.
-- Di akhir setiap long, arahkan penonton ke langkah berikutnya: long 1 → long 2, long 2 → pilih satu jalur job.
+- Di akhir setiap long, arahkan penonton ke langkah berikutnya: long 1 → long 2, long 2 → video dengan masalah yang berkaitan.
 
 ### Kriteria long YouTube yang berpeluang viral (berlaku mulai long berikutnya)
 
@@ -209,166 +215,8 @@ Disusun 29 Nov 2026 dari riset format Long 3 (sumber di [long-3-manual-vs-rumus.
 
 **Daftar periksa naskah long sebelum produksi:** judul + thumbnail berisi kata pencarian · hasil akhir < 30 dtk · materi mulai ≤ 30 dtk · bab 2–4 mnt dengan judul kata pencarian · umpan tiap 2–3 mnt · kesalahan umum + cara cek di tiap bab · tanpa meme · pembuktian dengan data baru · CTA satu pertanyaan + video berikutnya · daftar bab di deskripsi.
 
----
+## Catatan produksi virtual desktop
 
-## A. HR & Admin
-
-Kasus: HR Kopi Senja mengurus ±40 karyawan di 3 cabang.
-
-| No | Judul episode (hook) | Kasus nyata | Keterampilan / rumus | Hasil di layar | Aplikasi | Format | Prasyarat |
-|---|---|---|---|---|---|---|---|
-| A1 | "Satu file karyawan, bukan sepuluh" | Database karyawan tersebar di banyak file | Struktur master data, ID unik, dropdown jabatan/cabang, masa kerja (DATEDIF) | Master karyawan rapi dengan masa kerja otomatis | Sheets | Reels | L1-1, L1-2, L1-7 |
-| A2 | "Absensi tanpa kertas" | Karyawan absen lewat form di HP | Google Forms ke Sheets, jam masuk vs jadwal, terlambat (IF + TIME), rekap COUNTIFS | Daftar terlambat per bulan | Forms (baru), Sheets | Reels | A1 |
-| A3 | "Sisa cuti selalu ditanya? Biar sheet yang jawab" | Pengajuan cuti dan saldo cuti | NETWORKDAYS dengan libur nasional, SUMIFS saldo, format bersyarat saldo menipis | Kartu sisa cuti per orang | Sheets, Calendar (opsional) | Reels | L1-6, L1-7 |
-| A4 | "Gaji 40 orang, satu rumus" | Payroll sederhana | XLOOKUP tunjangan per jabatan, lembur, potongan BPJS dan PPh 21 (tarif efektif, dari tabel), ROUND | Daftar gaji + slip gaji dari template Docs | Sheets, Docs | Reels | L1-3 |
-| A5 | "Pelamar sudah sampai mana?" | Tracker rekrutmen | Tahap dropdown, COUNTIFS per tahap, lama proses (hari), format bersyarat | Pipeline pelamar ala kanban di sheet | Sheets | Reels | L1-2, L1-6 |
-| A6 | "Berapa yang keluar tahun ini?" | Laporan headcount dan turnover | Pivot per cabang, rumus turnover, grafik tren headcount | Ringkasan HR per kuartal | Sheets | Reels | L1-4 |
-| A7 | "Kontrak habis bulan depan, siapa saja?" | Pengingat kontrak PKWT | FILTER dengan EDATE, Apps Script kirim email pengingat | Email pengingat masuk ke Gmail | Sheets, Apps Script, Gmail | Reels | L1-7 |
-
-**Proyek akhir A (YouTube):** Dashboard HR (headcount, turnover, keterlambatan, sisa cuti) dengan pengingat kontrak otomatis tiap Senin.
-
----
-
-## B. Accounting & Finance
-
-Kasus: bagian keuangan Kopi Senja mencatat transaksi harian tiga cabang.
-
-| No | Judul episode (hook) | Kasus nyata | Keterampilan / rumus | Hasil di layar | Aplikasi | Format | Prasyarat |
-|---|---|---|---|---|---|---|---|
-| B1 | "Debit kredit yang selalu seimbang" | Jurnal umum | Daftar akun (COA) sebagai dropdown, cek seimbang (SUM debit = kredit), format bersyarat bila selisih | Jurnal dengan lampu seimbang/tidak | Sheets | Reels | L1-1, L1-2 |
-| B2 | "Buku besar tanpa salin-tempel" | Buku besar per akun | QUERY / SUMIFS per akun, saldo berjalan | Buku besar yang terisi sendiri dari jurnal | Sheets | Reels | B1, L1-5 |
-| B3 | "Neraca saldo dalam satu tab" | Trial balance | SUMIFS per akun, cek total, pengelompokan jenis akun | Neraca saldo seimbang | Sheets | Reels | B2 |
-| B4 | "Laba rugi dan neraca otomatis" | Laporan keuangan | Rujukan per kelompok akun, laba ditahan, persentase terhadap penjualan | Laporan L/R dan neraca bulanan | Sheets | Reels | B3 |
-| B5 | "Uang masuk, uang keluar, uang sisa" | Arus kas | Kategori kas, SUMIFS per bulan, saldo awal-akhir, grafik air terjun | Laporan arus kas + grafik | Sheets | Reels | L1-4 |
-| B6 | "Mutasi bank cocok dengan catatan?" | Rekonsiliasi bank | XLOOKUP/COUNTIFS pencocokan, toleransi tanggal, format bersyarat untuk yang belum cocok | Daftar selisih yang perlu dicek | Sheets | Reels | L1-3, L1-6 |
-| B7 | "Anggaran vs realisasi, siapa yang boros?" | Budget control | Selisih dan persentase, format bersyarat, SPARKLINE | Tabel anggaran dengan peringatan | Sheets | Reels | L1-6 |
-| B8 | "Piutang mana yang mulai macet?" | Umur piutang (aging) | Hari lewat jatuh tempo, IFS ke kelompok 0–30/31–60/61–90/>90, pivot | Tabel aging per pelanggan | Sheets | Reels | L1-4, L1-7 |
-| B9 | "Penyusutan aset tanpa kalkulator" | Aset tetap | SLN, DDB, jadwal penyusutan per tahun | Tabel penyusutan per aset | Sheets | Reels | - |
-
-**Proyek akhir B (YouTube):** Dashboard keuangan bulanan (pendapatan, laba, kas, piutang macet) dengan laporan PDF terkirim otomatis ke pemilik.
-
----
-
-## C. Sales & Marketing
-
-Kasus: tim sales B2B Kopi Senja (penjualan biji kopi ke kafe) dan tim marketing digitalnya.
-
-| No | Judul episode (hook) | Kasus nyata | Keterampilan / rumus | Hasil di layar | Aplikasi | Format | Prasyarat |
-|---|---|---|---|---|---|---|---|
-| C1 | "CRM gratis di Google Sheets" | Pipeline calon pelanggan | Tahap dropdown, nilai deal, probabilitas, nilai tertimbang, checkbox follow-up | Pipeline dengan total peluang | Sheets | Reels | L1-2 |
-| C2 | "Siapa yang sudah capai target?" | Target vs realisasi per sales | SUMIFS per orang per bulan, persen capaian, format bersyarat, SPARKLINE | Papan capaian per sales | Sheets | Reels | L1-6 |
-| C3 | "Komisi bertingkat tanpa debat" | Skema komisi | XLOOKUP pencocokan rentang (tabel tier), IFS | Komisi tiap sales terhitung otomatis | Sheets | Reels | L1-3 |
-| C4 | "Iklan mana yang buang uang?" | Laporan kampanye | CTR, CPC, CPA, ROAS, IFERROR, ranking kampanye | Tabel kampanye dengan peringkat | Sheets | Reels | - |
-| C5 | "Bocor di tahap mana?" | Funnel penjualan | COUNTIFS per tahap, konversi antar-tahap, grafik corong | Grafik funnel | Sheets | Reels | C1 |
-| C6 | "Pelanggan yang datang lagi" | Kohort pelanggan | Bulan pertama beli (MINIFS), pivot kohort, format bersyarat skala warna | Tabel kohort berwarna | Sheets | Reels | L1-4, L1-6 |
-| C7 | "Follow-up yang tidak pernah lupa" | Pengingat follow-up | FILTER yang jatuh tempo hari ini, Apps Script kirim email ringkas ke sales | Email daftar follow-up pagi | Sheets, Apps Script, Gmail | Reels | C1 |
-
-**Proyek akhir C (YouTube):** Dashboard sales (pendapatan, capaian target, pipeline, funnel) dengan dropdown per sales dan ringkasan mingguan via email.
-
----
-
-## D. Gudang & Operasional
-
-Kasus: gudang biji kopi dan perlengkapan Kopi Senja yang memasok tiga cabang.
-
-| No | Judul episode (hook) | Kasus nyata | Keterampilan / rumus | Hasil di layar | Aplikasi | Format | Prasyarat |
-|---|---|---|---|---|---|---|---|
-| D1 | "Satu kode, satu barang" | Master barang | Kode unik, cek duplikat (COUNTIF), format bersyarat penangkap kembar, validasi rumus kustom (COUNTIF + TRIM, tolak isian), kategori/satuan dropdown singkat | Master barang tanpa duplikat | Sheets | Reels | L1-1, L1-2 |
-| D2 | "Stok sekarang berapa? Jawab dalam 1 detik" | Stok masuk/keluar | Tabel transaksi, SUMIFS masuk − keluar, XLOOKUP nama barang | Stok akhir per barang | Sheets | Reels | D1, L1-3 |
-| D3 | "Kartu stok tanpa buku" | Riwayat per barang | FILTER per barang, saldo berjalan | Kartu stok satu barang | Sheets | Reels | D2 |
-| D4 | "Kapan harus pesan lagi?" | Titik pesan ulang (reorder point) | Rata-rata pemakaian harian, lead time, stok pengaman, format bersyarat | Daftar barang yang harus dipesan | Sheets | Reels | D2, L1-6 |
-| D5 | "PO rapi dalam 3 klik" | Purchase order | Nomor PO otomatis, template Docs, Apps Script PDF ke Drive | PDF PO siap kirim | Sheets, Docs, Apps Script, Drive | Reels | D4 |
-| D6 | "Jadwal proyek tanpa aplikasi mahal" | Pembukaan cabang baru | Gantt dengan format bersyarat / SPARKLINE, timeline view, NETWORKDAYS | Gantt berwarna per tugas | Sheets | Reels | L1-6, L1-7 |
-| D7 | "Pengiriman telat di cabang mana?" | Logistik ke cabang | Tanggal janji vs tiba, persen tepat waktu per cabang, pivot | Rekap ketepatan pengiriman | Sheets | Reels | L1-4 |
-
-**Proyek akhir D (YouTube):** Dashboard gudang (nilai stok, barang kritis, PO berjalan, ketepatan kirim) dengan email otomatis daftar barang yang harus dipesan.
-
----
-
-## E. Guru
-
-Kasus: wali kelas di SMP Nusantara Mandiri (sekolah dari episode `Rapor`).
-
-| No | Judul episode (hook) | Kasus nyata | Keterampilan / rumus | Hasil di layar | Aplikasi | Format | Prasyarat |
-|---|---|---|---|---|---|---|---|
-| E1 | "Absensi 32 siswa dalam 1 menit" | Absensi harian | Checkbox/dropdown H-S-I-A, COUNTIF per siswa, persen kehadiran, format bersyarat | Rekap kehadiran bulanan | Sheets | Reels | L1-2, L1-6 |
-| E2 | "Kuis yang dikoreksi sendiri" | Ulangan harian | Google Forms mode kuis, nilai masuk Sheets, XLOOKUP ke daftar siswa | Nilai kuis langsung ada di daftar nilai | Forms (baru), Sheets | Reels | L1-3 |
-| E3 | "Soal nomor berapa yang paling sulit?" | Analisis butir soal | Persen benar per soal, daya beda sederhana, format bersyarat | Peta soal mudah-sulit | Sheets | Reels | E2 |
-| E4 | "Siapa yang perlu remedial?" | Remedial dan ranking | FILTER di bawah KKM, RANK, SORT | Daftar remedial dan peringkat kelas | Sheets | Reels | Level 0 `Rapor` |
-| E5 | "Jadwal pelajaran tanpa bentrok" | Jadwal mengajar | COUNTIFS cek bentrok guru, format bersyarat | Jadwal dengan bentrok ditandai | Sheets | Reels | L1-6 |
-| E6 | "Nilai dari 5 guru dalam satu rapor" | Gabung nilai antar-guru | IMPORTRANGE, proteksi per mapel | Satu rekap nilai kelas | Sheets | Reels | L1-8 |
-
-**Proyek akhir E (YouTube):** Dashboard wali kelas (kehadiran, rata-rata per mapel, siswa perlu perhatian) yang menyambung ke rapor PDF otomatis dari episode `Rapor`.
-
----
-
-## F. Data Analyst
-
-Kasus: toko online Kopi Senja, data transaksi ±10.000 baris. Jalur ini paling teknis dan cocok diambil sesudah salah satu jalur lain.
-
-| No | Judul episode (hook) | Kasus nyata | Keterampilan / rumus | Hasil di layar | Aplikasi | Format | Prasyarat |
-|---|---|---|---|---|---|---|---|
-| F1 | "80% kerja analis: bersih-bersih" | Data mentah ekspor marketplace | Hapus duplikat, TRIM/REGEX, standarisasi tanggal dan kategori, kolom bantu | Data mentah → data siap analisis | Sheets | Reels | L1-1, L1-8 |
-| F2 | "QUERY seperti SQL" | Pertanyaan bisnis ad hoc | QUERY lanjutan: `pivot`, agregasi ganda, rujukan sel di kondisi | Jawaban 3 pertanyaan bisnis dalam 3 rumus | Sheets | Reels | L1-5 |
-| F3 | "Rata-rata bisa menipu" | Statistik deskriptif | MEDIAN, PERCENTILE, STDEV, histogram, pencilan | Ringkasan statistik + histogram | Sheets | Reels | - |
-| F4 | "Pelanggan bertahan berapa lama?" | Kohort dan retensi | Bulan kohort, pivot retensi, persen bertahan, skala warna | Tabel retensi kohort | Sheets | Reels | L1-4 |
-| F5 | "Desain baru beneran lebih bagus?" | Uji A/B sederhana | Konversi per varian, selisih, T.TEST / interval kepercayaan sederhana | Kesimpulan uji dengan batas jujur | Sheets | Reels | F3 |
-| F6 | "Tebak penjualan bulan depan" | Peramalan | FORECAST.LINEAR, TREND, rata-rata bergerak, grafik dengan garis prediksi | Grafik prediksi 3 bulan | Sheets | Reels | F3 |
-| F7 | "Rumus yang bikin rumus sendiri" | Kalkulasi berulang | LAMBDA, named function, MAP, BYROW, LET | Satu fungsi kustom dipakai ulang | Sheets | Reels | - |
-| F8 | "Dashboard yang bisa dibagikan ke bos" | Pelaporan | Sambungkan Sheets ke Looker Studio, scorecard, filter tanggal | Dashboard Looker Studio | Sheets, Looker Studio (baru) | Reels | Level 0 `Dashboard` |
-| F9 | "Data baru masuk sendiri tiap pagi" | ETL sederhana | Apps Script ambil CSV/API, tempel ke tab, pemicu harian, log | Tab data yang bertambah otomatis | Apps Script, Sheets | Reels | Level 0 `Senin` |
-
-**Proyek akhir F (YouTube):** Analisis lengkap toko online: data mentah → bersih → QUERY dan kohort → prediksi → dashboard Looker Studio yang diperbarui otomatis.
-
----
-
-## Urutan produksi yang disarankan
-
-Urutan ini mendahulukan episode yang hanya butuh Sheets (tanpa app baru) dan yang hook-nya paling kuat.
-
-1. **Gelombang 1: tutup sisi input Level 1.** Reels L1-3 XLOOKUP, lalu **long 1** (L1-1 → L1-3).
-2. **Gelombang 2: sisi laporan Level 1.** Reels L1-4 Pivot, L1-5 QUERY, L1-6 format bersyarat, lalu **long 2** (L1-4 → L1-6).
-3. **Gelombang 3: satu episode unggulan per jalur** untuk menguji jalur mana yang paling diminati penonton: A4 gaji, B6 rekonsiliasi bank, C3 komisi, D4 titik pesan ulang, E4 remedial, F1 bersih-bersih data. Reels L1-7 dan L1-8 disisipkan di sini, karena keduanya prasyarat banyak modul jalur (A1–A3, B8, D6, F1).
-4. **Gelombang 4:** jalur dengan respons terbaik dari gelombang 3, episode yang butuh app baru (Forms: A2, E2; Looker Studio: F8), dan proyek akhir YouTube. Long 3 opsional, tergantung respons.
-
----
-
-## Lampiran: kebutuhan produksi virtual desktop
-
-Catatan untuk tahap produksi. Tahap ini **belum mengubah** `src/` atau `public/`.
-
-**Sudah bisa dipakai sekarang:** Sheets (multi-tab, dropdown, kartu, grafik garis/kolom, panel samping, tabel), Docs (template), Apps Script (editor, Run, log, Triggers, izin), Drive, Gmail. Mesin rumus (`src/engine/formula.ts`) mendukung SUM, AVERAGE, COUNT, MAX, MIN, ABS, ROUND, RANK, IF, IFS, IFERROR, SUMIF(S), COUNTIF(S), AVERAGEIFS, FILTER, SORT, SORTN.
-
-**Rumus yang perlu ditambahkan ke mesin rumus** (rumus di video harus dievaluasi mesin, bukan diketik hasilnya):
-
-| Kelompok | Fungsi | Dipakai di |
-|---|---|---|
-| Lookup | XLOOKUP, INDEX, MATCH | L1-3, A4, B6, C3, D2, E2 |
-| Tanggal | TODAY (tetap/deterministik per episode), DATE, EOMONTH, EDATE, DATEDIF, NETWORKDAYS(.INTL), WORKDAY, TIME | L1-7, A1–A3, A7, B8, D6 |
-| Teks | TRIM, PROPER, SPLIT, TEXTJOIN, REGEXEXTRACT, REGEXREPLACE, UNIQUE, TEXT | L1-8, F1 |
-| Rekap | QUERY (subset bahasa query), MINIFS/MAXIFS | L1-5, B2, C6, F2 |
-| Statistik | MEDIAN, PERCENTILE, STDEV, T.TEST, FORECAST.LINEAR, TREND | F3, F5, F6 |
-| Keuangan | SLN, DDB | B9 |
-| Lanjutan | LAMBDA, LET, MAP, BYROW, SPARKLINE (gambar mini di sel) | B7, C2, D6, F7 |
-
-**Kemampuan Sheets baru:** panel *Pivot table editor* dan tabel pivot, panel *Conditional formatting rules* (warna per aturan dan skala warna), checkbox di sel, grafik corong/air terjun/histogram, tampilan Timeline (opsional untuk Gantt), panel *Protected sheets and ranges*.
-
-**App baru (UI dan ikon mirip aslinya):**
-
-| App | Untuk | Catatan |
-|---|---|---|
-| Google Forms | A2, E2 | Halaman form isi (tampilan HP) + tab Responses yang menautkan ke Sheets |
-| Looker Studio | F8, proyek akhir F | Kanvas laporan dengan scorecard, grafik, kontrol tanggal |
-| Google Calendar | A3 (opsional) | Hanya bila cuti ingin ditampilkan di kalender |
-
-Ikon: logo resmi dari Wikimedia Commons seperti logo yang sudah ada di `public/logos/`, dicatat di `ASSETS.md` beserta halaman sumbernya (tetap merek dagang Google).
-
----
-
-## Catatan jujur
-
-- **Angka regulasi wajib dicek ulang ke sumber resmi saat episode diproduksi**, bukan diambil dari draf ini: tarif dan batas iuran BPJS Kesehatan/Ketenagakerjaan, tarif efektif PPh 21, UMR/UMK, dan hari libur nasional/cuti bersama. Episode A4 sebaiknya menyebut "contoh perhitungan" dan tahun aturannya.
-- Rumus akuntansi (B1–B9) mengikuti praktik umum, bukan standar akuntansi lengkap. Untuk konten edukasi ini cukup, tetapi sebaiknya tidak disebut "siap audit".
-- Uji A/B (F5) di spreadsheet hanya pengantar; batasnya (ukuran sampel, satu metrik) perlu diucapkan di episode.
-- Nama fungsi dan perilaku Sheets ditulis dari pengetahuan, belum dicek satu per satu di Sheets asli. Cek saat menulis naskah per episode (terutama QUERY, NETWORKDAYS.INTL, dan fitur Timeline).
-- Semua nama orang, perusahaan, dan angka fiktif.
+- Mesin rumus sudah mendukung antara lain `COUNTIF`, `SUMIFS`, `FILTER`, `TODAY`, `TRIM`, `PROPER`, dan `REGEXREPLACE`. Pakai tanggal simulasi yang tetap per episode saat memakai `TODAY`.
+- Uji rumus dengan dataset episode di Google Sheets dan virtual desktop sebelum render. F3 memerlukan dukungan `REGEXEXTRACT` dan E6 memerlukan simulasi `IMPORTRANGE` beserta pemberian akses antarfile saat masuk produksi.
+- Untuk F1, simpan nomor HP sumber dan hasil sebagai teks supaya nol di depan bertahan. Untuk F8, pakai nominal rupiah bulat positif dan konversikan hasil pembersihan menjadi angka sebelum dijumlahkan.

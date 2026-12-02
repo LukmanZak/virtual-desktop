@@ -8,6 +8,8 @@ import {cellRectL, layoutFor, type SheetCfg} from './layout';
 import {
   CTX_ITEM,
   CTX_SUB,
+  FC,
+  FC_CONDS,
   FP,
   PICK_ITEM,
   PV,
@@ -15,6 +17,11 @@ import {
   ctxItemsOf,
   ctxRect,
   colFilterAnchor,
+  condFieldRect,
+  condFilterRect,
+  condInputRect,
+  condListRect,
+  condOkRect,
   ctxSubRect,
   pvDialogCreateRect,
   pvDialogRangeRect,
@@ -145,6 +152,43 @@ export const PivotLayer = ({cfg, st, tc, w, h, f}: {cfg: SheetCfg; st: SheetStat
           const P = st.colFilter;
           const card = colFilterAnchor(tc, P.ref, st.scroll);
           return <FilterPop r={pvFilterRect(card, P.values.length)} ok={pvFilterOkRect(card, P.values.length)} values={P.values} on={P.on} hover={P.hover} pressed={P.ok} p={P.p} />;
+        })()}
+
+      {/* menu Filter by condition di bawah sel kepala (episode StokP2) */}
+      {st.condFilter &&
+        (() => {
+          const P = st.condFilter;
+          const r = condFilterRect(tc, P.ref, st.scroll);
+          const fr = condFieldRect(r);
+          const lr = condListRect(r);
+          const ir = condInputRect(r);
+          const ok = condOkRect(r);
+          const none = P.cond === 'None';
+          return (
+            <div style={{position: 'absolute', inset: 0, zIndex: 28, pointerEvents: 'none', opacity: P.p}}>
+              <div style={abs(r, {...POP, transform: `translateY(${(1 - out(P.p)) * -6}px)`})}>
+                <div style={{position: 'absolute', left: 14, top: FC.title, fontSize: 14.5, fontWeight: 500, color: TXT}}>Filter by condition</div>
+              </div>
+              <div style={abs(fr, {border: `${P.drop ? 2 : 1}px solid ${P.drop ? '#1a73e8' : '#dadce0'}`, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 12px', fontFamily: F.roboto, fontSize: 14, color: none ? SUB : TXT, background: '#fff'})}>
+                <span>{P.cond}</span>
+                <span style={{color: SUB, fontSize: 11}}>▼</span>
+              </div>
+              {!none && (
+                <div style={abs(ir, {border: '2px solid #1a73e8', borderRadius: 6, display: 'flex', alignItems: 'center', padding: '0 12px', fontFamily: F.roboto, fontSize: 15, color: TXT, background: '#fff'})}>
+                  {P.text || <span style={{color: '#9aa0a6'}}>Value or formula</span>}
+                </div>
+              )}
+              {P.drop && (
+                <div style={abs(lr, {...POP, padding: 6, zIndex: 29})}>
+                  {FC_CONDS.map((c) => (
+                    <div key={c} style={{height: FC.item, borderRadius: 6, display: 'flex', alignItems: 'center', padding: '0 12px', fontSize: 14, color: TXT, background: P.hover === c ? '#e8eaed' : 'transparent', fontWeight: P.hover === c ? 500 : 400}}>{c}</div>
+                  ))}
+                </div>
+              )}
+              <div style={abs({x: ok.x - 92, y: ok.y, w: 80, h: ok.h}, {display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.roboto, fontSize: 14, fontWeight: 500, color: BLUE})}>Cancel</div>
+              <div style={abs(ok, {borderRadius: 17, background: P.ok ? '#0842a0' : '#1a73e8', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.roboto, fontSize: 14, fontWeight: 500})}>OK</div>
+            </div>
+          );
         })()}
 
       {/* dialog Create pivot table */}

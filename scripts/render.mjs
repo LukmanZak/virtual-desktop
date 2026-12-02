@@ -17,7 +17,11 @@ if (!slug) {
   process.exit(1);
 }
 const formats = which === 'both' ? ['16x9', '9x16'] : [which];
-const FF = path.join(root, 'node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe');
+const WIN = process.platform === 'win32';
+const FF = path.join(root, WIN ? 'node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe' : 'node_modules/@remotion/compositor-linux-x64-gnu/ffmpeg');
+// peramban: pakai Chromium bawaan bila ada (lingkungan tanpa unduhan, mis. sesi cloud)
+const CHROME = process.env.REMOTION_BROWSER || ['/opt/pw-browsers/chromium/chrome-linux/chrome', '/opt/pw-browsers/chromium'].find((p) => !WIN && fs.existsSync(p) && fs.statSync(p).isFile());
+const BR = CHROME ? [`--browser-executable=${CHROME}`, '--chrome-mode=chrome-for-testing'] : [];
 const run = (cmd, args) => {
   const r = spawnSync(cmd, args, {cwd: root, stdio: 'inherit', shell: process.platform === 'win32'});
   if (r.status !== 0) process.exit(r.status ?? 1);
@@ -42,15 +46,15 @@ for (const fmt of formats) {
       parts.push(out);
       if (exists(out)) { console.log(`potongan ${i + 1}/${chunksN} sudah ada (lewati)`); continue; }
       console.log(`potongan ${i + 1}/${chunksN}: frame ${a}-${b}`);
-      run('npx', ['remotion', 'render', 'src/index.ts', id, out, `--frames=${a}-${b}`, '--muted', '--crf=19', '--gl=angle']);
+      run('npx', ['remotion', 'render', 'src/index.ts', id, out, `--frames=${a}-${b}`, '--muted', '--crf=19', '--gl=angle', ...BR]);
     }
     const wav = `out/chunks/${slug.toLowerCase()}-${fmt}-audio.wav`;
-    if (!exists(wav)) run('npx', ['remotion', 'render', 'src/index.ts', id, wav, '--codec=wav']);
+    if (!exists(wav)) run('npx', ['remotion', 'render', 'src/index.ts', id, wav, '--codec=wav', ...BR]);
     const list = path.join(root, `out/chunks/${slug.toLowerCase()}-${fmt}-list.txt`);
     fs.writeFileSync(list, parts.map((p) => `file '${path.join(root, p).replace(/\\/g, '/')}'`).join('\n') + '\n');
-    run(`"${FF}"`, ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', `"${list}"`, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', `${base}-raw.mp4`]);
+    run(WIN ? `"${FF}"` : FF, ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', WIN ? `"${list}"` : list, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', `${base}-raw.mp4`]);
   } else {
-    run('npx', ['remotion', 'render', 'src/index.ts', id, `${base}-raw.mp4`, '--crf=19', '--gl=angle']);
+    run('npx', ['remotion', 'render', 'src/index.ts', id, `${base}-raw.mp4`, '--crf=19', '--gl=angle', ...BR]);
   }
   run('node', ['scripts/master.mjs', `${base}-raw.mp4`, `${base}.mp4`]);
   run('node', ['scripts/measure.mjs', `${base}.mp4`]);

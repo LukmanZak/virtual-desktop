@@ -5,7 +5,7 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const FF = path.join(ROOT, 'node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe');
+const FF = path.join(ROOT, process.platform === 'win32' ? 'node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe' : 'node_modules/@remotion/compositor-linux-x64-gnu/ffmpeg');
 const inp = path.resolve(process.argv[2] || path.join(ROOT, 'out/showcase/my-labs-showcase-raw.mp4'));
 const out = path.resolve(process.argv[3] || path.join(ROOT, 'out/showcase/my-labs-showcase.mp4'));
 fs.mkdirSync(path.dirname(out), {recursive: true});

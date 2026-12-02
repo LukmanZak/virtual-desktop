@@ -1,5 +1,5 @@
 // Evaluator rumus spreadsheet kecil untuk demo konten.
-// Fungsi: SUM, AVERAGE, COUNT, MAX, MIN, ROUND, ABS, RANK, IF, IFS, IFERROR, SUMIF(S), COUNTIF(S), AVERAGEIFS,
+// Fungsi: SUM, AVERAGE, COUNT, MAX, MIN, ROUND, ROUNDUP, ABS, RANK, IF, IFS, IFERROR, SUMIF(S), COUNTIF(S), AVERAGEIFS,
 // FILTER, SORT, SORTN, VLOOKUP (persis), XLOOKUP (persis, missing_value), QUERY (bagian kecil, lihat query.ts).
 // Fungsi lain menghasilkan #NAME? seperti Sheets.
 // Referensi lintas sheet (Data!A1, 'Data Konten'!B2:B9), rentang kolom penuh/terbuka (F:F, F2:F), operasi array
@@ -1012,6 +1012,17 @@ export class Calc {
         if (isErr(x)) return x;
         if (isErr(d)) return d;
         return roundTo(x, Math.trunc(d));
+      }
+      case 'ROUNDUP': {
+        // dibulatkan menjauhi nol ke `d` desimal (Sheets: ROUNDUP)
+        const x = this.num(this.ev(args[0], ctx));
+        const d = args[1] ? this.num(this.ev(args[1], ctx)) : 0;
+        if (isErr(x)) return x;
+        if (isErr(d)) return d;
+        const m = 10 ** Math.trunc(d);
+        const y = Math.abs(x) * m;
+        const up = Math.ceil(y - 1e-9) / m;
+        return x < 0 ? -up : up;
       }
       case 'RANK': {
         const v = this.num(this.ev(args[0], ctx));

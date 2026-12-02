@@ -136,6 +136,7 @@ D2 adalah kode induk untuk D2P1 dan D2P2.
 - [x] D1 Master barang: video dirender, `Master` 9:16 ±2:25 ([d1-master-barang.md](d1-master-barang.md))
 - [x] D2P1 Stok masuk/keluar, Part 1 (stok sekarang berapa, SUMIFS): video dirender, `StokP1` 9:16 88 dtk ([d2p1-stok-sekarang.md](d2p1-stok-sekarang.md))
 - [x] D2P2 Stok masuk/keluar, Part 2 (stok minus, kode lama): video dirender, `StokP2` 9:16 ±79 dtk ([d2p2-stok-minus.md](d2p2-stok-minus.md))
+- [ ] **Long 4 (YouTube): Stok gudang otomatis** (D1 → D2 + kapan beli lagi, D4/D6): episode `StokGudang` dibuat (10:07, suara Achird, data khusus episode ini; render 16:9 dari sesi cloud tanpa musik) ([long-4-stok-gudang-otomatis.md](long-4-stok-gudang-otomatis.md))
 
 ## Level 0: Dasar (sudah dibuat)
 

@@ -1,0 +1,226 @@
+{
+  "voice": "Achird",
+  "tempo": 1,
+  "temperature": 1.0,
+  "medium": "a relaxed, to-the-point YouTube tutorial video (about ten minutes)",
+  "style": "casual, warm and playful young Indonesian creator chatting with a friend about a spreadsheet tip; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja); English spreadsheet words said the way an Indonesian creator says them; smiling voice, lively pitch, natural medium pace, short dramatic pauses before reveals",
+  "phases": {
+    "hook": "Confident, direct YouTube tutorial opener: showing off a finished file, crisp and bright, no drama, gets to the point fast; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja); English spreadsheet words said the way an Indonesian creator says them",
+    "master": "Clear, articulate, upbeat Indonesian educator tone; patient and step by step, a little amused when pointing out a hidden mistake; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja); English spreadsheet words said the way an Indonesian creator says them",
+    "catat": "Clear, articulate, practical Indonesian educator tone; steady and helpful, bright emphasis on function names, light concern before the minus number; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja); English spreadsheet words said the way an Indonesian creator says them",
+    "minus": "Detective-like Indonesian educator tone: curious, building suspense while tracing the error, then calm and satisfied on the fix; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja); English spreadsheet words said the way an Indonesian creator says them",
+    "beli": "Warm, clear Indonesian educator tone, explaining a planning idea step by step, confident on the numbers, practical; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja); English spreadsheet words said the way an Indonesian creator says them",
+    "cek": "Storytelling payoff: brisk and satisfied as everything works by itself; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja); English spreadsheet words said the way an Indonesian creator says them",
+    "rangkuman": "Warm, articulate and confident wrap-up; calm, wise and satisfied, clear pauses between points; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja); English spreadsheet words said the way an Indonesian creator says them",
+    "cta": "Warm, energetic and friendly outro of an upbeat Indonesian educator; playful question to the viewer, curious invitation to comment, smiling goodbye; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja); English spreadsheet words said the way an Indonesian creator says them"
+  },
+  "scenes": [
+    {
+      "key": "h1",
+      "phase": "hook",
+      "delivery": "Confident and direct, like proudly showing a finished file. Small beat between each of the three items.",
+      "narration": "Ini file stok gudang yang bakal kamu bikin. Stok semua barang kehitung sendiri dari catatan masuk dan keluar. Yang hampir habis ditandain Beli Lagi, dan masuk daftar belanja. Kode kembar? Ditolak sebelum masuk."
+    },
+    {
+      "key": "h2",
+      "phase": "hook",
+      "delivery": "Quick and inviting, leading into the first topic.",
+      "narration": "Kita mulai dari master barang. Soalnya kalo kodenya salah, semua angka di atasnya ikut salah."
+    },
+    {
+      "key": "b1a",
+      "phase": "master",
+      "narration": "Master barang itu daftar semua barang di gudang: kode, nama, kategori, satuan. Di sini lima puluh enam barang, hasil gabungan tiga file. Coba cari kode PK nol nol satu."
+    },
+    {
+      "key": "b1b",
+      "phase": "master",
+      "delivery": "A little amused, a beat before the reveal about the same code on two items.",
+      "narration": "Muncul gelas cup. Padahal yang dicari tutup cup. Dua barang ternyata pake kode yang sama. Di gudang betulan barangnya ribuan, mata ngga bakal nemu."
+    },
+    {
+      "key": "b1c",
+      "phase": "master",
+      "narration": "Cari pake COUNTIF di kolom Cek. Dia ngitung, kode ini muncul berapa kali. Satu berarti aman, lebih dari satu berarti kembar. Rentangnya dikunci pake dolar, biar ngga geser pas ditarik. Klik dua kali, semua baris kehitung sekali jalan."
+    },
+    {
+      "key": "b1d",
+      "phase": "master",
+      "delivery": "Pleased reveal on the number thirty.",
+      "narration": "Total baris kembar kita hitung juga. Hasilnya sepuluh. Biar langsung kelihatan, warnain merah pake format bersyarat, rumus kustom: kalo lebih dari satu, merah."
+    },
+    {
+      "key": "b1e",
+      "phase": "master",
+      "narration": "Betulinnya juga pake rumus, jangan diketik satu-satu. Kolom Ke berapa ngitung kode itu muncul keberapa kali. Yang muncul kedua kali dapet kode baru: nomor terakhir kategorinya ditambah satu. Salin, tempel sebagai nilai. Kembarnya nol, dan tutup cup sekarang PK nol nol delapan."
+    },
+    {
+      "key": "b1f",
+      "phase": "master",
+      "narration": "Terakhir, cegah dari awal. Data validation, custom formula: kode harus muncul sekali, dan sama kayak versi TRIM-nya, biar spasi di belakang ikut ketolak. Pilih Reject the input."
+    },
+    {
+      "key": "b1g",
+      "phase": "master",
+      "narration": "Ketik PK nol nol delapan lagi, ditolak. Pake spasi, ditolak juga. PK nol nol sembilan, baru masuk."
+    },
+    {
+      "key": "b1h",
+      "phase": "master",
+      "narration": "Dua hal yang sering lolos. Rentang tanpa dolar jadi geser, dan hasilnya salah diem-diem. Sama data tempelan: validasi cuma jaga yang diketik, bukan yang di-paste. Makanya warna merahnya jangan dicopot."
+    },
+    {
+      "key": "b1i",
+      "phase": "master",
+      "delivery": "Curious teaser question, slightly rising.",
+      "narration": "Master udah bersih. Sekarang, gimana nyatet barang masuk sama keluar tanpa bikin file jadi berantakan?"
+    },
+    {
+      "key": "b2a",
+      "phase": "catat",
+      "delivery": "Short, mildly worried boss-question feel, then a dry aside.",
+      "narration": "Bos nanya, gelas cup sisa berapa. Kalo jawabnya harus buka catatan satu-satu, udah telat."
+    },
+    {
+      "key": "b2b",
+      "phase": "catat",
+      "narration": "Triknya, jangan pisahin tab masuk sama tab keluar. Semua gerakan barang dicatat di satu tabel: tanggal, kode, nama, jenis, jumlah, keterangan. Satu baris, satu kejadian."
+    },
+    {
+      "key": "b2c",
+      "phase": "catat",
+      "narration": "Jenisnya dropdown, Masuk atau Keluar. Jadi ngga ada yang ngetik \"masuk\" pake spasi, yang nanti ngga kehitung. Jumlahnya dibatasi, harus angka lebih dari nol."
+    },
+    {
+      "key": "b2d",
+      "phase": "catat",
+      "narration": "Kodenya juga dijaga: harus ada di master. Namanya ngga diketik, ditarik pake XLOOKUP. Kalo kode salah ketik, langsung kelihatan: Kode tidak ada."
+    },
+    {
+      "key": "b2e",
+      "phase": "catat",
+      "narration": "Sekarang tab Stok. Barangnya udah ada lima puluh tujuh. Masuk pake SUMIFS: jumlahin Qty, di baris yang kodenya sama, dan jenisnya Masuk. Keluar, sama, jenisnya Keluar. Stok, masuk dikurang keluar."
+    },
+    {
+      "key": "b2f",
+      "phase": "catat",
+      "narration": "Yang sering bikin error: rentang jumlah sama rentang syaratnya beda panjang. Makanya pake satu kolom penuh, E titik dua E. Satu lagi, jenis harus dari dropdown, bukan ketikan."
+    },
+    {
+      "key": "b2g",
+      "phase": "catat",
+      "narration": "Tarik ke bawah. Gelas cup: masuk tiga ratus empat puluh, keluar seratus lima puluh delapan, sisa seratus delapan puluh dua."
+    },
+    {
+      "key": "b2h",
+      "phase": "catat",
+      "narration": "Cabang Bandung ambil dua puluh. Catat satu baris, Keluar. Stok langsung turun jadi seratus enam puluh dua. Ngga ada yang dihitung ulang."
+    },
+    {
+      "key": "b2i",
+      "phase": "catat",
+      "delivery": "Suspenseful, a beat before the minus number, then curious.",
+      "narration": "Tapi lihat tutup cup di bawahnya: minus enam puluh empat. Barang kok bisa minus? Kita lacak."
+    },
+    {
+      "key": "b3a",
+      "phase": "minus",
+      "narration": "Rumus SUMIFS-nya bener, jadi yang salah datanya. Satu baris di antara seratus tujuh puluh lebih. Pertama, pasang alarm: format bersyarat, rumus kustom, stok di bawah nol, merah."
+    },
+    {
+      "key": "b3b",
+      "phase": "minus",
+      "narration": "Tutup cup: masuknya cuma enam puluh, itu pun dari opname. Keluarnya seratus dua puluh empat. Berarti ada barang masuk yang nyasar."
+    },
+    {
+      "key": "b3c",
+      "phase": "minus",
+      "narration": "Di Transaksi, saring kolom keterangan yang ada kata tutup. Ketemu surat jalan tutup cup, tanggal tiga Desember, seratus pak. Tapi kolom namanya gelas cup. Kodenya masih kode lama, PK nol nol satu."
+    },
+    {
+      "key": "b3d",
+      "phase": "minus",
+      "delivery": "Satisfied fix, clear on the numbers.",
+      "narration": "Kode tutup cup udah pindah waktu master dibetulin, tapi yang nyatet masih hafal kode lama. Ganti jadi PK nol nol delapan. Merahnya hilang. Tutup cup tiga puluh enam, dan gelas cup ternyata cuma enam puluh dua."
+    },
+    {
+      "key": "b3e",
+      "phase": "minus",
+      "narration": "Perhatiin, yang dibetulin itu catatannya, bukan tab Stok. Kalo angkanya kamu ketik langsung di Stok, rumusnya ketimpa, dan bulan depan salah lagi. Dan tiap input, lirik kolom Nama. Nama ngga cocok, berarti kodenya salah."
+    },
+    {
+      "key": "b3f",
+      "phase": "minus",
+      "delivery": "Curious teaser question, slightly rising.",
+      "narration": "Stok udah bener. Sekarang pertanyaan admin gudang yang paling penting: kapan harus beli lagi?"
+    },
+    {
+      "key": "b4a",
+      "phase": "beli",
+      "narration": "Stok sisa enam puluh dua itu aman atau ngga? Tergantung dipake berapa sehari. Jadi kita butuh tiga angka: pemakaian per hari, sisa berapa hari, dan titik pesan ulang."
+    },
+    {
+      "key": "b4b",
+      "phase": "beli",
+      "narration": "Pemakaian per hari: total keluar dibagi jumlah hari yang udah lewat. Jumlah harinya dihitung dari tanggal di Transaksi, jadi tiap ada data baru, ikut nambah sendiri. Gelas cup, sebelas koma sembilan per hari."
+    },
+    {
+      "key": "b4c",
+      "phase": "beli",
+      "narration": "Sisa hari: stok dibagi pemakaian. Gelas cup lima koma dua hari. Tutup cup empat koma empat."
+    },
+    {
+      "key": "b4d",
+      "phase": "beli",
+      "narration": "Tapi barang dipesan hari ini, nyampenya ngga hari ini. Tiap kategori punya lead time, waktu tunggu dari supplier. Kemasan tujuh hari. Kita catat di tab Kategori."
+    },
+    {
+      "key": "b4e",
+      "phase": "beli",
+      "narration": "Titik pesan ulang: pemakaian sehari dikali lead time, dibulatin ke atas. Ngambil lead time-nya pake XLOOKUP dari dua huruf pertama kode. Gelas cup delapan puluh empat. Stoknya enam puluh dua, udah di bawah itu, berarti harus pesan."
+    },
+    {
+      "key": "b4f",
+      "phase": "beli",
+      "narration": "Statusnya pake IF. Stok minus, Cek data. Stok sama atau di bawah titik pesan, Beli Lagi. Selain itu, Aman. Kasih warna pastel biar kelihatan dari jauh."
+    },
+    {
+      "key": "b4g",
+      "phase": "beli",
+      "narration": "Terakhir, tab Belanja. FILTER ngambil baris yang statusnya Beli Lagi, SORT ngurutin dari yang paling cepet habis. Ngga ada yang disalin manual, dan daftarnya hidup."
+    },
+    {
+      "key": "b4h",
+      "phase": "beli",
+      "narration": "Satu catatan: angka ini perkiraan dari pemakaian dua minggu, jadi barang musiman bisa melenceng. Boleh ditambah stok pengaman, misalnya dua hari."
+    },
+    {
+      "key": "c1",
+      "phase": "cek",
+      "delivery": "Bright, proud, like proving it works.",
+      "narration": "Sekarang buktiin. Tanggal enam belas Desember, surat jalan dateng: dua ratus gelas cup, seratus lima puluh tutup cup. Catat dua baris Masuk."
+    },
+    {
+      "key": "c2",
+      "phase": "cek",
+      "narration": "Dua-duanya Aman, dan hilang dari daftar belanja. Pemakaian per hari ikut nyesuaikan, soalnya jumlah harinya nambah jadi enam belas."
+    },
+    {
+      "key": "c3",
+      "phase": "cek",
+      "narration": "Kasir salah ketik kode, PK sembilan sembilan sembilan. Ditolak, kode itu ngga ada di master. Kode kembar juga tetep ditolak."
+    },
+    {
+      "key": "r1",
+      "phase": "rangkuman",
+      "delivery": "Calm wise recap, clear pause between the four points.",
+      "narration": "Rangkumannya. Satu, kode harus unik: COUNTIF, merah, tolak. Dua, semua gerakan di satu tabel, stok dari SUMIFS. Tiga, stok minus itu alarm: betulin catatannya, bukan hasilnya. Empat, pemakaian per hari sama lead time ngasih tau kapan beli lagi."
+    },
+    {
+      "key": "r2",
+      "phase": "cta",
+      "delivery": "Warm friendly question to the viewer, smiling goodbye.",
+      "narration": "Barang apa di gudangmu yang paling sering salah catat? Tulis di komentar. Video berikutnya, kartu stok per barang sama bikin PO otomatis, ada di layar."
+    }
+  ]
+}

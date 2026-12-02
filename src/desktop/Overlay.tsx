@@ -13,6 +13,7 @@ import {Jalur, TeksBA} from './Teks';
 import {AiDim, AiGrid, AiSens, AiSteps, AiSum, AiUlang} from './PilihAlat';
 import {HaluBrief, HaluCard} from './Halu';
 import {Meme} from './Meme';
+import {TmBoard, TmCta} from './TopModel';
 import {QueryCard} from './QueryCard';
 import {Lotties} from './Lotties';
 import {Titles} from './TitleStyles';
@@ -352,6 +353,8 @@ export const Overlay = () => {
       {active(evs, 'aisens', f).map((e, i) => <AiSens key={`as${i}`} e={e} f={f} />)}
       {active(evs, 'aisteps', f).map((e, i) => <AiSteps key={`ax${i}`} e={e} f={f} />)}
       {active(evs, 'aisum', f).map((e, i) => <AiSum key={`am${i}`} e={e} f={f} />)}
+      {active(evs, 'tmboard', f).map((e, i) => <TmBoard key={`tb2${i}`} e={e} f={f} />)}
+      {active(evs, 'tmcta', f).map((e, i) => <TmCta key={`tc${i}`} e={e} f={f} />)}
       {active(evs, 'halucard', f).map((e, i) => <HaluCard key={`hc2${i}`} e={e} f={f} />)}
       {active(evs, 'halubrief', f).map((e, i) => <HaluBrief key={`hb${i}`} e={e} f={f} />)}
       {/* wajah di bawah Lottie: aksen Lottie boleh menempel di tepi lingkaran wajah */}

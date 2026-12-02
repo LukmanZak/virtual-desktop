@@ -1,0 +1,53 @@
+{
+  "voice": "Rasalgethi",
+  "tempo": 1,
+  "temperature": 1.0,
+  "style": "energetic, warm young Indonesian creator counting down a ranking to a friend; relaxed everyday Jakarta-style Indonesian, smiling voice, lively pitch, a clear beat after each rank so the screen can react",
+  "scenes": [
+    {
+      "key": "hook",
+      "delivery": "Curious and teasing. Say 'BenchLM' as 'bens-el-em'. A small knowing pause before 'Nomor satunya mungkin bukan yang kamu kira.'",
+      "narration": "Desember dua ribu dua puluh enam. Ini sepuluh model AI paling jago saat ini, menurut papan peringkat BenchLM. Nomor satunya mungkin bukan yang kamu kira."
+    },
+    {
+      "key": "r10",
+      "delivery": "Countdown rhythm: say each rank number, a tiny beat, then the model name clearly and slowly. Say 'GPT' as 'ji-pi-ti', 'Argon' as 'ar-gon', 'Terra' as 'te-ra', 'Sol' as 'sol'. Brief pause after each model.",
+      "narration": "Sepuluh: Gemini empat Argon. Sembilan: GPT enam titik satu Terra. Delapan: GPT enam titik satu Sol."
+    },
+    {
+      "key": "r7",
+      "delivery": "Same countdown rhythm, a bit more excited. Say 'Opus' as 'o-pus', 'GPT' as 'ji-pi-ti'.",
+      "narration": "Tujuh: Claude Opus lima titik lima. Enam: GPT enam titik dua Sol."
+    },
+    {
+      "key": "r5",
+      "delivery": "Rising energy. Say 'GPT' as 'ji-pi-ti', 'Astra' as 'as-tra', 'Carbon' as 'kar-bon'.",
+      "narration": "Lima: GPT enam Astra. Empat: Gemini empat Carbon."
+    },
+    {
+      "key": "r3",
+      "delivery": "Slow down, build tension. Say 'Neon' as 'ni-on'.",
+      "narration": "Tiga: Gemini empat Neon."
+    },
+    {
+      "key": "r2",
+      "delivery": "Even more tension, a small drawn-out 'Dua'. Say 'GPT' as 'ji-pi-ti', 'Astra' as 'as-tra'.",
+      "narration": "Dua: GPT enam titik dua Astra."
+    },
+    {
+      "key": "r1",
+      "delivery": "Big reveal, loud and delighted, a clear dramatic beat before 'Claude Fable'. Say 'Fable' as 'fei-bel'. The score is said proudly.",
+      "narration": "Dan nomor satu: Claude Fable lima titik dua. Skornya sembilan puluh tiga koma dua."
+    },
+    {
+      "key": "jujur",
+      "delivery": "Calmer and honest, like a friendly disclaimer. Slower pace, no hype.",
+      "narration": "Tapi ini cuma satu papan, per akhir November. Papan lain bisa beda urutan, dan yang paling cocok tergantung kerjaanmu."
+    },
+    {
+      "key": "cta",
+      "delivery": "Warm and quick. Say 'Next' and 'Follow' in English the way an Indonesian creator does; cheerful 'Follow, ya!'. Say 'AI' as 'ei-ai'.",
+      "narration": "Kirim ke temenmu yang bilang semua AI itu sama aja. Next: cara milih alat buat kerjaanmu. Follow, ya!"
+    }
+  ]
+}

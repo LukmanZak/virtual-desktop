@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Storyboard Top 10 Model AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face { font-family: 'Inter'; src: url('../../../public/fonts/inter-var.woff2') format('woff2'); font-weight: 100 900; }
+:root {
+  --ink: #2f2a45;
+  --lav: #d9d2fa; --peach: #ffd3bf; --mint: #c8efdc; --butter: #ffe9a8; --sky: #cfe6ff;
+  --lav-d: #7a5fd3; --cream: #fff8ef;
+  --oa: #ffd3bf; --gg: #ffe9a8; --an: #cfe6ff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Inter', system-ui, sans-serif; color: var(--ink); background: #ece8f5; }
+
+.f { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--cream); }
+.wall { position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 70% at 12% 95%, #ff8a5c 0%, rgba(255,138,92,0) 60%),
+    radial-gradient(ellipse 55% 65% at 88% 8%, #6f63ff 0%, rgba(111,99,255,0) 62%),
+    radial-gradient(ellipse 45% 50% at 58% 70%, #ff4fa3 0%, rgba(255,79,163,0) 60%),
+    radial-gradient(ellipse 40% 45% at 30% 20%, #35c9d8 0%, rgba(53,201,216,0) 60%),
+    linear-gradient(135deg, #1a2766 0%, #2b1757 55%, #4a1b5d 100%); }
+.dim { position: absolute; inset: 0; background: rgba(20,12,48,.55); backdrop-filter: blur(6px); z-index: 15; }
+
+/* judul layar: Label pastel */
+.ttl { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 18px; z-index: 40; }
+.ttl div { color: var(--ink); font-weight: 900; letter-spacing: -2.5px; line-height: 1.05; padding: 14px 34px 20px; border-radius: 30px; box-shadow: 0 18px 40px rgba(47,42,69,.28); white-space: nowrap; }
+
+/* subtitle kapsul gelap */
+.sub { position: absolute; left: 0; right: 0; top: 1488px; display: flex; justify-content: center; z-index: 50; }
+.sub > div { background: rgba(38,28,74,.9); border-radius: 40px; padding: 18px 38px; font-weight: 800; font-size: 56px; letter-spacing: -.5px; white-space: nowrap; box-shadow: 0 12px 34px rgba(30,20,70,.35); }
+.sub span { display: inline-block; margin-right: .34em; color: #fff; opacity: .55; }
+.sub span:last-child { margin-right: 0; }
+.sub span.done { opacity: 1; }
+.sub span.now { color: #ffd666; opacity: 1; transform: scale(1.09); }
+
+/* jendela papan peringkat (Chrome tiruan) */
+.win { position: absolute; left: 40px; right: 40px; top: 440px; height: 1010px; border-radius: 34px; overflow: hidden; z-index: 10;
+  background: rgba(255,255,255,.94); box-shadow: 0 40px 100px rgba(10,5,40,.55), 0 0 0 1px rgba(255,255,255,.5); }
+.bar { height: 62px; background: #e9e5f3; display: flex; align-items: center; padding: 0 22px; gap: 12px; }
+.bar i { width: 18px; height: 18px; border-radius: 50%; display: block; }
+.bar .url { margin-left: 18px; flex: 1; height: 38px; border-radius: 19px; background: #fff; color: #7b7596; font-weight: 600; font-size: 22px; display: flex; align-items: center; padding: 0 18px; }
+.board { position: absolute; top: 62px; left: 0; right: 0; bottom: 0; padding: 14px 22px 0; background: linear-gradient(180deg, #fbf9ff 0%, #f3effc 100%); }
+
+.row { position: relative; height: 78px; margin-bottom: 6px; border-radius: 26px; display: flex; align-items: center; padding: 0 22px 0 16px; gap: 18px; }
+.row.empty { border: 3px dashed #cfc7ea; background: rgba(217,210,250,.18); }
+.row.empty .no { color: #b7acdf; }
+.row.empty .q { margin-left: auto; font-size: 44px; font-weight: 900; color: #c9bfec; letter-spacing: 6px; }
+.row.full { box-shadow: 0 10px 24px rgba(47,42,69,.12); }
+.row.oa { background: linear-gradient(90deg, #ffe0d0, #fff0e8); }
+.row.gg { background: linear-gradient(90deg, #ffefb8, #fff7dc); }
+.row.an { background: linear-gradient(90deg, #d8ebff, #eef6ff); }
+.row.focus { transform: scale(1.03); box-shadow: 0 0 0 5px #7a5fd3, 0 22px 44px rgba(122,95,211,.4); z-index: 3; }
+.row.faded { opacity: .45; }
+.no { width: 76px; text-align: center; font-weight: 900; font-size: 46px; letter-spacing: -3px; }
+.ic { width: 58px; height: 58px; border-radius: 15px; flex: none; object-fit: cover; box-shadow: 0 5px 12px rgba(47,42,69,.22); background: #fff; }
+.nm { font-weight: 900; font-size: 37px; letter-spacing: -1.5px; line-height: 1; white-space: nowrap; }
+.vd { margin-top: 4px; font-weight: 700; font-size: 20px; opacity: .6; letter-spacing: 0; }
+.sc { margin-left: auto; text-align: right; }
+.sc b { font-size: 36px; font-weight: 900; letter-spacing: -1.5px; }
+.sc .tr { margin-top: 4px; width: 150px; height: 9px; border-radius: 6px; background: rgba(47,42,69,.12); overflow: hidden; margin-left: auto; }
+.sc .tr i { display: block; height: 100%; border-radius: 6px; background: var(--ink); opacity: .65; }
+.sc.hide { visibility: hidden; }
+
+/* juara satu */
+.row.champ { height: 128px; margin-bottom: 10px; background: linear-gradient(100deg, #cdbcff 0%, #e6dcff 55%, #fff1c9 100%); box-shadow: 0 0 0 6px #7a5fd3, 0 0 70px rgba(122,95,211,.55); gap: 22px; }
+.row.champ .no { font-size: 88px; width: 110px; color: #5b3fc4; }
+.row.champ .ic { width: 88px; height: 88px; border-radius: 26px; }
+.row.champ .nm { font-size: 52px; }
+.row.champ .vd { font-size: 26px; }
+.row.champ .sc b { font-size: 58px; }
+.row.champ .sc .tr { width: 220px; height: 14px; }
+.row.champ .sc .tr i { background: #5b3fc4; opacity: 1; }
+.crown { position: absolute; left: 22px; top: -34px; font-size: 56px; transform: rotate(-14deg); filter: drop-shadow(0 6px 8px rgba(0,0,0,.25)); }
+.spark { position: absolute; font-size: 44px; z-index: 5; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+
+/* nomor 1 menunggu */
+.row.wait { height: 128px; margin-bottom: 10px; border: 4px dashed #a893ee; background: rgba(217,210,250,.35); justify-content: center; box-shadow: 0 0 40px rgba(122,95,211,.35); }
+.row.wait .no { font-size: 84px; color: #a893ee; width: 110px; }
+.row.wait .q { font-size: 72px; font-weight: 900; color: #a893ee; letter-spacing: 12px; margin-left: auto; }
+
+/* sumber */
+.src { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-weight: 800; font-size: 24px; color: #8a82ab; }
+
+/* kartu CTA */
+.card { position: absolute; left: 130px; right: 130px; height: 360px; border-radius: 60px; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; box-shadow: 0 30px 70px rgba(10,5,40,.5); font-weight: 900; color: var(--ink); }
+.bub { width: 190px; height: 110px; border-radius: 40px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 56px; box-shadow: 0 10px 20px rgba(47,42,69,.2); }
+
+/* ---------- halaman ikhtisar ---------- */
+.ov { padding: 56px 64px 80px; max-width: 1500px; margin: 0 auto; }
+.ov h1 { margin: 0 0 10px; font-size: 46px; font-weight: 900; letter-spacing: -1.5px; }
+.ov .lead { max-width: 1100px; font-size: 21px; line-height: 1.5; margin: 0 0 34px; color: #4a4466; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 30px; }
+.item { background: #fff; border-radius: 26px; padding: 20px; box-shadow: 0 10px 30px rgba(47,42,69,.12); }
+.thumb { width: 100%; aspect-ratio: 1080 / 1920; position: relative; overflow: hidden; border-radius: 18px; background: #000; }
+.thumb .f { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.meta { margin-top: 14px; font-size: 18px; line-height: 1.4; }
+.meta .t { color: #8a82ab; font-weight: 700; margin-left: 6px; }
+.meta .vo { margin-top: 6px; color: #4a4466; font-size: 16px; }
+.note { margin-top: 34px; font-size: 15px; color: #6f6890; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// ---- data papan (sama dengan tabel di naskah/top-10-model-ai.md) ----
+const V = { oa: 'OpenAI', gg: 'Google', an: 'Anthropic' };
+const IC = { oa: 'ikon/openai.png', gg: 'ikon/gemini.png', an: 'ikon/claude.png' };
+const M = [ // peringkat 1..10
+  [1, 'Claude Fable 5.2', 'an', 93.2],
+  [2, 'GPT-6.2 Astra', 'oa', 91.7],
+  [3, 'Gemini 4 Neon', 'gg', 91.2],
+  [4, 'Gemini 4 Carbon', 'gg', 88.6],
+  [5, 'GPT-6 Astra', 'oa', 83.7],
+  [6, 'GPT-6.2 Sol', 'oa', 82.7],
+  [7, 'Claude Opus 5.5', 'an', 82.6],
+  [8, 'GPT-6.1 Sol', 'oa', 81.1],
+  [9, 'GPT-6.1 Terra', 'oa', 80.8],
+  [10, 'Gemini 4 Argon', 'gg', 79],
+];
+const pct = s => Math.round(Math.max(8, Math.min(100, (s - 70) / (95 - 70) * 100)));
+const fmt = s => String(s).replace('.', ',');
+
+// opsi: from = peringkat terkecil yang sudah terisi (10 = hanya nomor 10), focus = daftar peringkat disorot,
+//       scores = peringkat yang menampilkan skor, wait1 = baris 1 berdenyut "?"
+function board({ from = 11, focus = [], scores = [], wait1 = false, fade = false, extra = '' }) {
+  const rows = M.map(([r, name, v, s]) => {
+    const filled = r >= from;
+    if (r === 1 && !filled && wait1) return `<div class="row wait"><div class="no">1</div><div class="q">???</div></div>`;
+    if (!filled) return `<div class="row empty"><div class="no">${r}</div><div class="q">?</div></div>`;
+    if (r === 1) return `<div class="row champ full an"><span class="crown">👑</span><div class="no">1</div><img class="ic" src="${IC[v]}"><div><div class="nm">${name}</div><div class="vd">${V[v]}</div></div><div class="sc"><b>${fmt(s)}</b><div class="tr"><i style="width:${pct(s)}%"></i></div></div></div>`;
+    const f = focus.includes(r), faded = fade && !f;
+    const showS = scores.includes(r) || f;
+    return `<div class="row full ${v} ${f ? 'focus' : ''} ${faded ? 'faded' : ''}"><div class="no">${r}</div><img class="ic" src="${IC[v]}"><div><div class="nm">${name}</div><div class="vd">${V[v]}</div></div><div class="sc ${showS ? '' : 'hide'}"><b>${fmt(s)}</b><div class="tr"><i style="width:${pct(s)}%"></i></div></div></div>`;
+  }).join('');
+  // urutan tampil: 1 di atas ... 10 di bawah
+  const order = M.map(([r]) => r);
+  const html = rows;
+  return `<div class="win"><div class="bar"><i style="background:#ff6159"></i><i style="background:#ffbd2e"></i><i style="background:#28c941"></i><div class="url">benchlm.ai/best/overall<span style="margin-left:auto;opacity:.7">diperbarui 27 Nov 2026</span></div></div>
+    <div class="board">${html}</div>${extra}</div>`;
+}
+const ttl = (txt, top, bg = 'var(--lav)', size = 96) => `<div class="ttl" style="top:${top}px"><div style="background:${bg};font-size:${size}px">${txt}</div></div>`;
+const sub = (words, now) => `<div class="sub"><div>${words.map((w, i) => `<span class="${i < now ? 'done' : i === now ? 'now' : ''}">${w}</span>`).join('')}</div></div>`;
+const wall = `<div class="wall"></div>`;
+
+const FRAMES = [
+  // 1 HOOK
+  () => wall + ttl('Top 10 model AI', 236, 'var(--lav)', 104) + board({}) +
+    sub('Ini sepuluh model AI paling jago'.split(' '), 4),
+  // 2 hitung mundur 10-8
+  () => wall + ttl('10 → 8', 236, 'var(--butter)', 120) + board({ from: 8, focus: [10, 9, 8] }) +
+    sub('Sepuluh: Gemini 4 Argon'.split(' '), 4),
+  // 3 7-6
+  () => wall + ttl('7 dan 6', 236, 'var(--sky)', 120) + board({ from: 6, focus: [7, 6], fade: true, scores: [] }) +
+    sub('Tujuh: Claude Opus 5.5'.split(' '), 4),
+  // 4 5-4
+  () => wall + ttl('5 dan 4', 236, 'var(--peach)', 120) + board({ from: 4, focus: [5, 4], fade: true }) +
+    sub('Empat: Gemini 4 Carbon'.split(' '), 3),
+  // 5 nomor 3
+  () => wall + `<div class="dim" style="opacity:.0"></div>` + ttl('Nomor 3', 236, 'var(--butter)', 136) + board({ from: 3, focus: [3], fade: true }) +
+    sub('Tiga: Gemini 4 Neon'.split(' '), 3),
+  // 6 nomor 2, baris 1 menunggu
+  () => wall + ttl('Nomor 2', 236, 'var(--peach)', 136) + board({ from: 2, focus: [2], fade: true, wait1: true }) +
+    sub('Dua: GPT-6.2 Astra'.split(' '), 4),
+  // 7 juara
+  () => wall + ttl('Nomor 1 🏆', 236, 'var(--lav)', 150) + board({ from: 1, fade: true, extra: '<div class="spark" style="right:40px;top:230px;font-size:60px">✨</div>' }) +
+    sub('Nomor satu: Claude Fable 5.2'.split(' '), 5),
+  // 8 jujur: papan mengecil, judul bawah
+  () => wall + `<div style="position:absolute;inset:0;transform:scale(.78) translateY(-222px);transform-origin:50% 0">${board({ from: 1, scores: [1] })}</div>` +
+    ttl('Satu papan, bukan hukum', 1330, 'var(--mint)', 68) +
+    sub('Papan lain bisa beda urutan'.split(' '), 4),
+  // 9 CTA
+  () => wall + `<div class="dim"></div>` +
+    `<div class="card" style="top:330px;background:linear-gradient(135deg,#ffd3bf,#ffe9a8)"><div style="display:flex;gap:-10px"><div class="bub">🤖</div><div class="bub" style="margin-left:-20px;background:#cfe6ff">🤖</div></div><div style="font-size:76px;letter-spacing:-3px">Kirim ke temenmu</div></div>` +
+    `<div class="card" style="top:800px;height:300px;background:linear-gradient(135deg,#d9d2fa,#cfe6ff)"><div style="font-size:60px;opacity:.6">Next</div><div style="font-size:72px;letter-spacing:-3px;text-align:center;line-height:1.05">Milih alat<br>sesuai kerjaan</div></div>` +
+    ttl('Follow, ya!', 1180, 'var(--lav)', 104) +
+    sub('Next: milih alat sesuai kerjaan'.split(' '), 1),
+];
+
+// [tahap, waktu, VO]
+const SCENES = [
+  ['HOOK', '0:00–0:09', 'Desember dua ribu dua puluh enam. Ini sepuluh model AI paling jago saat ini, menurut papan peringkat BenchLM. Nomor satunya mungkin bukan yang kamu kira.'],
+  ['HITUNG MUNDUR', '0:09–0:24', 'Sepuluh: Gemini empat Argon. Sembilan: GPT enam titik satu Terra. Delapan: GPT enam titik satu Sol. (meme Kazoo setelahnya)'],
+  ['HITUNG MUNDUR', '0:24–0:32', 'Tujuh: Claude Opus lima titik lima. Enam: GPT enam titik dua Sol.'],
+  ['HITUNG MUNDUR', '0:32–0:40', 'Lima: GPT enam Astra. Empat: Gemini empat Carbon.'],
+  ['HITUNG MUNDUR', '0:40–0:46', 'Tiga: Gemini empat Neon.'],
+  ['HITUNG MUNDUR', '0:46–0:52', 'Dua: GPT enam titik dua Astra. (baris nomor satu berdenyut kosong)'],
+  ['JUARA', '0:52–1:02', 'Dan nomor satu: Claude Fable lima titik dua. Skornya sembilan puluh tiga koma dua. (meme Azonto setelahnya)'],
+  ['JUJUR', '1:02–1:12', 'Tapi ini cuma satu papan, per akhir November. Papan lain bisa beda urutan, dan yang paling cocok tergantung kerjaanmu.'],
+  ['CTA', '1:12–1:20', 'Kirim ke temenmu yang bilang semua AI itu sama aja. Next: cara milih alat buat kerjaanmu. Follow, ya!'],
+];
+
+const q = new URLSearchParams(location.search);
+const root = document.getElementById('root');
+const only = q.get('f');
+if (only) {
+  document.body.style.background = '#000';
+  root.innerHTML = `<div class="f">${FRAMES[+only - 1]()}</div>`;
+} else {
+  root.innerHTML = `<div class="ov">
+    <h1>Storyboard: “Top 10 model AI saat ini (Desember 2026)”</h1>
+    <p class="lead">Sembilan adegan, portrait 9:16 (1080×1920), ±1:20. Papan peringkat terisi dari nomor 10 ke 1; warna baris menurut vendor (OpenAI peach, Google butter, Anthropic sky); nomor 1 mendapat sorotan lavender. Ikon adalah <b>ikon resmi</b> OpenAI, Claude, dan Gemini (merek dagang pemiliknya, diunduh dari situs vendor). Urutan dan skor dikutip dari BenchLM (27 Nov 2026), <b>bukan uji sendiri</b>. Ini sketsa komposisi, bukan render Remotion: gerak, jeda, dan posisi kamera ditentukan saat produksi. Meme (layar hitam) tidak digambar di sini.</p>
+    <div class="grid">${FRAMES.map((fn, i) => `
+      <div class="item"><div class="thumb"><div class="f" id="th${i}">${fn()}</div></div>
+      <div class="meta"><b>Adegan ${i + 1} · ${SCENES[i][0]}</b> <span class="t">${SCENES[i][1]}</span><div class="vo">${SCENES[i][2]}</div></div></div>`).join('')}
+    </div>
+    <div class="note">Naskah: naskah/top-10-model-ai.md · Frame penuh: index.html?f=1 sampai ?f=9</div>
+  </div>`;
+  const fit = () => document.querySelectorAll('.thumb').forEach(t => { t.firstElementChild.style.transform = `scale(${t.clientWidth / 1080})`; });
+  fit(); addEventListener('resize', fit);
+}
+</script>
+</body>
+</html>

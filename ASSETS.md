@@ -37,6 +37,19 @@ Atas permintaan pemilik proyek (30 Nov 2026: "boleh download icon yg asli"), sto
 
 Tidak dipakai: ikon Codex dan Atlas. Satu-satunya berkas untuk Codex yang ditemukan adalah favicon situs OpenAI Developers (48×48), bukan ikon Codex, dan halaman Atlas memakai ikon ChatGPT, jadi keduanya dilewati supaya tidak salah label. Alamat sumber bisa berubah; hasil unduhan sudah diperiksa berupa PNG sah (tanda tangan berkas dan ukuran) dan dilihat satu per satu.
 
+## Ikon vendor (storyboard Top 10 model AI, merek dagang pemiliknya)
+
+Atas permintaan pemilik proyek (2 Des 2026: "boleh download yg resmi"), storyboard `naskah/storyboard/top-10-model-ai/` memakai ikon resmi tiga vendor. Berkas PNG diunduh 2 Des 2026 langsung dari situs vendor ke `naskah/storyboard/top-10-model-ai/ikon/` (belum ke `public/logos/`). Dipakai sebagai penanda vendor di papan peringkat, bukan tanda kerja sama atau rekomendasi. Cek ketentuan merek bila dipakai untuk iklan berbayar.
+
+| Berkas | Dipakai untuk | Ukuran | Alamat sumber |
+|---|---|---|---|
+| `openai.png` | model GPT (OpenAI) | 180×180 | https://openai.com/apple-touch-icon.png |
+| `claude.png` | model Claude (Anthropic) | 180×180 | https://claude.ai/apple-touch-icon.png |
+| `gemini.png` | model Gemini (Google) | 512×512 | https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png |
+| `chatgpt.png` | tidak dipakai di papan (salinan cadangan) | 180×180 | https://chatgpt.com/cdn/assets/favicon-180x180.9e0103ce69.png |
+
+`openai.png` juga disalin ke `public/logos/ai/openai.png` (2 Des 2026) untuk episode Topmodel; claude dan gemini sudah ada di sana. Percobaan `https://www.anthropic.com/apple-touch-icon.png` mengembalikan 404, jadi ikon Claude dipakai untuk Anthropic. Ketiga PNG sudah dilihat langsung dan sah.
+
 ## Font (lokal, lisensi OFL)
 
 Disalin dari paket npm `@fontsource` ke `public/fonts/`: Inter (variabel), Roboto 400/500/700, JetBrains Mono 400/500/700. Font macOS (San Francisco) tidak tersedia, jadi menu bar dan jendela native memakai Inter. Roboto dipakai untuk tampilan Google, JetBrains Mono untuk editor kode.

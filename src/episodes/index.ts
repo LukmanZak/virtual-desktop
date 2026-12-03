@@ -20,6 +20,7 @@ import {stokP1} from './stokp1/script';
 import {stokP2} from './stokp2/script';
 import {belanjaBulanan} from './belanjabulanan/script';
 import {stokGudang} from './stokgudang/script';
+import {kalenderGeser} from './kalendergeser/script';
 
 /** Daftar episode. Episode baru: buat folder src/episodes/<nama>/script.ts lalu tambahkan di sini. */
 export const EPISODES: {slug: string; ep: Episode}[] = [
@@ -44,4 +45,5 @@ export const EPISODES: {slug: string; ep: Episode}[] = [
   {slug: 'StokP2', ep: stokP2},
   {slug: 'BelanjaBulanan', ep: belanjaBulanan},
   {slug: 'StokGudang', ep: stokGudang},
+  {slug: 'KalenderGeser', ep: kalenderGeser},
 ];

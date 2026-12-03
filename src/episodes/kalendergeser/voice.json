@@ -1,0 +1,77 @@
+{
+ "voice": "Achird",
+ "tempo": 1,
+ "temperature": 1.0,
+ "style": "casual, warm and playful young Indonesian creator chatting with a friend about a spreadsheet tip; relaxed everyday Jakarta-style Indonesian (kayanya, kalo, ngga, aja), smiling voice, lively pitch, natural medium pace, short dramatic pauses before reveals",
+ "phases": {
+  "hook": "quick, confident and a little triumphant, like announcing a neat trick",
+  "situasi": "relaxed everyday storytelling, smiling, medium pace",
+  "kode": "calm, clear and patient, slightly slower, like explaining step by step to a friend",
+  "hasil": "pleased and rising, a proud 'see, it worked' feeling",
+  "otomatis": "lightly excited, upbeat, a bit faster",
+  "catatan": "matter-of-fact, clear, honest and friendly",
+  "cta": "warm, friendly, inviting a reply"
+ },
+ "scenes": [
+  {
+   "key": "h1",
+   "phase": "hook",
+   "delivery": "Quick and confident. Slight lift on 'berubah?' then a satisfied 'ngga dobel'.",
+   "narration": "Jadwal berubah? Agendanya geser sendiri, ngga dobel."
+  },
+  {
+   "key": "s1",
+   "phase": "situasi",
+   "delivery": "Relaxed storytelling, small beat before 'pindah'.",
+   "narration": "Kemarin seratus agenda udah masuk kalender. Sekarang tiga kelas, mulai Jumat lima belas Januari, pindah jadi jam delapan malam."
+  },
+  {
+   "key": "s2",
+   "phase": "situasi",
+   "delivery": "Like sharing a secret trick. Say 'ID' as 'ai-di', and 'KTP' as 'ka-te-pe'.",
+   "narration": "Triknya, tiap agenda disimpan ID-nya di kolom G. ID itu kayak KTP-nya agenda, jadi kodenya bisa nemuin agenda yang sama."
+  },
+  {
+   "key": "s3",
+   "phase": "situasi",
+   "delivery": "Short and snappy, simple.",
+   "narration": "Ubah jam di tabel. Tiga baris, dari jam tujuh jadi jam delapan."
+  },
+  {
+   "key": "s4",
+   "phase": "kode",
+   "delivery": "Calm and clear. Say 'ID' as 'ai-di'. Slight emphasis on 'bukan bikin baru'.",
+   "narration": "Kodenya ngambil agenda lewat ID, terus bandingin jamnya. Kalo beda, set time. Bukan bikin baru, makanya ngga dobel."
+  },
+  {
+   "key": "s5",
+   "phase": "situasi",
+   "delivery": "Brisk, doing-it-live feeling.",
+   "narration": "Klik menu Jadwal, Perbarui agenda. Tiga agenda diperbarui."
+  },
+  {
+   "key": "s6",
+   "phase": "hasil",
+   "delivery": "Pleased, rising on 'pindah ke jam delapan malam', proud on 'tetap seratus'.",
+   "narration": "Buka Calendar. Agenda Jumat itu pindah ke jam delapan malam, dan jumlahnya tetap seratus."
+  },
+  {
+   "key": "s7",
+   "phase": "otomatis",
+   "delivery": "Upbeat, a playful question for 'Mau otomatis?'.",
+   "narration": "Mau otomatis? Pasang trigger saat sheet diedit. Ubah satu jam di tabel, agendanya geser sendiri."
+  },
+  {
+   "key": "s8",
+   "phase": "catatan",
+   "delivery": "Honest and matter-of-fact, tiny pause after 'Catatan'.",
+   "narration": "Catatan, trigger cuma jalan buat edit manual. Dan agenda yang kamu hapus di kalender ngga muncul lagi sendiri."
+  },
+  {
+   "key": "c1",
+   "phase": "cta",
+   "delivery": "Warm and curious, inviting.",
+   "narration": "Jadwal apa di tabelmu yang sering berubah? Tulis di komentar."
+  }
+ ]
+}

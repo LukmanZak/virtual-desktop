@@ -15,6 +15,7 @@ Atas pilihan pemilik proyek (25 Nov 2026), video memakai **logo resmi**. Berkas 
 | `gmail.svg` | File:Gmail_icon_(2020).svg (diunduh 25 Nov 2026 untuk episode Senin; logo juga merek dagang Google) |
 | `chat.svg` | gambar sendiri (balon obrolan generik, episode Laporan); bukan logo aplikasi chat mana pun |
 | `wa-web.svg` | gambar sendiri (balon obrolan hijau generik, ikon tab WhatsApp Web episode Teks); **bukan** logo resmi WhatsApp |
+| `calendar.svg` | gambar sendiri (halaman kalender biru bertanda "31", ikon tab episode G6); **bukan** logo resmi Google Calendar. Tampilan `src/apps/calendar/` adalah tiruan kode tampilan bulan, data fiktif |
 
 Tampilan WhatsApp Web di episode Teks (`src/apps/web/WaWeb.tsx`) adalah **tiruan kode** atas permintaan pemilik proyek (28 Nov 2026): tata letak dan warna menyerupai WhatsApp Web tema terang (rail ikon, daftar chat, panel chat bermotif, pemberitahuan enkripsi, kolom ketik), ikon digambar sendiri, tanpa logo resmi; nama "WhatsApp" hanya di judul tab. WhatsApp adalah merek dagang Meta. Nomor dan kontak fiktif.
 

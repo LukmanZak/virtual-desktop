@@ -33,7 +33,7 @@ const epDir = path.join(ROOT, 'src/episodes', EP);
 const cfg = JSON.parse(fs.readFileSync(path.join(epDir, 'voice.json'), 'utf8'));
 const VOICE = arg('--voice', cfg.voice);
 const TEMPO = +arg('--tempo', cfg.tempo ?? 1);
-const FF = path.join(ROOT, 'node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe');
+const FF = process.platform === 'win32' ? path.join(ROOT, 'node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe') : path.join(ROOT, 'node_modules/@remotion/compositor-linux-x64-gnu/ffmpeg');
 const OUT = path.join(ROOT, 'public/audio', EP, 'vo');
 fs.mkdirSync(OUT, {recursive: true});
 const VO_JSON = path.join(epDir, 'vo.json');

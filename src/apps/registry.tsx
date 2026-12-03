@@ -1,5 +1,7 @@
 import type {FC} from 'react';
 import type {AppDef, AppType, Rect} from '../core/types';
+import {CalendarApp} from './calendar/Calendar';
+import {calResolve} from './calendar/state';
 import {DocsApp} from './docs/Docs';
 import {docsResolve} from './docs/resolve';
 import {DriveApp, driveResolve} from './drive/Drive';
@@ -25,4 +27,5 @@ export const appModules: Record<AppType, AppModule> = {
   drive: {Component: DriveApp, resolve: driveResolve},
   gmail: {Component: GmailApp, resolve: gmailResolve},
   web: {Component: WebApp, resolve: webResolve},
+  calendar: {Component: CalendarApp, resolve: calResolve},
 };

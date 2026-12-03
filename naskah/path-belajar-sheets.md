@@ -120,8 +120,8 @@ Mulai dari masalah sehari-hari yang sama. Pakai Sheets untuk menyimpan atau meng
 | [ ] | `G2` | Acara tinggal sebentar. Sudah berapa yang daftar? | Google Sheets + Google Data Studio (sebelumnya Looker Studio) | Pilih satu sesi dan tampilkan jumlah pendaftar serta pilihan menu untuk sesi itu. |
 | [ ] | `G3` | Banyak jawaban survei? Kelompokkan masukan yang mirip | Google Sheets + ChatGPT | Unggah CSV fiktif. ChatGPT mengusulkan tema per ID dan menandai jawaban yang perlu dicek. |
 | [ ] | `G4` | Ringkasan dari AI akurat nggak? Cek dari jawaban aslinya | ChatGPT + Google Sheets + Google Docs | Cocokkan ID dan kutipan dengan data asal, koreksi satu tema, lalu masukkan temuan yang sudah dicek ke Docs. |
-| [ ] | `G5` | Jadwal masih di tabel? Masukkan ke Google Calendar | Google Sheets + Apps Script + Google Calendar | Klik menu di Sheets dan cek satu agenda baru di kalender uji. |
-| [ ] | `G6` | Jadwal berubah? Geser agenda yang sudah ada | Google Sheets + Apps Script + Google Calendar | Ubah jam di Sheets, jalankan pembaruan, lalu tunjukkan agenda yang sama sudah pindah jam. |
+| [ ] | `G5` | Jadwal masih di tabel? Masukkan ke Google Calendar | Google Sheets + Apps Script + Google Calendar | Klik satu menu di Sheets: 100 jadwal masuk ke kalender uji, satu agenda dicek cocok dengan tabel, klik lagi tidak menambah agenda dobel. Naskah: [g5-sheets-ke-calendar.md](g5-sheets-ke-calendar.md). |
+| [ ] | `G6` | Jadwal berubah? Geser agenda yang sudah ada | Google Sheets + Apps Script + Google Calendar | Ubah jam tiga baris di Sheets, jalankan pembaruan: agenda yang sama pindah jam dan jumlahnya tetap seratus; lalu otomatis lewat trigger saat sheet diedit. Naskah: [g6-geser-agenda.md](g6-geser-agenda.md). |
 | [ ] | `G7` | Tanggal dan nominal berantakan? Rapikan sebelum bikin grafik | Google Sheets + Power Query di Power BI Desktop | Ubah tipe tanggal dan nominal, lalu cocokkan total impor dengan total acuan di Sheets. |
 | [ ] | `G8` | Pengeluaran naik paling banyak di kategori apa? | Google Sheets + Power BI Desktop | Ganti filter bulan, bandingkan dengan bulan sebelumnya, lalu tambah satu transaksi di Sheets dan tekan Refresh. |
 

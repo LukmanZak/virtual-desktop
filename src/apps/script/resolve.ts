@@ -4,7 +4,7 @@ import {LOG_H, MAIN_X, TOOLBAR_H, TRIG, authButton, authRect, linesRect, scriptS
 
 /**
  * Target 'script:<ref>': 'line:N', 'lines:A:B', 'run', 'save', 'fn', 'log' (lebar penuh), 'logl' (irisan kiri), 'toolbar'; rel kiri 'rail:editor' / 'rail:triggers';
- * halaman Triggers 'trigtable', 'trigrow', 'trigadd'; dialog izin 'authbox', 'auth:ok' (tombol pada langkah aktif). Koordinat lokal.
+ * halaman Triggers 'trigtable', 'trigl' (irisan kiri, sempit), 'trigrow', 'trigadd'; dialog izin 'authbox', 'auth:ok' (tombol pada langkah aktif). Koordinat lokal.
  */
 export const scriptResolve = (ref: string, app: AppDef, ctx: ResolveCtx): Rect | null => {
   const cfg = app.cfg as ScriptCfg;
@@ -33,6 +33,9 @@ export const scriptResolve = (ref: string, app: AppDef, ctx: ResolveCtx): Rect |
       return {x: 8, y: 70 + (a === 'triggers' ? 2 : 1) * 52, w: 40, h: 40};
     case 'trigtable':
       return {x: TRIG.x - 40, y: 34, w: trigW + 40, h: TRIG.rowY + TRIG.rowH - 34};
+    case 'trigl':
+      // irisan kiri tabel Triggers (kolom Event + awal kolom Function), cukup sempit untuk portrait
+      return {x: TRIG.x - 8, y: TRIG.headY - 10, w: 552, h: TRIG.rowY + TRIG.rowH - TRIG.headY + 10};
     case 'trigrow':
       return {x: TRIG.x, y: TRIG.rowY, w: trigW, h: TRIG.rowH};
     case 'trigadd':
